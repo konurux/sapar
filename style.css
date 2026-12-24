@@ -46,7 +46,7 @@ a.main,a.soft{display:grid;place-items:center;font:600 15px/1 'Golos Text',syste
 .credit{margin-top:8px;font-size:12px;color:var(--mut)}
 .rider{width:60px;height:60px;pointer-events:none}
 .fly{position:fixed;z-index:9;object-fit:cover;border-radius:10px;pointer-events:none}
-#splash{position:absolute;inset:0;z-index:5;background:#0B5E9E;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;font-size:52px;font-weight:700;line-height:1;transition:opacity .5s .1s;}
+#splash{position:absolute;inset:0;z-index:5;background:#C62631;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;font-size:52px;font-weight:700;line-height:1;transition:opacity .5s .1s;}
 #splash i{width:min(56vw,230px);aspect-ratio:1;transition:transform .6s var(--out)}
 #splash.off{opacity:0;pointer-events:none}#splash.off i{transform:scale(.3)}
 #stops.many{overflow-x:auto;padding-top:4px;margin-top:12px;scrollbar-width:none}#stops.many li{flex:0 0 76px}
@@ -69,29 +69,27 @@ a.main,a.soft{display:grid;place-items:center;font:600 15px/1 'Golos Text',syste
 .tr body{visibility:hidden}
 #lang{display:grid;place-items:center;min-width:44px;min-height:44px;margin:0 -8px 0 4px;padding:0;border:0;background:none;color:inherit;font:600 15px/1 inherit;font-family:inherit;cursor:pointer}
 #lang span{padding:8px;border-radius:10px;background:var(--soft,rgba(128,128,128,.14))}
-#langs{inset:auto 0 0;width:min(420px,100%);max-width:none;margin:0 auto;padding:12px 12px calc(12px + env(safe-area-inset-bottom));border:0;border-radius:20px 20px 0 0;background:var(--bg);color:inherit}
+#langs{inset:auto 0 0;width:min(420px,100%);max-width:none;margin:0 auto;padding:12px 12px calc(12px + env(safe-area-inset-bottom));border:0;border-radius:0;border-top:4px solid var(--ac);background:var(--bg);color:inherit}
 #langs::backdrop{background:rgba(0,0,0,.4)}
 #langs button{display:block;width:100%;min-height:52px;padding:0 16px;border:0;border-radius:12px;background:none;color:inherit;font:500 17px/1.2 inherit;font-family:inherit;text-align:left;cursor:pointer}
 #langs button[aria-pressed=true]{background:var(--soft,rgba(128,128,128,.14));font-weight:700}
 @media(min-width:860px){#langs{inset:0;margin:auto;height:max-content;border-radius:20px}}
 
-/* новый вид */
-body{background:var(--page)}
-#logo,#tools button,.main,.soft{border-radius:24px;box-shadow:none}#logo{padding-right:12px}#tools{gap:6px}#tools button{padding:0 13px;white-space:nowrap}#say{border-radius:24px;padding:11px 18px}
-.card,.card img{border-radius:22px}#place img{border-radius:24px}.fly{border-radius:22px}h1{font-weight:700;font-size:21px}
-#splash{background:#000}#lang span{border-radius:20px;background:var(--bg);padding:9px 12px}#langs{border-radius:32px 32px 0 0}
-@media(max-width:799px){#panel{margin-top:-28px;height:292px;border:0;border-radius:32px 32px 0 0;padding-top:20px}#stage .maplibregl-ctrl-bottom-right,#stage .maplibregl-ctrl-bottom-left{bottom:28px}}
+/* вид «шырдак» */
+body{background:var(--page)}h1,#logo,#splash{font-family:var(--head);font-weight:800}h1{font-size:27px;line-height:1.05}#logo{font-size:25px;padding-right:12px}
+#logo,#tools button,.main,.soft{border-radius:8px;box-shadow:none}#tools{gap:6px}#tools button{padding:0 12px;white-space:nowrap}#say{border-radius:8px;padding:11px 16px}
+.card img,#place img,.fly{border-radius:8px}#lang span{border-radius:8px;padding:9px 11px;background:var(--bg)}
+@media(max-width:799px){#panel{height:276px;border-top:0}#stage .maplibregl-ctrl-bottom-right,#stage .maplibregl-ctrl-bottom-left{bottom:10px}}
 
 /* карта на весь экран */
-.grow{position:absolute;z-index:1;right:12px;bottom:76px;width:48px;height:48px;display:grid;place-items:center;border-radius:50%;background:var(--bg);color:var(--ink)}
+.grow{position:absolute;z-index:1;right:12px;bottom:66px;width:48px;height:48px;display:grid;place-items:center;border-radius:8px;background:var(--bg);color:var(--ink)}
 main.full{grid-template:minmax(0,1fr)/minmax(0,1fr)}main.full #panel{display:none}main.full .grow{bottom:44px}main.full #stage .maplibregl-ctrl-bottom-right{bottom:0}
 @media(min-width:800px){.grow{bottom:44px}}
-@media(max-width:799px){#panel::before{content:'';display:block;width:40px;height:4px;margin:-10px auto 12px;border-radius:2px;background:var(--line)}}
 
 /* компас и действия на карте */
-.grow[hidden]{display:none}#orbit{bottom:134px;color:var(--ac)}main.full #orbit{bottom:102px}#orbit svg{transition:transform .2s linear}
+.grow[hidden]{display:none}#orbit{bottom:124px;color:var(--hot)}main.full #orbit{bottom:102px}#orbit svg{transition:transform .2s linear}
 .pair{display:flex;gap:8px;margin-top:14px}.pair>*{flex:1}
-.shut{position:absolute;right:14px;top:14px;width:44px;height:44px;display:grid;place-items:center;border-radius:50%;background:var(--soft)}#place h1{padding-right:48px}
+.shut{position:absolute;right:14px;top:14px;width:44px;height:44px;display:grid;place-items:center;border-radius:8px;background:var(--soft)}#place :is(h1,.km){padding-right:48px}
 .more{color:inherit;font-weight:600;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
-@media(min-width:800px){#orbit{bottom:102px}.shut{right:34px;top:34px;background:var(--bg)}#place h1{padding:0}}
-@media(max-width:350px){#top{left:8px;right:8px}#logo{font-size:17px;gap:3px;padding-right:9px}#logo i{width:32px;height:32px}#tools{gap:4px}#tools button{padding:0 9px;font-size:14px}}
+@media(min-width:800px){#orbit{bottom:102px}.shut{right:34px;top:34px;background:var(--bg)}#place :is(h1,.km){padding:0}}
+@media(max-width:350px){#top{left:8px;right:8px}#logo{font-size:21px;gap:3px;padding-right:9px}#logo i{width:32px;height:32px}#tools{gap:4px}#tools button{padding:0 9px;font-size:14px}}

@@ -162,7 +162,7 @@ addEventListener('hashchange', () => location.reload()); if (history.state?.driv
 try {
   const m = await pageMap(maplibregl, 'map', { cooperativeGestures: false, maxZoom: 18, maxPitch: 60, bounds: [[74.1, 41.45], [78.75, 43.1]] }, { streets: true }); foldCredits(m);
   const top = m.getStyle().layers.find(l => l.type === 'symbol').id, wide = k => ['interpolate', ['linear'], ['zoom'], 8, 5 * k, 14, 8 * k, 17, 15 * k]; m.addSource('way', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
-  for (const [id, k, c] of [['way-edge', 1.5, isDark() ? '#0D1A24' : '#fff'], ['way', 1, isDark() ? '#FFC93C' : '#14161A']]) m.addLayer({ id, type: 'line', source: 'way', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-width': wide(k), 'line-color': c } }, top);
+  for (const [id, k, c] of [['way-edge', 1.5, isDark() ? '#0B1F33' : '#fff'], ['way', 1, isDark() ? '#FF6B66' : '#C62631']]) m.addLayer({ id, type: 'line', source: 'way', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-width': wide(k), 'line-color': c } }, top);
   for (const p of PLACES) { const e = makePin(maplibregl, m, p, () => { if (driving) say(p.name); else location.href = 'place.html#' + p.id; }); e.classList.remove('wait'); e.classList.toggle('dim', !free && !t.ids.includes(p.id)); }
   for (const n of ['dragstart', 'zoomstart', 'rotatestart', 'pitchstart']) m.on(n, e => { if (e.originalEvent && driving) release(); });
   $('#me').onclick = () => { follow = fresh = true; $('#me').hidden = true; }; map = m; draw(driving && N ? N : T); if (driving && aim) puck(); else overview();

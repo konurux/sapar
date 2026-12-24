@@ -25,7 +25,7 @@ function draw(fit = true) {
   else {
     const li = (id, i, sub, act = '') => `<li>${small(id)}<span><b>${nameOf(id)}</b><small>${sub}</small></span>${act}</li>`, winter = isWinter() && ids.filter(x => GUIDE[x].summer), shorter = plan(best(ids, back), back).min < p.min - 20;
     b.innerHTML = `<div class="lead"><h1>${title(ids)}</h1>${sum(kms(p.km))}<p class="mut">${tt`${days(p.days)}, за рулём около ${hours(p.min)}`}</p>
-      <div class="dots"><a href="map.html#trip=${pack(ids, back)}">${icon('play', 26, 'currentColor')}<span>${tt`Показать путь`}</span></a><a href="live.html#${pack(ids, back)}">${icon('car', 26)}<span>${tt`Поехали`}</span></a><button type="button" data-do="save">${icon('save', 26)}<span>${tt`Сохранить`}</span></button><a href="tools.html#money">${icon('money', 26)}<span>${tt`Сколько денег`}</span></a></div></div>
+      <div class="dots"><a href="live.html#${pack(ids, back)}">${icon('car', 26)}<span>${tt`Поехали`}</span></a><a href="map.html#trip=${pack(ids, back)}">${icon('play', 26, 'currentColor')}<span>${tt`Показать путь`}</span></a><button type="button" data-do="save">${icon('save', 26)}<span>${tt`Сохранить`}</span></button><a href="tools.html#money">${icon('money', 26)}<span>${tt`Сколько денег`}</span></a></div></div>
       <div class="leaf"><section>${winter?.length ? `<p class="warn">${tt`${winter.map(nameOf).join((` ${tt`и`} `))}: туда ездят летом. Сейчас дорогу может закрыть снег.`}</p>` : ''}
       ${ids.some(x => GUIDE[x].alt > 2750) ? `<p class="warn">${tt`Маршрут поднимается выше 3000 м.`} <a href="tools.html#help" style="text-decoration:underline">${tt`Как вести себя на высоте`}</a></p>` : ''}
       ${reason() ? `<p class="warn">${reason()} <button type="button" class="link" data-start>${tt`Выбрать старт`}</button></p>` : ''}
@@ -69,6 +69,6 @@ draw(); if (stale()) locate().then(r => { if (r === 'new') location.reload(); })
 try {
   const m = await pageMap(maplibregl, 'map', { bounds: [[74.1, 41.45], [78.75, 43.1]] }); foldCredits(m);
   const top = m.getStyle().layers.find(l => l.type === 'symbol').id, dark = document.documentElement.dataset.theme === 'dark'; m.addSource('way', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
-  for (const [id, w, c] of [['way-edge', 9, dark ? '#0D1A24' : '#fff'], ['way-line', 5, dark ? '#FFC93C' : '#14161A']]) m.addLayer({ id, type: 'line', source: 'way', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-width': w, 'line-color': c } }, top);
+  for (const [id, w, c] of [['way-edge', 9, dark ? '#0B1F33' : '#fff'], ['way-line', 5, dark ? '#FF6B66' : '#C62631']]) m.addLayer({ id, type: 'line', source: 'way', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-width': w, 'line-color': c } }, top);
   for (const p of PLACES) { pins[p.id] = makePin(maplibregl, m, p, () => { location.href = 'place.html#' + p.id; }); pins[p.id].classList.remove('wait'); } startDot(maplibregl, m); map = m; map.on('move', tidy); line(true); fullMap(m, $('#rmap'), { onChange: () => line(true) });
 } catch (e) { console.error('Карта не загрузилась:', e); $('#map').innerHTML = `<p class="mut" style="padding:80px 16px">${tt`Карта не загрузилась. Проверьте интернет.`}</p>`; }

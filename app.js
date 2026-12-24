@@ -84,7 +84,7 @@ async function orbit(p) {
 
 // Маршрут: линия рисуется, Сапар едет впереди, камера за ним
 const NIGHT = document.documentElement.dataset.theme === 'dark';
-function draw(t) { map.setPaintProperty('route-edge', 'line-gradient', progress(NIGHT ? '#14161A' : '#FFFFFF', t)); map.setPaintProperty('route-line', 'line-gradient', progress(NIGHT ? '#FFC93C' : '#14161A', t)); }
+function draw(t) { map.setPaintProperty('route-edge', 'line-gradient', progress(NIGHT ? '#0B1F33' : '#FFFFFF', t)); map.setPaintProperty('route-line', 'line-gradient', progress(NIGHT ? '#FF6B66' : '#C62631', t)); }
 function clearTrip() { trip = null; if (rider) { rider.remove(); rider = null; draw(0); } }
 function pause(v) { if (!trip || trip.end) return; paused = v; $('#play').textContent = v ? tt`Продолжить` : tt`Пауза`; }
 function arrive(i) { [...$('#stops').children].forEach((li, k) => { li.classList.toggle('done', k <= i); li.classList.toggle('now', k === i); }); $('#stops').children[i].scrollIntoView({ block: 'nearest', inline: 'center', behavior: CALM ? 'auto' : 'smooth' }); if (STOPS[i].id !== HOME) mark(STOPS[i].id); }

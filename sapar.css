@@ -8,8 +8,8 @@
 .sun .e{transform-box:fill-box;transform-origin:center}
 @media (prefers-reduced-motion:reduce){.sun *{animation:none!important}}
 
-:root{color-scheme:light;--page:#EEF0F4;--sky:linear-gradient(172deg,#9FD8F2 0,#CDEDE6 190px,#EEF0F4 470px);--bg:#fff;--ac:#14161A;--acink:#fff;--ink:#14161A;--mut:#5C626C;--line:#E2E5EA;--soft:#EEF0F4;--red:#C4202E;--land:#E8EDDF;--tint:#DDF0FA;--glass:rgba(255,255,255,.8);--on:rgba(20,22,26,.09);--out:cubic-bezier(.2,.8,.2,1)}
-:root[data-theme=dark]{color-scheme:dark;--page:#000;--sky:none;--bg:#1E1F23;--ac:#FFC93C;--acink:#14161A;--ink:#fff;--mut:#A3A6AF;--line:#34363C;--soft:#2D2F35;--red:#FF7B84;--land:#1D2A2C;--tint:#1C3547;--glass:rgba(58,60,66,.8);--on:rgba(0,0,0,.42)}
+:root{color-scheme:light;--page:#E8EFF1;--bg:#fff;--ac:#C62631;--acink:#fff;--hot:#B71F2B;--ink:#10263B;--mut:#50616E;--line:#CBD7DD;--soft:#E8EFF1;--red:#B71F2B;--lake:#0F5468;--land:#E8EDDF;--tint:#D9EBF0;--out:cubic-bezier(.2,.8,.2,1);--head:'Fira Sans Condensed','Golos Text',sans-serif}
+:root[data-theme=dark]{color-scheme:dark;--page:#0B1F33;--bg:#122F49;--ac:#D2353F;--hot:#FFC93C;--ink:#F3F7FA;--mut:#A9BCCB;--line:#2C4D68;--soft:#1D4160;--red:#FF9A9E;--lake:#0F6077;--land:#1D2A2C;--tint:#184A60}
 /* метки */
 .pin{position:relative;display:block;padding:0}
 .pin>span{display:block;padding-bottom:7px;transform-origin:50% 100%;transition:transform .45s var(--out),opacity .3s}
