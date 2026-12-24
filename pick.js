@@ -5,6 +5,7 @@ import { GUIDE } from './guide.js';
 import { byId, best, plan, pack, title, days, kms, hours, nameOf, isWinter, START, HOME } from './trip.js';
 import { $, $$, icon, suns, say, wait, CALM } from './ui.js';
 import { get, set } from './store.js';
+import { unknown, locate, ASK } from './locate.js';
 
 let { n, summer } = { n: 3, summer: !isWinter(), ...get('pick', {}) }, deck = [], likes = [], done = [];
 // Что успеть за n дней: начинаем с каждого из ближних мест и добавляем то, что меньше всего удлиняет дорогу
@@ -19,7 +20,13 @@ function start() {
   <section><h2>${tt`Сколько дней?`}</h2><div class="seg" role="group" aria-label="${tt`Сколько дней`}">${[1, 2, 3, 5, 7].map(x => `<button type="button" data-n="${x}" aria-pressed="${x === n}">${x}</button>`).join('')}</div></section>
   <section><h2>${tt`Когда едете?`}</h2><div class="seg" role="group" aria-label="${tt`Когда едете`}"><button type="button" data-s="1" aria-pressed="${summer}">${tt`Летом`}</button><button type="button" data-s="" aria-pressed="${!summer}">${tt`Осень, зима, весна`}</button></div>${summer ? '' : `<p class="mut small" style="margin-top:10px">${tt`Места за высокими перевалами не показываю: их закрывает снег.`}</p>`}</section>
   <section><div class="btns"><button type="button" class="btn pri" id="go">${tt`Листать места`}</button><button type="button" class="btn" id="luck">${icon('dice', 22)}${tt`Удивить меня`}</button></div></section>`; suns();
-  $('#go').onclick = () => { const a = (HOME === 'bishkek' ? pool() : pool().sort((x, y) => x.km - y.km)).map(p => p.id); deck = [...a.slice(0, 6), ...mix(a.slice(6))].slice(0, 14); if (!deck.length) { say(tt`За один день отсюда ни до чего не доехать. Возьмите больше дней`, 4000); return; } likes = []; done = []; swipe(); }; $('#luck').onclick = () => { finish(mix(pool().map(p => p.id)).slice(0, 2 + n), true); };
+  const from = (how, run) => async e => { // сначала узнаём, откуда ехать
+    if (!unknown()) { run(); return; } const b = e.currentTarget; $$('.btns button').forEach(x => { x.disabled = true; }); b.textContent = tt`Ищу вас`; $('.btns').insertAdjacentHTML('afterend', `<p class="mut small" role="status" style="margin-top:12px">${ASK}</p>`);
+    if (await locate() === 'new') { sessionStorage.setItem('sapar.pickgo', how); location.reload(); return; } run();
+  };
+  const go = () => { const a = (HOME === 'bishkek' ? pool() : pool().sort((x, y) => x.km - y.km)).map(p => p.id); deck = [...a.slice(0, 6), ...mix(a.slice(6))].slice(0, 14); if (!deck.length) { say(tt`За один день отсюда ни до чего не доехать. Возьмите больше дней`, 4000); return; } likes = []; done = []; swipe(); }, luck = () => { finish(mix(pool().map(p => p.id)).slice(0, 2 + n), true); };
+  $('#go').onclick = from('go', go); $('#luck').onclick = from('luck', luck);
+  const next = sessionStorage.getItem('sapar.pickgo'); if (next) { sessionStorage.removeItem('sapar.pickgo'); next === 'luck' ? luck() : go(); }
 }
 function swipe() {
   $('#pick').innerHTML = `<div class="top"><button type="button" class="ib" id="quit" aria-label="${tt`К началу`}">${icon('back')}</button><h1 id="cnt" role="status"></h1><button type="button" class="ib" id="undo" aria-label="${tt`Вернуть карточку`}">${icon('undo')}</button></div><div id="deck"></div><div class="vote"><button type="button" class="btn" id="no">${icon('x')}${tt`Мимо`}</button><button type="button" class="btn pri" id="yes">${icon('heart')}${tt`Хочу`}</button></div>`;

@@ -44,7 +44,6 @@ export async function sapStyle({ route, terrain = true, dark = isDark() } = {}) 
 export const progress = (color, t) => t <= 0 ? ['step', ['line-progress'], 'rgba(0,0,0,0)', 1, 'rgba(0,0,0,0)'] : t >= 1 ? ['step', ['line-progress'], color, 1, color] : ['step', ['line-progress'], color, t, 'rgba(0,0,0,0)'];
 // Обычная карта на странице: одна загрузка стиля, русские подсказки, прокрутка страницы не ломается
 export async function pageMap(gl, box, opts, style) {
-  const m = new gl.Map({ container: box, style: await sapStyle({ terrain: false, ...style }), minZoom: 4, maxZoom: 14, attributionControl: { compact: true }, cooperativeGestures: matchMedia('(pointer: coarse)').matches,
-    locale: { 'CooperativeGesturesHandler.MobileHelpText': tt`Двигайте карту двумя пальцами`, 'CooperativeGesturesHandler.WindowsHelpText': tt`Зажмите Ctrl, чтобы приблизить карту`, 'CooperativeGesturesHandler.MacHelpText': tt`Зажмите ⌘, чтобы приблизить карту` }, ...opts });
+  const m = new gl.Map({ container: box, style: await sapStyle({ terrain: false, ...style }), minZoom: 4, maxZoom: 14, attributionControl: { compact: true }, cooperativeGestures: matchMedia('(pointer: coarse)').matches, ...opts });
   await new Promise((ok, no) => { m.once('style.load', ok); setTimeout(() => no(new Error('timeout')), 20000); }); return m;
 }

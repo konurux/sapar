@@ -2,7 +2,7 @@ import { tt, tr, lc } from './i18n.js';
 import * as maplibregl from 'https://cdn.jsdelivr.net/npm/maplibre-gl@6.23.1/dist/maplibre-gl.mjs';
 import { pageMap } from './map-style.js';
 import { PLACES, CATS, FAR, find, boundsOf, makePin, declutter, foldCredits } from './places.js';
-import { $, $$, wait, CALM, row, repaint, icon } from './ui.js';
+import { $, $$, wait, CALM, row, repaint, icon, esc, clearable } from './ui.js';
 import { facts, nextQuest, patchSvg, stepName } from './quests.js';
 import { places, HOME, START } from './trip.js';
 import { openStart, startDot } from './start.js';
@@ -20,7 +20,7 @@ function quest() {
 }
 quest(); addEventListener('kept', quest); addEventListener('saved', quest); addEventListener('pageshow', e => { if (e.persisted) quest(); });
 
-document.addEventListener('click', e => { if (e.target.closest('[data-reset]')) { state = { ...EMPTY }; $('#q').value = ''; render(); } });
+document.addEventListener('click', e => { if (e.target.closest('[data-reset]')) { state = { ...EMPTY }; $('#q').value = ''; cross(); hints(false); render(); } });
 addEventListener('saved', () => { if (state.saved) render(); });
 
 function render() {
@@ -40,14 +40,28 @@ function focus(on) {
 $('#chips').innerHTML = ['', ...CATS].map(c => `<button type="button" value="${c}">${c ? tr(c) : tt`Все`}</button>`).join('');
 $('#chips').onclick = e => { const b = e.target.closest('button'); if (!b) return; state.cat = b.value; if (!b.value) state.all = false; b.scrollIntoView({ behavior: CALM ? 'auto' : 'smooth', inline: 'center', block: 'nearest' }); render(); };
 $('#max').max = FAR; $('#city span').textContent = START.name; if (HOME !== 'bishkek') $('#nearh').textContent = START.t ? tt`Ближе всего к вам` : tt`Ближе всего`; if (location.hash === '#from') { history.replaceState(null, '', location.pathname); setTimeout(openStart, 300); }
-$('#q').value = state.q; $('#q').oninput = e => { state.q = e.target.value; render(); };
-$('#find').onsubmit = e => { e.preventDefault(); $('#q').blur(); };
+// Подсказки прямо под полем: их видно и с открытой клавиатурой
+const box = $('#hints'), q = $('#q'); let at = -1;
+function hints(on = true) {
+  at = -1; const text = q.value.trim(), list = on && text ? find({ q: text }).slice(0, 5) : []; box.hidden = !on || !text; q.setAttribute('aria-expanded', !box.hidden); q.removeAttribute('aria-activedescendant'); if (box.hidden) return;
+  box.innerHTML = list.length ? list.map((p, i) => `<a role="option" id="h${i}" aria-selected="false" tabindex="-1" href="place.html#${p.id}"><img src="img/s/${p.id}.jpg" alt=""><span><b>${p.name}</b><small>${p.cat}, ${p.dist}</small></span>${icon('fwd', 18)}</a>`).join('') : `<p class="mut">${tt`По запросу «${esc(text)}» ничего нет. Проверьте буквы или попробуйте другое слово.`}</p>`;
+}
+q.value = state.q; const cross = clearable(q); const lift = () => { if (innerWidth < 860 && $('#find').getBoundingClientRect().top > 24) $('#find').scrollIntoView({ block: 'start' }); }; // поле наверх, чтобы клавиатура не закрыла подсказки
+q.oninput = () => { state.q = q.value; hints(); render(); lift(); };
+q.onfocus = () => { hints(); setTimeout(lift, 150); };
+q.onkeydown = e => {
+  const l = $$('a', box); if (e.key === 'Escape' && !box.hidden) { e.preventDefault(); hints(false); } if (box.hidden || !l.length) return;
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); at = e.key === 'ArrowDown' ? (at + 1) % l.length : (at < 1 ? l.length : at) - 1; l.forEach((a, i) => a.setAttribute('aria-selected', i === at)); q.setAttribute('aria-activedescendant', 'h' + at); }
+  if (e.key === 'Enter' && at >= 0) { e.preventDefault(); l[at].click(); }
+};
+document.addEventListener('pointerdown', e => { if (!e.target.closest('#find .line,#hints')) hints(false); });
+$('#find').onsubmit = e => { e.preventDefault(); hints(false); q.blur(); };
 $('#all').onclick = () => { state.all = true; render(); $('#results').scrollIntoView({ behavior: CALM ? 'auto' : 'smooth', block: 'nearest' }); };
 $('#open').onclick = () => $('#filters').showModal(); $('#filters').onclick = e => { if (e.target === $('#filters')) $('#filters').close(); };
 $('#max').oninput = e => { state.max = +e.target.value >= FAR ? 1e9 : +e.target.value; render(); }; $('#only').onchange = e => { state.saved = e.target.checked; render(); };
 $('#near').innerHTML = find({}).slice(0, 4).map(p => row(p)).join('');
 $$('.tile').forEach(t => { const p = PLACES.find(x => t.hash === '#' + x.id); t.querySelector('b').textContent = p.name; t.querySelector('span').textContent = `${p.cat}, ${p.dist}`; });
-addEventListener('pageshow', e => { if (e.persisted) { repaint(); render(); } });
+addEventListener('pageshow', e => { if (e.persisted) { hints(false); repaint(); render(); } });
 render();
 
 try {

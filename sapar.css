@@ -8,8 +8,8 @@
 .sun .e{transform-box:fill-box;transform-origin:center}
 @media (prefers-reduced-motion:reduce){.sun *{animation:none!important}}
 
-:root{color-scheme:light;--bg:#fff;--ac:#0B5E9E;--acink:#fff;--ink:#17212B;--mut:#566573;--line:#DDE3E7;--soft:#F0F3F5;--red:#C4202E;--land:#E8EDDF;--out:cubic-bezier(.2,.8,.2,1)}
-:root[data-theme=dark]{color-scheme:dark;--bg:#161E25;--ac:#7CC0F2;--acink:#0D1A24;--ink:#F1F4F6;--mut:#A7B4BE;--line:#2F3B45;--soft:#232E37;--red:#FF7B84;--land:#1D2A2C}
+:root{color-scheme:light;--page:#EEF0F4;--sky:linear-gradient(172deg,#9FD8F2 0,#CDEDE6 190px,#EEF0F4 470px);--bg:#fff;--ac:#14161A;--acink:#fff;--ink:#14161A;--mut:#5C626C;--line:#E2E5EA;--soft:#EEF0F4;--red:#C4202E;--land:#E8EDDF;--tint:#DDF0FA;--glass:rgba(255,255,255,.8);--on:rgba(20,22,26,.09);--out:cubic-bezier(.2,.8,.2,1)}
+:root[data-theme=dark]{color-scheme:dark;--page:#000;--sky:none;--bg:#1E1F23;--ac:#FFC93C;--acink:#14161A;--ink:#fff;--mut:#A3A6AF;--line:#34363C;--soft:#2D2F35;--red:#FF7B84;--land:#1D2A2C;--tint:#1C3547;--glass:rgba(58,60,66,.8);--on:rgba(0,0,0,.42)}
 /* метки */
 .pin{position:relative;display:block;padding:0}
 .pin>span{display:block;padding-bottom:7px;transform-origin:50% 100%;transition:transform .45s var(--out),opacity .3s}

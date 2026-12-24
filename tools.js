@@ -2,7 +2,7 @@
 import { tt, tr, LANG, LOC, dayMonth } from './i18n.js';
 import { PLACES } from './places.js';
 import { byId, plan, pack, title, days, kms } from './trip.js';
-import { $, $$, icon, suns, say, esc, share } from './ui.js';
+import { $, $$, icon, suns, say, esc, share, clearable } from './ui.js';
 import { get, set } from './store.js';
 import { PHRASES } from './phrases.js';
 import { sunTimes, hm } from './sun.js';
@@ -15,8 +15,8 @@ const big = (ru, ky) => { const seen = get('phrases', []); if (!seen.includes(ru
 const V = {
   talk() {
     $('#body').innerHTML = `<section><p class="mut">${tt`Нажмите на фразу и покажите экран собеседнику.`}</p><label class="field"><span>${tt`Найти фразу`}</span><input id="pq" type="search" autocomplete="off" placeholder="${tt`Например, вода`}"></label><p class="mut small" style="margin-top:10px">${tt`ө читается похоже на «ё», ү похоже на «ю», ң это «н» в нос. Ударение обычно на последнем слоге.`}</p></section><div id="pl"></div>`;
-    const paint = () => { const q = $('#pq').value.trim().toLowerCase().replace(/ё/g, 'е'), g = PHRASES.map(([n, l]) => [n, l.filter(x => !q || (x.join(' ') + ' ' + ph(x[0])).toLowerCase().replace(/ё/g, 'е').includes(q))]).filter(x => x[1].length); $('#pl').innerHTML = g.length ? g.map(([n, l]) => `<section><h2>${tr(n)}</h2>${l.map(([r, k]) => `<button type="button" class="phr" data-ru="${r}" data-ky="${k}"><b lang="ky">${k}</b><span>${ph(r)}</span></button>`).join('')}</section>`).join('') : `<section><p class="mut">${tt`Такой фразы пока нет. Попробуйте другое слово.`}</p></section>`; };
-    $('#pq').oninput = paint; $('#pl').onclick = e => { const b = e.target.closest('.phr'); if (b) big(b.dataset.ru, b.dataset.ky); }; paint();
+    const paint = () => { const q = $('#pq').value.trim().toLowerCase().replace(/ё/g, 'е'), g = PHRASES.map(([n, l]) => [n, l.filter(x => !q || (x.join(' ') + ' ' + ph(x[0])).toLowerCase().replace(/ё/g, 'е').includes(q.length > 3 ? q.slice(0, -1) : q))]).filter(x => x[1].length); $('#pl').innerHTML = g.length ? g.map(([n, l]) => `<section><h2>${tr(n)}</h2>${l.map(([r, k]) => `<button type="button" class="phr" data-ru="${r}" data-ky="${k}"><b lang="ky">${k}</b><span>${ph(r)}</span></button>`).join('')}</section>`).join('') : `<section><p class="mut">${tt`Такой фразы пока нет. Попробуйте другое слово.`}</p></section>`; };
+    $('#pq').oninput = paint; clearable($('#pq')); $('#pl').onclick = e => { const b = e.target.closest('.phr'); if (b) big(b.dataset.ru, b.dataset.ky); }; paint();
   },
   money() {
     const b = { cur: 'USD', a: 100, l: 10, fuel: 89, night: '', food: '', men: 2, ...get('budget', {}) }, trips = [get('route', null), ...get('trips', [])].filter(t => t?.ids?.length && t.ids.every(byId)), seen = new Set(), T = trips.filter(t => { const k = pack(t.ids, t.back); return !seen.has(k) && seen.add(k); }); if (!T.length) T.push({ ids: ['burana', 'issykkul', 'jetioguz', 'skazka'], back: true });

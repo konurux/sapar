@@ -75,9 +75,11 @@ export function rug(f, fresh = []) {
 }
 const RAYS = Array.from({ length: 40 }, (_, i) => `<path d="M-2.4 -37L0 ${i % 2 ? -50 : -57}L2.400 -37z" transform="rotate(${i * 9})"/>`).join('');
 const OWN = { wave: 'M3 9q3-3 6 0t6 0 6 0M3 15q3-3 6 0t6 0 6 0', peak: 'M3 19L10 6l4 7 2-3 5 9zM8 10l2 2 2-2', snow: 'M12 3v18M4.200 7.500l15.600 9M19.800 7.500l-15.600 9M9.500 4.500L12 7l2.500-2.500M9.500 19.500L12 17l2.500 2.500' };
-export function medal(a, on) {
-  const c = on ? (a.color === Y ? '#2A1B08' : '#fff') : 'var(--mut)', g = OWN[a.glyph] ? `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${OWN[a.glyph]}"/></svg>` : icon(a.glyph);
-  return `<svg class="medal${on ? ' on' : ''}" viewBox="-60 -60 120 120" aria-hidden="true"><g class="rays" fill="${on ? '#F59A0C' : 'var(--off)'}">${RAYS}</g><circle r="33" fill="${on ? a.color : 'var(--soft)'}"/><g transform="translate(-20 -20) scale(1.667)" style="color:${c}">${g}</g></svg>`;
+const COIN = { [B]: ['#5B9BF5', '#2F68BE'], [R]: ['#F4705F', '#B53B31'], [G]: ['#4FC584', '#25804F'], [Y]: ['#FFC93C', '#C98F0B'] };
+export function medal(a, on) { // открытая монета с лучами флага, закрытая с замком
+  const [c, edge] = COIN[a.color], g = OWN[a.glyph] ? `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${OWN[a.glyph]}"/></svg>` : icon(a.glyph);
+  if (!on) return `<svg class="medal" viewBox="-60 -60 120 120" aria-hidden="true"><circle r="54" cy="5" fill="var(--rim)"/><circle r="54" cy="-1" fill="var(--coin)"/><circle r="43" cy="-1" fill="none" stroke="var(--rim)" stroke-width="2.500"/><g transform="translate(0 -1)" fill="none" stroke="var(--key)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="-13" y="-4" width="26" height="20" rx="5"/><path d="M-7.500 -4v-5a7.500 7.500 0 0115 0v5M0 4v4"/></g></svg>`;
+  return `<svg class="medal on" viewBox="-60 -60 120 120" aria-hidden="true"><circle r="54" cy="5" fill="${edge}"/><circle r="54" cy="-1" fill="${c}"/><g transform="translate(0 -1) scale(.86)"><g class="rays" fill="#fff" opacity=".42">${RAYS}</g></g><circle r="33" cy="-1" fill="${c}"/><g transform="translate(-22 -23) scale(1.833)" style="color:#14161A">${g}</g></svg>`;
 }
 
 /* Поздравления на любой странице */

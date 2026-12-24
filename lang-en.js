@@ -854,7 +854,24 @@ const ui = {
  "Файл из более новой версии. Обновите страницу и попробуйте ещё раз": "The file is from a newer version. Reload the page and try again",
  "Файл повреждён или изменён. Сохраните его на старом телефоне ещё раз": "The file is damaged or changed. Save it on the old phone again",
  "На устройстве не хватило места. Освободите его и попробуйте ещё раз": "Not enough space on this device. Free some up and try again",
- "Не удалось прочитать файл. Попробуйте ещё раз": "Could not read the file. Try again"
+ "Не удалось прочитать файл. Попробуйте ещё раз": "Could not read the file. Try again",
+ "Открыто {0} из {1}": "{0} of {1} unlocked",
+ "{0}, за рулём около {1}": "{0}, about {1} of driving",
+ "Можно из дома": "From your sofa",
+ "Для упорных": "For the determined",
+ "Угадай место": "Guess the place",
+ "{0} по дороге, около {1}": "{0} by road, about {1}",
+ "Стереть запрос": "Clear search",
+ "Подсказки": "Suggestions",
+ "По запросу «{0}» ничего нет. Проверьте буквы или попробуйте другое слово.": "Nothing for “{0}”. Check the spelling or try another word.",
+ "Определяю, откуда вы едете. Если браузер спросит, разрешите геолокацию. Координаты с точностью около 100 метров уйдут сервису дорог OSRM.": "Finding where you are starting from. If the browser asks, allow location. Coordinates rounded to about 100 metres go to the OSRM road service.",
+ "Считаю от Бишкека: геолокация закрыта. Разрешите её в настройках браузера или выберите старт сами.": "Counting from Bishkek: location is blocked. Allow it in the browser settings or choose a start yourself.",
+ "Считаю от Бишкека: вы далеко от мест гида.": "Counting from Bishkek: you are far from the places in this guide.",
+ "Считаю от Бишкека: не удалось вас найти.": "Counting from Bishkek: could not find you.",
+ "Считаю от Бишкека.": "Counting from Bishkek.",
+ "Ехать из Бишкека": "Start from Bishkek",
+ "Выбрать старт": "Choose a start",
+ "Строю путь от вас": "Building the route from you"
 };
 // Name, short text, extra search words
 const places = {

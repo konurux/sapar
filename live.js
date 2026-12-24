@@ -72,8 +72,8 @@ function overview() { if (!map) return; const c = T ? T.pts.map(p => ({ at: p })
 talk?.getVoices(); addEventListener('pagehide', stop); $('#back').onclick = () => { location.href = free ? 'index.html' : 'route.html#' + pack(t.ids, t.back); };
 addEventListener('hashchange', () => location.reload()); idle();
 try {
-  const m = await pageMap(maplibregl, 'map', { bounds: [[74.1, 41.45], [78.75, 43.1]] }); foldCredits(m);
-  if (T) { const dark = document.documentElement.dataset.theme === 'dark', top = m.getStyle().layers.find(l => l.type === 'symbol').id; m.addSource('way', { type: 'geojson', data: { type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: T.pts.map(p => p.slice(0, 2)) } } }); m.addLayer({ id: 'way', type: 'line', source: 'way', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-width': 5, 'line-color': dark ? '#7CC0F2' : '#0B5E9E' } }, top); }
+  const m = await pageMap(maplibregl, 'map', { cooperativeGestures: false, bounds: [[74.1, 41.45], [78.75, 43.1]] }); foldCredits(m);
+  if (T) { const dark = document.documentElement.dataset.theme === 'dark', top = m.getStyle().layers.find(l => l.type === 'symbol').id; m.addSource('way', { type: 'geojson', data: { type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: T.pts.map(p => p.slice(0, 2)) } } }); m.addLayer({ id: 'way', type: 'line', source: 'way', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-width': 5, 'line-color': dark ? '#FFC93C' : '#14161A' } }, top); }
   for (const p of PLACES) { const e = makePin(maplibregl, m, p, () => { location.href = 'place.html#' + p.id; }); e.classList.remove('wait'); e.classList.toggle('dim', !free && !t.ids.includes(p.id)); }
   m.on('dragstart', () => { follow = false; $('#me').hidden = false; }); $('#me').onclick = () => { follow = true; $('#me').hidden = true; if (me) m.easeTo({ center: me.getLngLat(), zoom: 10 }); }; map = m; if (!me) overview();
 } catch (e) { console.error('Карта не загрузилась:', e); $('#map').innerHTML = `<p class="mut" style="padding:80px 16px">${tt`Карта не загрузилась. Рассказы работают и без неё.`}</p>`; }

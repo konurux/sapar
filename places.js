@@ -30,11 +30,23 @@ export const PLACES = [
   P('bazaar', 'Ошский базар', 'Базары', [74.568, 42.873], 14.2, 180, 'Большой рынок в Бишкеке: фрукты, специи, посуда.', 'базар рынок бишкек город')];
 export const CATS = ['Горы', 'Озёра', 'История', 'Музеи', 'Базары', 'Каньоны'], FAR = Math.ceil(Math.max(...PLACES.map(p => p.km)) / 10) * 10;
 
-const plain = s => s.toLowerCase().replace(/ё/g, 'е').replace(/ө/g, 'о').replace(/[үұ]/g, 'у').replace(/ң/g, 'н').replace(/[^a-zа-я0-9]+/g, ' ').trim();
-const hay = new Map(PLACES.map(p => { const s = plain([p.name, p.cat, p.text, p.words].join(' ')); return [p.id, ' ' + s + ' ' + s.replace(/ /g, '')]; }));
+// Как слышится: «джеты», «жети» и jeti это одно слово, «сары-челек» и sary chelek тоже
+const SOUND = [['дж', 'j'], ['zh', 'j'], ['kh', 'h'], ['ch', 'c'], ['sh', 'w'], ['oo', 'u'], ['ts', 'z'], ...Object.entries({ а: 'a', б: 'b', в: 'v', г: 'g', д: 'd', е: 'e', ё: 'e', ж: 'j', з: 'z', и: 'i', й: 'i', к: 'k', л: 'l', м: 'm', н: 'n', ң: 'n', о: 'o', ө: 'o', п: 'p', р: 'r', с: 's', т: 't', у: 'u', ү: 'u', ұ: 'u', ф: 'f', х: 'h', ц: 'z', ч: 'c', ш: 'w', щ: 'w', ъ: '', ы: 'i', ь: '', э: 'e', ю: 'u', я: 'ia', y: 'i', q: 'k' })];
+const sound = s => { s = s.toLowerCase(); for (const [a, b] of SOUND) s = s.replaceAll(a, b); return s.replace(/[^a-z0-9]+/g, ' ').replace(/([a-z])\1+/g, '$1').trim(); }, split = s => sound(s).split(' ').filter(Boolean);
+const near = (a, b) => { // одна опечатка: лишняя, пропущенная или другая буква
+  if (Math.abs(a.length - b.length) > 1) return false; let i = 0; while (i < a.length && a[i] === b[i]) i++; const x = a.slice(i), y = b.slice(i); return x.slice(1) === y || x === y.slice(1) || x.slice(1) === y.slice(1);
+};
+const INDEX = new Map(PLACES.map(p => { const name = split(p.name), rest = split([p.cat, p.words, p.text].join(' ')); return [p.id, { name, rest, whole: name.join('') }]; }));
+const hit = (w, x) => x.name.some(n => n.startsWith(w)) || x.whole.startsWith(w) ? 0 : x.rest.some(n => n.startsWith(w)) ? 2 : w.length > 3 && x.whole.includes(w) ? 2 : w.length > 3 && x.name.some(n => near(w, n) || near(w, n.slice(0, w.length))) ? 3 : w.length > 4 && x.rest.some(n => near(w, n)) ? 4 : -1;
+function rate(q) { // чем меньше, тем точнее; -1 не подходит
+  const words = split(q), all = words.join(''); if (!words.length) return q.trim() ? () => -1 : () => 0;
+  const one = p => { const x = INDEX.get(p.id); if (x.whole.startsWith(all)) return 0; const h = words.map(w => hit(w, x)); return h.includes(-1) ? -1 : 1 + h.reduce((a, b) => a + b, 0); };
+  if (PLACES.some(p => one(p) >= 0)) return one;
+  return p => { const h = words.filter(w => w.length > 2).map(w => hit(w, INDEX.get(p.id))); return h.includes(0) ? 9 : -1; }; // целиком не нашлось: хватит слова из названия
+}
 export function find({ q = '', cat = '', max = FAR, saved = false }) {
-  const words = plain(q).split(' ').filter(Boolean);
-  return PLACES.filter(p => (!cat || p.kind === cat) && (max >= FAR || p.km <= max) && (!saved || isSaved(p.id)) && words.every(w => hay.get(p.id).includes(w))).sort((a, b) => a.km - b.km);
+  const r = rate(q);
+  return PLACES.filter(p => (!cat || p.kind === cat) && (max >= FAR || p.km <= max) && (!saved || isSaved(p.id)) && r(p) >= 0).sort((a, b) => r(a) - r(b) || a.km - b.km);
 }
 export const boundsOf = list => { const x = list.map(p => p.at[0]), y = list.map(p => p.at[1]); return [[Math.min(...x), Math.min(...y)], [Math.max(...x), Math.max(...y)]]; };
 

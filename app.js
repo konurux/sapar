@@ -3,7 +3,8 @@ import * as maplibregl from 'https://cdn.jsdelivr.net/npm/maplibre-gl@6.23.1/dis
 import { sapStyle, progress } from './map-style.js';
 import { road, needLines } from './roads.js';
 import { TRIPS } from './guide.js';
-import { HOME, START, nameOf, plan, title, unpack, days } from './trip.js';
+import { HOME, START, nameOf, plan, title, unpack, days, best, pack } from './trip.js';
+import { unknown, locate, ASK } from './locate.js';
 import { PLACES, boundsOf, makePin, declutter, foldCredits } from './places.js';
 
 const $ = s => document.querySelector(s), wait = ms => new Promise(r => setTimeout(r, ms));
@@ -46,7 +47,7 @@ async function start() {
   map.on('pitchend', () => $('#tilt').setAttribute('aria-pressed', map.getPitch() > 5));
   for (const p of PLACES) pins[p.id] = makePin(maplibregl, map, p, () => openPlace(p));
   map.on('move', tidy); tidy(); await minSplash; hide(); if (seen) $('#say').classList.remove('on'); else await wait(ms(300));
-  if (goal) openPlace(goal); else if (location.hash.startsWith('#trip')) { const t = unpack(location.hash.slice(6)); if (t.ids.length) { await needLines(t.ids, t.back); setTrip(t.ids, t.back); } startTrip(); } else overview(2200);
+  if (goal) openPlace(goal); else if (location.hash === '#ring') { history.replaceState(null, '', location.pathname); $('#go').click(); } else if (location.hash.startsWith('#trip')) { const t = unpack(location.hash.slice(6)); if (t.ids.length) { await needLines(t.ids, t.back); setTrip(t.ids, t.back); } startTrip(); } else overview(2200);
   for (const p of PLACES) { pins[p.id].classList.remove('wait'); await wait(ms(120)); }
 }
 function home() { run++; history.replaceState(null, '', location.pathname); clearTrip(); mark(); show('list'); overview(1600); }
@@ -75,7 +76,8 @@ async function orbit(p) {
 }
 
 // Маршрут: линия рисуется, Сапар едет впереди, камера за ним
-function draw(t) { map.setPaintProperty('route-edge', 'line-gradient', progress('#FFFFFF', t)); map.setPaintProperty('route-line', 'line-gradient', progress('#0B5E9E', t)); }
+const NIGHT = document.documentElement.dataset.theme === 'dark';
+function draw(t) { map.setPaintProperty('route-edge', 'line-gradient', progress(NIGHT ? '#14161A' : '#FFFFFF', t)); map.setPaintProperty('route-line', 'line-gradient', progress(NIGHT ? '#FFC93C' : '#14161A', t)); }
 function clearTrip() { trip = null; if (rider) { rider.remove(); rider = null; draw(0); } }
 function pause(v) { if (!trip || trip.end) return; paused = v; $('#play').textContent = v ? tt`Продолжить` : tt`Пауза`; }
 function arrive(i) { [...$('#stops').children].forEach((li, k) => { li.classList.toggle('done', k <= i); li.classList.toggle('now', k === i); }); $('#stops').children[i].scrollIntoView({ block: 'nearest', inline: 'center', behavior: CALM ? 'auto' : 'smooth' }); if (STOPS[i].id !== HOME) mark(STOPS[i].id); }
@@ -105,7 +107,10 @@ async function startTrip() {
   requestAnimationFrame(frame);
 }
 
-$('#go').onclick = async () => { await needLines(RING, true); setTrip(RING); startTrip(); }; $('#stop').onclick = home; $('#home').onclick = () => map && home();
+$('#go').onclick = async () => { // путь от человека, а не от Бишкека
+  if (unknown()) { $('#go').disabled = true; say(ASK, 0); const r = await locate(); $('#go').disabled = false; say(r === 'new' ? tt`Строю путь от вас` : tt`Считаю от Бишкека.`); if (r === 'new') { history.replaceState(null, '', '#ring'); location.reload(); return; } }
+  const ids = HOME === 'bishkek' ? RING : best(RING); await needLines(ids, true); setTrip(ids); startTrip();
+}; $('#stop').onclick = home; $('#home').onclick = () => map && home();
 $('#play').onclick = () => trip?.end ? startTrip() : pause(!paused);
 $('#tilt').onclick = () => { if (!map) return; if (mode !== 'trip') run++; map.easeTo({ pitch: map.getPitch() > 5 ? 0 : 60, duration: ms(900) }); };
 start();

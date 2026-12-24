@@ -8,8 +8,13 @@ export const CALM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 export const suns = (r = document) => $$('[data-sun]', r).forEach(e => { if (e.dataset.on !== e.dataset.sun) { e.innerHTML = SAPAR[e.dataset.sun]; e.dataset.on = e.dataset.sun; } });
 let sayT; export function say(t, n = 2600) { clearTimeout(sayT); $('#say').textContent = t; $('#say').classList.add('on'); sayT = setTimeout(() => $('#say').classList.remove('on'), n); }
 export const saveBtn = p => `<button type="button" class="save" data-id="${p.id}" aria-pressed="${isSaved(p.id)}" aria-label="${tt`Сохранить: ${p.name}`}">${icon('save')}</button>`;
+export const sum = n => `<p class="sum">${tt`${n} км`.replace(/^([\d\s.,]+)(.*)$/, '$1<small>$2</small>')}</p>`;
 export const row = (p, sub, act) => `<div class="row"><a href="place.html#${p.id}"><img src="img/s/${p.id}.jpg" alt="" loading="lazy"><span><b>${p.name}</b><span>${sub || p.cat + ', ' + p.dist}</span></span></a>${act ?? saveBtn(p)}</div>`;
 export const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+export function clearable(input) { // крестик в поле: стирает запрос и оставляет клавиатуру
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'wipe'; b.setAttribute('aria-label', tt`Стереть запрос`); b.innerHTML = icon('x', 20); input.after(b);
+  const show = () => { b.hidden = !input.value; }; input.addEventListener('input', show); b.onclick = e => { e.preventDefault(); input.value = ''; input.dispatchEvent(new Event('input', { bubbles: true })); input.focus(); }; show(); return show;
+}
 export function repaint() { $$('.save[data-id]').forEach(b => b.setAttribute('aria-pressed', isSaved(b.dataset.id))); }
 document.addEventListener('click', e => {
   const b = e.target.closest('.save[data-id]'); if (!b) return;
