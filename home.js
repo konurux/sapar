@@ -1,0 +1,59 @@
+import { tt, tr, lc } from './i18n.js';
+import * as maplibregl from 'https://cdn.jsdelivr.net/npm/maplibre-gl@6.23.1/dist/maplibre-gl.mjs';
+import { pageMap } from './map-style.js';
+import { PLACES, CATS, FAR, find, boundsOf, makePin, declutter, foldCredits } from './places.js';
+import { $, $$, wait, CALM, row, repaint, icon } from './ui.js';
+import { facts, nextQuest, patchSvg, stepName } from './quests.js';
+import { places, HOME, START } from './trip.js';
+import { openStart, startDot } from './start.js';
+
+const EAST = [[71.8, 39.6], [78.7, 42.9]], EMPTY = { q: '', cat: '', max: 1e9, saved: false, all: false };
+const store = { get: k => { try { return sessionStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { sessionStorage.setItem(k, v); } catch { } } };
+let state = { ...EMPTY }, map, pins = {}, shown = PLACES;
+try { state = { ...EMPTY, ...JSON.parse(store.get('sapar.find')) }; } catch { }
+
+if (store.get('sapar.seen')) $('#splash').remove(); else { $('#splash i').innerHTML = SAPAR.intro; const off = () => $('#splash').classList.add('off'); $('#splash').onclick = off; setTimeout(off, CALM ? 0 : 2300); store.set('sapar.seen', 1); }
+
+function quest() {
+  const f = facts(), x = nextQuest(f); $('#quest').hidden = !x; if (!x) return; const at = x.d.indexOf(false);
+  $('#quest').innerHTML = `<a class="quest" href="pass.html#q=${x.q.id}"><i class="patch">${patchSvg(x.q, f)}</i><span><b>${x.n ? tt`Квест` : tt`Начните с квеста`} «${x.q.name}»</b><span>${tt`${x.n ? `${tt`Готово ${x.n} из ${x.d.length}.`} ` : ''}Дальше: ${stepName(x.q.steps[at])}`}</span></span>${icon('fwd', 18)}</a>`;
+}
+quest(); addEventListener('kept', quest); addEventListener('saved', quest); addEventListener('pageshow', e => { if (e.persisted) quest(); });
+
+document.addEventListener('click', e => { if (e.target.closest('[data-reset]')) { state = { ...EMPTY }; $('#q').value = ''; render(); } });
+addEventListener('saved', () => { if (state.saved) render(); });
+
+function render() {
+  const { q, cat, max, saved, all } = state, on = !!(q.trim() || cat || max < FAR || saved || all), list = find(state); shown = on ? list : PLACES;
+  $('#results').hidden = !on; $('#story').hidden = on;
+  if (on) { $('#count').textContent = all && list.length === PLACES.length ? tt`Все места` : list.length ? (`${tt`Нашлось`} `) + places(list.length) : tt`Ничего`; $('#count').classList.toggle('hidden', !list.length); $('#rows').innerHTML = list.map(p => row(p)).join(''); $('#none').hidden = !!list.length; }
+  $$('#chips button').forEach(b => b.setAttribute('aria-pressed', b.value === cat)); $('#open').classList.toggle('on', max < FAR || saved);
+  $('#max').value = max; $('#only').checked = saved; $('#maxl').textContent = max < FAR ? tt`Не дальше ${max} км ${lc(START.from)} по дороге` : tt`Любое расстояние`;
+  $('#apply').textContent = list.length ? tt`Показать ${places(list.length)}` : tt`Ничего не нашлось`;
+  store.set('sapar.find', JSON.stringify(state)); clearTimeout(render.t); render.t = setTimeout(focus, 220, on);
+}
+function focus(on) {
+  if (!map) return; for (const p of PLACES) pins[p.id].classList.toggle('gone', !shown.includes(p)); if (!shown.length) return;
+  const c = map.cameraForBounds(on ? boundsOf(shown) : EAST, { padding: { top: 84, bottom: 44, left: 44, right: 44 }, maxZoom: 10 }); map.easeTo({ ...c, bearing: 0, pitch: 0, duration: CALM ? 0 : 900 });
+}
+
+$('#chips').innerHTML = ['', ...CATS].map(c => `<button type="button" value="${c}">${c ? tr(c) : tt`Все`}</button>`).join('');
+$('#chips').onclick = e => { const b = e.target.closest('button'); if (!b) return; state.cat = b.value; if (!b.value) state.all = false; b.scrollIntoView({ behavior: CALM ? 'auto' : 'smooth', inline: 'center', block: 'nearest' }); render(); };
+$('#max').max = FAR; $('#city span').textContent = START.name; if (HOME !== 'bishkek') $('#nearh').textContent = START.t ? tt`Ближе всего к вам` : tt`Ближе всего`; if (location.hash === '#from') { history.replaceState(null, '', location.pathname); setTimeout(openStart, 300); }
+$('#q').value = state.q; $('#q').oninput = e => { state.q = e.target.value; render(); };
+$('#find').onsubmit = e => { e.preventDefault(); $('#q').blur(); };
+$('#all').onclick = () => { state.all = true; render(); $('#results').scrollIntoView({ behavior: CALM ? 'auto' : 'smooth', block: 'nearest' }); };
+$('#open').onclick = () => $('#filters').showModal(); $('#filters').onclick = e => { if (e.target === $('#filters')) $('#filters').close(); };
+$('#max').oninput = e => { state.max = +e.target.value >= FAR ? 1e9 : +e.target.value; render(); }; $('#only').onchange = e => { state.saved = e.target.checked; render(); };
+$('#near').innerHTML = find({}).slice(0, 4).map(p => row(p)).join('');
+$$('.tile').forEach(t => { const p = PLACES.find(x => t.hash === '#' + x.id); t.querySelector('b').textContent = p.name; t.querySelector('span').textContent = `${p.cat}, ${p.dist}`; });
+addEventListener('pageshow', e => { if (e.persisted) { repaint(); render(); } });
+render();
+
+try {
+  const m = await pageMap(maplibregl, 'map', { bounds: EAST, fitBoundsOptions: { padding: { top: 84, bottom: 44, left: 44, right: 44 } } }); map = m; foldCredits(map);
+  for (const p of PLACES) pins[p.id] = makePin(maplibregl, map, p, () => { location.href = 'place.html#' + p.id; });
+  startDot(maplibregl, map); const tidy = () => declutter(map, shown, pins); map.on('move', tidy); tidy(); focus(shown !== PLACES);
+  while ($('#splash') && !$('#splash').classList.contains('off')) await wait(100);
+  for (const p of PLACES) { pins[p.id].classList.remove('wait'); await wait(CALM ? 0 : 110); }
+} catch (e) { console.error('Карта не загрузилась:', e); $('#mapbox').classList.add('fail'); }

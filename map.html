@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Карта, Сапар</title>
+<meta name="theme-color" content="#ffffff">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<script src="theme.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@6.23.1/dist/maplibre-gl.css">
+<link rel="stylesheet" href="sapar.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <section id="stage" aria-label="Карта Кыргызстана">
+    <div id="map"></div>
+    <div id="top"><a id="logo" href="index.html" aria-label="Сапар, на главную"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5L7.5 12l7 7"/></svg><i></i>Сапар</a><span id="tools">
+      <button id="tilt" type="button" aria-pressed="false">Горы 3D</button>
+      <button id="home" type="button">Вся карта</button></span></div>
+    <p id="say" role="status"></p>
+  </section>
+  <section id="panel">
+    <div id="list">
+      <div class="head"><h1>Куда поедем?</h1><button id="go" type="button" class="main">Вокруг Иссык-Куля</button></div>
+      <div id="cards"></div>
+    </div>
+    <article id="place" hidden></article>
+    <div id="trip" hidden>
+      <div class="head"><div><h1 id="name"></h1><p><span id="days"></span>, <b id="km">0</b> из <span id="all"></span> км</p></div><button id="stop" type="button" class="soft">Закрыть</button></div>
+      <ol id="stops"></ol>
+      <button id="play" type="button" class="main wide">Пауза</button>
+      <p class="credit">Маршрут по дорогам: © участники OpenStreetMap</p>
+    </div>
+  </section>
+  <div id="splash"><i></i><span>Сапар</span></div>
+</main>
+<script src="route.js"></script>
+<script src="sapar.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>

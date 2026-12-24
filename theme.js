@@ -1,0 +1,7 @@
+// Подключается в <head>, чтобы тёмная тема не мигала белым
+(() => { const r = document.documentElement, l = (navigator.language || 'ru').slice(0, 2); let g; try { g = localStorage.getItem('sapar.lang'); } catch { }
+  r.lang = ['ru', 'ky', 'en'].includes(g) ? g : l === 'ky' ? 'ky' : ['ru', 'uk', 'be', 'kk', 'uz', 'tg'].includes(l) ? 'ru' : 'en';
+  if (r.lang !== 'ru') { r.classList.add('tr'); setTimeout(() => r.classList.remove('tr'), 3000); } })();
+(() => { let t = 'auto'; try { t = localStorage.getItem('sapar.theme') || 'auto'; } catch { } const m = matchMedia('(prefers-color-scheme: dark)');
+  const set = () => { const d = t === 'dark' || (t === 'auto' && m.matches); document.documentElement.dataset.theme = d ? 'dark' : 'light'; document.querySelector('meta[name=theme-color]')?.setAttribute('content', d ? '#161E25' : '#ffffff'); };
+  window.setTheme = v => { t = v; try { localStorage.setItem('sapar.theme', v); } catch { } set(); }; window.getTheme = () => t; m.addEventListener('change', set); set(); })();

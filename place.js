@@ -1,0 +1,61 @@
+import { tt, LANG, VOICE } from './i18n.js';
+import * as maplibregl from 'https://cdn.jsdelivr.net/npm/maplibre-gl@6.23.1/dist/maplibre-gl.mjs';
+import { pageMap } from './map-style.js';
+import { PLACES, makePin, foldCredits } from './places.js';
+import { GUIDE } from './guide.js';
+import { road } from './roads.js';
+import { byId, hours, kms, HOME, START } from './trip.js';
+import { weather, deg } from './weather.js';
+import { $, $$, icon, row, saveBtn, say, share, back, suns, CALM } from './ui.js';
+import './start.js';
+import { seen } from './store.js';
+import { questOf, facts, patchSvg } from './quests.js';
+import { lake, LAKE_ALL } from './lake.js';
+import { stamps, putStamp, onSpot, blurry, where, between, dateOf } from './stamps.js';
+import { sunTimes, hm } from './sun.js';
+
+const talk = window.speechSynthesis; let reading = 0;
+function open() {
+  hush(); const p = byId(location.hash.slice(1)); if (!p) { location.replace('index.html'); return; }
+  const g = GUIDE[p.id], r = road(HOME, p.id), near = PLACES.filter(x => x !== p).sort((a, b) => road(p.id, a.id).min - road(p.id, b.id).min).slice(0, 3);
+  document.title = p.name + tt`, Сапар`; seen(p.id); scrollTo(0, 0); const q = questOf(p.id), f = facts(), mins = Math.max(1, Math.round(g.story.join(' ').length / 850));
+  $('#page').innerHTML = `
+  <div class="hero"><img src="img/${p.id}.jpg" alt="${p.name}" style="object-position:${g.where}"><div class="bar"><button type="button" class="ib on-photo" id="back" aria-label="${tt`Назад`}">${icon('back')}</button><button type="button" class="ib on-photo" id="share" aria-label="${tt`Поделиться`}">${icon('share')}</button>${saveBtn(p).replace('class="save"', 'class="save ib on-photo"')}</div></div>
+  <p class="credit">${tt`Фото: ${g.by}, Wikimedia Commons`}</p>
+  <div><section style="padding-top:14px"><h1>${p.name}</h1><p class="mut" style="margin:4px 0 4px">${p.cat}. ${r.km < 1 ? (HOME === 'bishkek' ? tt`В центре Бишкека` : tt`Совсем рядом с вами`) : tt`${START.from} ${kms(r.km)} км по дороге, около ${hours(r.min)}`}.</p><button type="button" class="link from-me" data-start>${START.t ? tt`Другой старт` : tt`Посчитать от меня`}</button>
+    <div class="btns"><a class="btn pri" href="route.html#${p.id}">${icon('route', 22)}${tt`Маршрут`}</a><a class="btn" href="map.html#${p.id}">${icon('map', 22)}${tt`На карте`}</a></div>
+    ${talk ? `<button type="button" class="box" id="listen" style="margin-top:14px">${icon('play', 24, 'currentColor')}<span>${tt`Послушать рассказ`}</span><span class="mut">${tt`${mins} мин`}</span></button>` : ''}
+    <a class="box" href="ask.html#${p.id}"><i class="sun-s" data-sun="small"></i><span>${tt`Спросить Сапара об этом месте`}</span>${icon('fwd', 18)}</a>
+    <button type="button" class="box" id="been">${icon('stamp')}<span>${stampText(p.id)}</span>${icon('fwd', 18)}</button>
+    ${q ? `<a class="box" href="pass.html#q=${q.id}"><i class="patch">${patchSvg(q, f)}</i><span>${tt`Место из квеста «${q.name}»`}</span>${icon('fwd', 18)}</a>` : ''}
+    <div id="story" style="margin-top:18px">${g.story.map(t => `<p>${t}</p>`).join('')}</div></section>
+  <section><h2>${tt`Полезно знать`}</h2><dl>${g.facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}<div><dt>${tt`Что взять`}</dt><dd>${g.wear}</dd></div></dl></section></div>
+  <div><section><h2>${tt`Погода`}</h2><div id="w" class="mut">${tt`Загружаю прогноз`}</div><a class="li" href="tools.html#light=${p.id}" style="margin-top:8px">${icon('sun')}<span>${tt`Рассвет ${hm(sunTimes(p.at).rise)}, закат ${hm(sunTimes(p.at).set)}`}</span>${icon('fwd', 18)}</a></section>
+  <section><h2>${tt`Где это`}</h2><div class="minimap"><div id="map"></div></div></section>
+  <section><h2>${tt`Ближе всего по дороге`}</h2>${near.map(x => { const d = road(p.id, x.id); return row(x, tt`${kms(d.km)} км, ${hours(d.min)}`); }).join('')}</section>
+  <section><h2 style="font-size:16px">${tt`Откуда сведения`}</h2><ul class="src">${g.src.map(([n, u]) => `<li><a href="${u}" target="_blank" rel="noopener">${n}</a></li>`).join('')}</ul><p class="mut small">${tt`Цены, часы работы и дороги меняются. Проверьте их перед выездом.`}</p></section></div>`;
+  suns(); $('#been').onclick = () => been(p); $('#back').onclick = back; $('#share').onclick = () => share(p.name + tt`, гид Сапар`); if (talk) $('#listen').onclick = () => reading ? hush() : read(p);
+  weather(p.at, g.alt).then(w => { if (location.hash.slice(1) !== p.id) return; $('#w').className = ''; $('#w').innerHTML = `<div id="sky"><strong>${deg(w.now)}</strong><span>${w.sky[0].toUpperCase() + w.sky.slice(1)}<br><span class="mut">${tt`ветер ${Math.round(w.wind)} м/с`}</span></span></div><ul class="fore">${w.days.map(d => `<li><b>${d.name}</b>${deg(d.max)} <span>${deg(d.min)}</span><span>${d.sky === tt`переменная облачность` ? tt`местами облака` : d.sky}</span></li>`).join('')}</ul><p class="mut small" style="margin-top:10px">${tt`Прогноз: MET Norway`}</p>`; }).catch(() => { $('#w').textContent = tt`Прогноз не загрузился. Проверьте интернет.`; });
+  const box = $('.minimap'); new IntersectionObserver((e, o) => { if (!e.some(x => x.isIntersecting)) return; o.disconnect(); pageMap(maplibregl, $('#map'), { center: p.at, zoom: Math.min(p.zoom, 13) - 2.2 }).then(m => { foldCredits(m); makePin(maplibregl, m, p, () => { location.href = 'map.html#' + p.id; }).classList.remove('wait'); }).catch(() => { box.innerHTML = `<p class="mut" style="padding:16px">${tt`Карта не загрузилась. Проверьте интернет.`}</p>`; }); }, { rootMargin: '200px' }).observe(box);
+}
+const stampText = id => { if (id === 'issykkul') return tt`Главный штамп: ${lake().n} из ${LAKE_ALL}`; const s = stamps()[id]; return s ? tt`В паспорте с ${dateOf(s.t)}` : tt`Получить штамп на месте`; };
+async function been(p) {
+  if (p.id === 'issykkul') { location.href = 'pass.html#lake'; return; }
+  if (stamps()[p.id]) { location.href = 'pass.html#stamps'; return; } const b = $('#been'), t = b.children[1]; b.disabled = true; t.textContent = tt`Проверяю, где вы`;
+  try { const c = await where({ maximumAge: 0 }), at = [c.longitude, c.latitude]; if (!onSpot(p.id, at)) say(tt`До места ещё ${kms(between(at, p.at))} км по прямой. Штамп ставится только на месте`, 5000); else if (blurry(p.id, c.accuracy)) say(tt`Сигнал слишком неточный. Выйдите под открытое небо и попробуйте ещё раз`, 5000); else { putStamp(p.id, at, c.accuracy); say(tt`Штамп в паспорте`); } }
+  catch (e) { say(e.code === 1 ? tt`Без геолокации штамп не поставить. Разрешите её в настройках браузера` : tt`Нет сигнала. Выйдите под открытое небо и попробуйте ещё раз`, 5000); } b.disabled = false; t.textContent = stampText(p.id);
+}
+// Чтение вслух голосом телефона, по предложениям: длинные куски браузеры обрывают
+function hush() { reading = 0; talk?.cancel(); $$('#story .now').forEach(x => x.classList.remove('now')); const b = $('#listen'); if (b) { b.firstElementChild.outerHTML = icon('play', 24, 'currentColor'); b.children[1].textContent = tt`Послушать рассказ`; } }
+let token = 0;
+function read() {
+  const v = talk.getVoices().filter(x => x.lang.toLowerCase().startsWith(LANG)), voice = v.find(x => /milena|google|premium|enhanced/i.test(x.name)) || v[0], me = ++token;
+  if (talk.getVoices().length && !voice) { say(tt`На этом устройстве нет русского голоса`, 4000); return; }
+  reading = 1; const b = $('#listen'); b.firstElementChild.outerHTML = icon('pause'); b.children[1].textContent = tt`Остановить`;
+  const q = $$('#story p').flatMap(el => el.textContent.match(/[^.!?]+[.!?]+["»]?/g).map(s => [el, s.trim()])); talk.cancel();
+  const next = () => { if (me !== token || !reading) return; const x = q.shift(); if (!x) { hush(); return; }
+    if (!x[0].classList.contains('now')) { $$('#story .now').forEach(y => y.classList.remove('now')); x[0].classList.add('now'); x[0].scrollIntoView({ behavior: CALM ? 'auto' : 'smooth', block: 'nearest' }); }
+    const u = new SpeechSynthesisUtterance(LANG !== 'ru' ? x[1] : x[1].replace(/(\d)–(\d)/g, '$1, $2').replace('XX века', 'двадцатого века').replace('XIX века', 'девятнадцатого века').replace('к XI или началу XII века', 'к одиннадцатому или началу двенадцатого века').replace('XI века', 'одиннадцатого века').replace('VI–X веков', 'шестого–десятого веков').replace('XV веку', 'пятнадцатому веку').replace('X века', 'десятого века').replace('XVI века', 'шестнадцатого века').replace('XI веке', 'одиннадцатом веке')); u.lang = VOICE; if (voice) u.voice = voice; u.rate = .97; u.onend = next; u.onerror = e => { if (me === token && !/cancel|interrupt/.test(e.error)) { hush(); say(tt`Не получилось прочитать вслух`); } }; talk.speak(u); };
+  next();
+}
+talk?.getVoices(); addEventListener('pagehide', () => talk?.cancel()); addEventListener('hashchange', open); open();
