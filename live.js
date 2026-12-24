@@ -14,8 +14,9 @@ import { needLines } from './roads.js';
 import { ALONG, track } from './along.js';
 import * as Nav from './nav.js';
 
+const auto = /,go$/.test(location.hash); if (auto) history.replaceState(null, '', location.hash.slice(0, -3)); // «Поехали» на карте: сразу в путь
 let t = location.hash.length > 1 ? unpack(location.hash.slice(1)) : draft(); t.ids = t.ids.filter(byId);
-await Promise.race([needLines(t.ids, t.back), new Promise(r => setTimeout(r, 5000))]);
+await Promise.race([needLines(t.ids, t.back), new Promise(r => setTimeout(r, auto ? 1500 : 5000))]);
 const free = !t.ids.length, T = free ? null : track(t.ids, t.back), talk = window.speechSynthesis, path = [...t.ids, ...(t.back ? [HOME] : [])], spotOf = id => id === HOME ? START.at : byId(id).at;
 const OWN = PLACES.filter(p => free || t.ids.includes(p.id)), SPOTS = [...ALONG.filter(a => !OWN.some(p => between(a.at, p.at) < 6)), ...OWN.map(p => ({ id: p.id, name: p.name, at: p.at, r: Math.max(STAMP[p.id][3], 2.5), text: GUIDE[p.id].story.slice(0, 2), place: true }))];
 let map, me, lock, watch = null, frame = null, run = 0, driving = false, voice = get('voice', true);
@@ -139,23 +140,25 @@ let fresh = true;
 
 // Голос. Подсказка о повороте важнее рассказа
 const voices = l => talk.getVoices().filter(z => z.lang.toLowerCase().startsWith(l)), tongue = () => LANG === 'ky' && !(talk && voices('ky').length) ? 'ru' : LANG; // кыргызского голоса в телефонах почти нет, тогда повороты по-русски
-let keep, story = false; function utter(text, lang, done) {
+let keep, story = false, waiting = ''; const locked = () => navigator.userActivation?.hasBeenActive === false; // браузер молчит, пока страницы не коснулись
+document.addEventListener('click', () => { if (!waiting) return; const x = waiting; waiting = ''; $('#vo')?.classList.remove('ask'); if (driving) speak(x); }, true);
+function utter(text, lang, done) {
   const u = keep = new SpeechSynthesisUtterance(text), v = voices(lang); u.lang = lang === LANG ? VOICE : 'ru-RU'; if (v[0]) u.voice = v.find(z => /milena|google/i.test(z.name)) || v[0]; u.onend = u.onerror = done || null; return u;
 }
 function speak(text, rank = 0) {
-  if (!voice || !talk) return; const u = utter(text, tongue()); if (rank && (story || rank > 1) && (talk.speaking || talk.pending)) { talk.cancel(); story = false; queue = Math.min(queue, performance.now() + 6000); setTimeout(() => { if (driving && voice) talk.speak(u); }, 60); } else talk.speak(u);
+  if (!voice || !talk) return; if (locked()) { waiting = text; const b = $('#vo'); b?.classList.add('ask'); return; } const u = utter(text, tongue()); if (rank && (story || rank > 1) && (talk.speaking || talk.pending)) { talk.cancel(); story = false; queue = Math.min(queue, performance.now() + 6000); setTimeout(() => { if (driving && voice) talk.speak(u); }, 60); } else talk.speak(u);
 }
 function tell(x, demo) {
   heard.add(x.id); const b = $('#tale'), a = $('a', b); b.hidden = false; $('h2', b).textContent = x.name; $('p', b).textContent = x.text.join(' '); a.hidden = !x.place; if (x.place) a.href = 'place.html#' + x.id; b.classList.remove('in'); void b.offsetWidth; b.classList.add('in');
   const now = performance.now(), read = demo ? 4500 : 20000; queue = now + read; held = demo ? now + read : 0; if (!voice || !talk || (talk.getVoices().length && !voices(LANG).length)) return;
-  const cap = now + 25000; if (demo) held = queue = cap; const u = utter(x.text.join(' ').replace(/(XII|XI|XIX|XX) век(а|е)/g, (_, n, e) => ({ XI: 'одиннадцат', XII: 'двенадцат', XIX: 'девятнадцат', XX: 'двадцат' })[n] + (e === 'е' ? 'ом веке' : 'ого века')), LANG, () => { story = false; if (held === cap) held = queue = performance.now() + 500; }); u.rate = .97; story = true; talk.speak(u);
+  if (locked()) return; const cap = now + 25000; if (demo) held = queue = cap; const u = utter(x.text.join(' ').replace(/(XII|XI|XIX|XX) век(а|е)/g, (_, n, e) => ({ XI: 'одиннадцат', XII: 'двенадцат', XIX: 'девятнадцат', XX: 'двадцат' })[n] + (e === 'е' ? 'ом веке' : 'ого века')), LANG, () => { story = false; if (held === cap) held = queue = performance.now() + 500; }); u.rate = .97; story = true; talk.speak(u);
 }
 
 const draw = n => map?.getSource('way').setData({ type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: n ? n.pts.map(p => [p[0], p[1]]) : [[0, 0], [0, 0]] } });
 function overview() { if (!map) return; map.fitBounds(boundsOf(T ? T.pts.map(p => ({ at: p })) : PLACES), { padding: 48, duration: 0 }); }
 talk?.getVoices(); addEventListener('pagehide', shut); $('#back').onclick = () => { location.href = free ? 'index.html' : 'route.html#' + pack(t.ids, t.back); };
-new ResizeObserver(() => { fresh = true; $('#live').style.setProperty('--ph', $('#panel').offsetHeight + 'px'); }).observe($('#panel'));
-addEventListener('hashchange', () => location.reload()); if (history.state?.drive) history.replaceState(null, ''); idle();
+new ResizeObserver(() => { fresh = true; document.documentElement.style.setProperty('--ph', $('#panel').offsetHeight + 'px'); }).observe($('#panel'));
+addEventListener('hashchange', () => location.reload()); if (history.state?.drive) history.replaceState(null, ''); idle(); if (auto) { go(); if (driving && !free) say([voice && talk && locked() && tt`Коснитесь экрана, чтобы включить голос`, tt`Чтобы подсказывать повороты, отправляю ваши координаты сервису дорог OSRM`].filter(Boolean).join('. '), 8000); }
 try {
   const m = await pageMap(maplibregl, 'map', { cooperativeGestures: false, maxZoom: 18, maxPitch: 60, bounds: [[74.1, 41.45], [78.75, 43.1]] }, { streets: true }); foldCredits(m);
   const top = m.getStyle().layers.find(l => l.type === 'symbol').id, wide = k => ['interpolate', ['linear'], ['zoom'], 8, 5 * k, 14, 8 * k, 17, 15 * k]; m.addSource('way', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });

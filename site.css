@@ -322,8 +322,8 @@ input[type=search]::-webkit-search-cancel-button{display:none}
 #turn i{flex:none;width:58px;height:58px}#turn i svg{display:block;width:100%;height:100%}#turn div{min-width:0}#turn b,#turn span,#turn small{display:block}#turn b{font-size:32px;line-height:1.1;font-variant-numeric:tabular-nums}#turn span{font-size:17px;line-height:1.25;margin-top:3px;overflow-wrap:anywhere}#turn small{font-size:14px;opacity:.8;margin-top:2px}#turn :is(span,small):empty{display:none}#turn.long b{font-size:21px;line-height:1.25}
 #fast{position:absolute;z-index:3;left:12px;bottom:calc(var(--ph,0px) + 14px);width:66px;height:66px;display:grid;place-content:center;text-align:center;border-radius:50%;background:var(--bg)}#fast[hidden]{display:none}#fast b{font-size:23px;line-height:1;font-variant-numeric:tabular-nums}#fast small{font-size:11px;color:var(--mut)}
 .puck{position:relative;width:80px;height:80px;pointer-events:none}.puck>svg{position:absolute;inset:0;fill:#fff;stroke:#14161A;stroke-width:2;stroke-linejoin:round}.puck i{position:absolute;inset:14px;border-radius:50%;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.4)}.puck i svg{display:block;width:100%;height:100%}
-.drive~#say{z-index:8;top:calc(124px + env(safe-area-inset-top));bottom:auto}
-@media(min-width:860px){#live.drive #rmap{position:sticky;inset:auto;top:68px;height:calc(100dvh - 68px)}#live.drive #panel{position:static;max-height:none;border-radius:32px;margin:16px 16px 0;align-self:start}#live.drive{--ph:0px!important}}
+.drive~#say{z-index:8;bottom:calc(var(--ph,0px) + 92px)}
+@media(min-width:860px){#live.drive #rmap{position:sticky;inset:auto;top:68px;height:calc(100dvh - 68px)}#live.drive #panel{position:static;max-height:none;border-radius:32px;margin:16px 16px 0;align-self:start}#live.drive{--ph:0px}.drive~#say{bottom:28px}}
 @media(orientation:landscape) and (max-height:520px) and (max-width:859px){#turn{right:auto;width:300px}#live.drive #panel{left:auto;width:min(380px,50vw);border-radius:32px 0 0 0}}
 
 /* настройки */
@@ -335,3 +335,4 @@ input[type=search]::-webkit-search-cancel-button{display:none}
 .picks button{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:58px;padding:0 18px;border-radius:22px;font-size:18px;color:var(--ink);text-align:left}.picks [aria-pressed=true]{background:var(--soft);font-weight:600}.picks em{width:14px;height:14px;border-radius:50%;background:var(--ac)}
 body:has(.drive) #cheers{top:calc(120px + env(safe-area-inset-top))}
 @media(max-width:350px){#city span{max-width:74px}}
+#vo.ask{animation:ask 1s ease-in-out infinite alternate}@keyframes ask{to{background:var(--ac);color:var(--acink)}}

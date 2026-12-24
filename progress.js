@@ -12,7 +12,7 @@ const SAID = new Set(PHRASES.flatMap(x => x[1].map(y => y[0])));
 // Из файла берём только то, что узнаём, остальное отбрасываем
 const CLEAN = {
   saved: ids,
-  trips: a => arr(a).map(t => ({ ids: ids(t?.ids), back: t?.back !== false, ...(time(t?.t) ? { t: t.t } : {}) })).filter(t => t.ids.length).slice(0, 100),
+  trips: a => arr(a).map(t => ({ ids: ids(t?.ids), back: t?.one === true && t.back === true, one: true, ...(time(t?.t) ? { t: t.t } : {}) })).filter(t => t.ids.length).slice(0, 100),
   stamps: o => Object.fromEntries(Object.entries(pick(o, (k, v) => byId(k) && k !== 'issykkul' && v?.gps === true && time(v.t))).map(([k, v]) => [k, { t: v.t, gps: true }])),
   lake: o => pick(o, (k, v) => LAKE.includes(k) && time(v)),
   tasks: o => pick(o, (k, v) => TASKS.some(t => t[0] === k) && time(v)),

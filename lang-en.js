@@ -918,7 +918,11 @@ const ui = {
  "Сотрутся сохранённые места, поездки, история, штампы, квесты, переписка и фото. Они лежат только на этом устройстве, вернуть их нельзя.": "Saved places, trips, history, stamps, quests, chat and photos will be erased. They exist only on this device and cannot be recovered.",
  "Удалить всё": "Delete everything",
  "Оставить": "Keep",
- "Это путь в один конец. Время на дорогу домой я оставил в ваших днях: {0}.": "This is a one-way trip. I left time for the way home within your {0}."
+ "Это путь в один конец. Время на дорогу домой я оставил в ваших днях: {0}.": "This is a one-way trip. I left time for the way home within your {0}.",
+ "Облететь место": "Fly around the place",
+ "Построить путь": "Build a route",
+ "Чтобы подсказывать повороты, отправляю ваши координаты сервису дорог OSRM": "To guide you turn by turn, I send your coordinates to the OSRM road service",
+ "Коснитесь экрана, чтобы включить голос": "Tap the screen to turn on the voice"
 };
 // Name, short text, extra search words
 const places = {

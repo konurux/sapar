@@ -87,3 +87,11 @@ body{background:var(--page)}
 main.full{grid-template:minmax(0,1fr)/minmax(0,1fr)}main.full #panel{display:none}main.full .grow{bottom:44px}main.full #stage .maplibregl-ctrl-bottom-right{bottom:0}
 @media(min-width:800px){.grow{bottom:44px}}
 @media(max-width:799px){#panel::before{content:'';display:block;width:40px;height:4px;margin:-10px auto 12px;border-radius:2px;background:var(--line)}}
+
+/* компас и действия на карте */
+.grow[hidden]{display:none}#orbit{bottom:134px;color:var(--ac)}main.full #orbit{bottom:102px}#orbit svg{transition:transform .2s linear}
+.pair{display:flex;gap:8px;margin-top:14px}.pair>*{flex:1}
+.shut{position:absolute;right:14px;top:14px;width:44px;height:44px;display:grid;place-items:center;border-radius:50%;background:var(--soft)}#place h1{padding-right:48px}
+.more{color:inherit;font-weight:600;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
+@media(min-width:800px){#orbit{bottom:102px}.shut{right:34px;top:34px;background:var(--bg)}#place h1{padding:0}}
+@media(max-width:350px){#top{left:8px;right:8px}#logo{font-size:17px;gap:3px;padding-right:9px}#logo i{width:32px;height:32px}#tools{gap:4px}#tools button{padding:0 9px;font-size:14px}}

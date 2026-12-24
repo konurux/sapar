@@ -4,7 +4,7 @@ import { PLACES } from './places.js';
 import { road, HOME, START } from './roads.js';
 export { HOME, START };
 import { GUIDE, TRIPS } from './guide.js';
-import { get } from './store.js';
+import { get, set } from './store.js';
 export const byId = id => PLACES.find(p => p.id === id);
 export const nameOf = id => id === HOME ? START.name : byId(id).name;
 export const plural = (n, a, b, c) => LANG !== 'ru' ? (n === 1 ? a : c) : n % 10 === 1 && n % 100 !== 11 ? a : n % 10 > 1 && n % 10 < 5 && (n % 100 < 10 || n % 100 > 20) ? b : c;
@@ -36,8 +36,10 @@ function rough(ids, back) {
   for (let go = true, cur = len(out), res = out; ;) { go = false; for (let i = 0; i < res.length - 1; i++) for (let j = i + 1; j < res.length; j++) { const t = [...res.slice(0, i), ...res.slice(i, j + 1).reverse(), ...res.slice(j + 1)], v = len(t); if (v < cur - .5) { res = t; cur = v; go = true; } } if (!go) return res; }
 }
 export const title = ids => TRIPS.find(t => t.ids.join() === ids.join())?.name || (ids.length < 4 ? ids.map(nameOf).join(', ') : tt`${nameOf(ids[0])}, ${nameOf(ids[1])} и ещё ${ids.length - 2}`);
-export const pack = (ids, back) => ids.join(',') + (back ? '' : ',oneway');
-export function unpack(s) { const a = decodeURIComponent(s || '').split(','); return { ids: [...new Set(a.filter(id => byId(id)))], back: !a.includes('oneway') }; }
+export const pack = (ids, back) => ids.join(',') + (back ? ',back' : '');
+export function unpack(s) { const a = decodeURIComponent(s || '').split(','); return { ids: [...new Set(a.filter(id => byId(id)))], back: a.includes('back') }; }
 // Маршрут, который собирали последним. Старые черновики были с дорогой домой по умолчанию: теперь путь в один конец
 export const draft = () => { const r = get('route', null); return { ids: (r?.ids || []).filter(byId), back: !!(r?.one && r.back) }; };
+// Старые сохранённые поездки шли с дорогой домой, хотя о ней никто не просил
+{ const l = get('trips', []); if (Array.isArray(l) && l.some(t => t && !t.one)) set('trips', l.map(t => t && !t.one ? { ...t, back: false, one: true } : t)); }
 export const isWinter = (d = new Date()) => { const t = (d.getMonth() + 1) * 100 + d.getDate(); return t < 615 || t > 915; };

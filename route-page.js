@@ -56,7 +56,7 @@ document.addEventListener('click', e => {
   if (del) { const n = nameOf(ids[+del]); ids.splice(+del, 1); draw(); say((`${tt`Убрали:`} `) + n); }
   if (act === 'skip') { skip(); seeking = false; draw(); }
   if (act === 'best') { ids = best(ids, back); draw(); say(tt`Порядок стал короче`); }
-  if (act === 'save') { const t = get('trips', []).filter(x => pack(x.ids, x.back) !== pack(ids, back)); t.unshift({ ids: [...ids], back, t: Date.now() }); set('trips', t); say(tt`Поездка сохранена в «Моё»`); }
+  if (act === 'save') { const t = get('trips', []).filter(x => pack(x.ids, x.back) !== pack(ids, back)); t.unshift({ ids: [...ids], back, one: true, t: Date.now() }); set('trips', t); say(tt`Поездка сохранена в «Моё»`); }
   if (act === 'add') { $('#add .list').innerHTML = PLACES.map(p => `<label class="pick"><img src="img/s/${p.id}.jpg" alt=""><span><b>${p.name}</b><span class="mut small">${p.cat}, ${p.dist}</span></span><input type="checkbox" value="${p.id}" ${ids.includes(p.id) ? 'checked' : ''}></label>`).join(''); count(); $('#add').showModal(); }
 });
 const chosen = () => $$('#add input:checked').map(x => x.value), count = () => { const n = chosen().length; $('#add .main').textContent = n ? (`${tt`Построить,`} `) + places(n) : tt`Без мест`; };
