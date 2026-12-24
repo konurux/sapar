@@ -17,10 +17,10 @@ const NIGHT = [
   [/^boundary_2$/, 'line', 'line-color', '#8FA0AC'], [/^boundary_3$/, 'line', 'line-color', '#43525B']];
 export const isDark = () => document.documentElement.dataset.theme === 'dark';
 
-export async function sapStyle({ route, terrain = true, dark = isDark() } = {}) {
+export async function sapStyle({ route, terrain = true, streets = false, dark = isDark() } = {}) {
   const r = await fetch('https://tiles.openfreemap.org/styles/positron'); if (!r.ok) throw new Error('style ' + r.status);
   const s = await r.json();
-  s.layers = s.layers.filter(l => !/shield|railway|aeroway|airport|highway-name|label_state|label_other/.test(l.id));
+  s.layers = s.layers.filter(l => !/shield|railway|aeroway|airport|label_state|label_other/.test(l.id) && (streets || !/highway-name/.test(l.id)));
   for (const l of s.layers) {
     for (const [re, type, prop, color] of dark ? NIGHT : PAINT) if (re.test(l.id) && l.type === type) l.paint = { ...l.paint, [prop]: color };
     if (l.type === 'symbol' && l.layout?.['text-field']) {
@@ -28,6 +28,7 @@ export async function sapStyle({ route, terrain = true, dark = isDark() } = {}) 
       l.paint = { ...l.paint, 'text-color': dark ? (/water/.test(l.id) ? '#8CC4E6' : '#DCE4E9') : /water/.test(l.id) ? '#2F6F9B' : /country/.test(l.id) ? '#5A6772' : '#17212B', 'text-halo-color': dark ? 'rgba(18,27,32,.9)' : 'rgba(255,255,255,.9)', 'text-halo-width': 1.6, 'text-halo-blur': 0 };
     }
   }
+  if (streets) for (const l of s.layers) if (/highway-name/.test(l.id)) l.layout = { ...l.layout, 'text-size': 14 };
   if (terrain) s.sources.dem = DEM;
   s.sources.shade = terrain ? { ...DEM, attribution: '' } : DEM;
   if (route) s.sources.route = { type: 'geojson', lineMetrics: true, data: { type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: route } } };

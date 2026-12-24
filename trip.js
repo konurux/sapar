@@ -4,6 +4,7 @@ import { PLACES } from './places.js';
 import { road, HOME, START } from './roads.js';
 export { HOME, START };
 import { GUIDE, TRIPS } from './guide.js';
+import { get } from './store.js';
 export const byId = id => PLACES.find(p => p.id === id);
 export const nameOf = id => id === HOME ? START.name : byId(id).name;
 export const plural = (n, a, b, c) => LANG !== 'ru' ? (n === 1 ? a : c) : n % 10 === 1 && n % 100 !== 11 ? a : n % 10 > 1 && n % 10 < 5 && (n % 100 < 10 || n % 100 > 20) ? b : c;
@@ -12,7 +13,7 @@ export const hours = m => { const t = Math.round(m / 10) * 10, h = Math.floor(t 
 export const kms = n => n < 10 ? dec(Math.round(n * 10) / 10) : String(Math.round(n));
 
 // День: до 10 часов вместе с дорогой и прогулками. Ночь на Сон-Куле всегда заканчивает день.
-export function plan(ids, back = true) {
+export function plan(ids, back = false) {
   const stops = [], path = [...ids, ...(back ? [HOME] : [])]; let day = 1, used = 0, km = 0, min = 0, from = HOME;
   for (const id of path) {
     const r = road(from, id), stay = id === HOME ? 0 : GUIDE[id].stay, long = stay > 8, need = r.min / 60 + (long ? 2 : stay);
@@ -22,7 +23,7 @@ export function plan(ids, back = true) {
   return { stops, km, min, days: day };
 }
 // Самый короткий порядок объезда (точный перебор до одиннадцати мест, дальше ближайший сосед и развороты)
-export function best(ids, back = true) {
+export function best(ids, back = false) {
   const n = ids.length; if (n < 2) return [...ids]; if (n > 11) return rough(ids, back); const d = (a, b) => road(a, b).min, full = (1 << n) - 1, C = Array.from({ length: 1 << n }, () => Array(n).fill(Infinity)), F = C.map(() => Array(n).fill(-1));
   ids.forEach((a, i) => C[1 << i][i] = d(HOME, a));
   for (let m = 1; m <= full; m++) for (let i = 0; i < n; i++) if (C[m][i] < Infinity) for (let j = 0; j < n; j++) if (!(m & 1 << j)) { const v = C[m][i] + d(ids[i], ids[j]), k = m | 1 << j; if (v < C[k][j]) { C[k][j] = v; F[k][j] = i; } }
@@ -37,4 +38,6 @@ function rough(ids, back) {
 export const title = ids => TRIPS.find(t => t.ids.join() === ids.join())?.name || (ids.length < 4 ? ids.map(nameOf).join(', ') : tt`${nameOf(ids[0])}, ${nameOf(ids[1])} и ещё ${ids.length - 2}`);
 export const pack = (ids, back) => ids.join(',') + (back ? '' : ',oneway');
 export function unpack(s) { const a = decodeURIComponent(s || '').split(','); return { ids: [...new Set(a.filter(id => byId(id)))], back: !a.includes('oneway') }; }
+// Маршрут, который собирали последним. Старые черновики были с дорогой домой по умолчанию: теперь путь в один конец
+export const draft = () => { const r = get('route', null); return { ids: (r?.ids || []).filter(byId), back: !!(r?.one && r.back) }; };
 export const isWinter = (d = new Date()) => { const t = (d.getMonth() + 1) * 100 + d.getDate(); return t < 615 || t > 915; };

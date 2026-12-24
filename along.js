@@ -21,10 +21,3 @@ export function track(ids, back) {
   path.slice(1).forEach((id, i) => { const r = road(path[i], id), l = r.line(), own = l.slice(1).map((p, j) => between(l[j], p)), sum = own.reduce((a, b) => a + b, 0) || 1; let k = km; l.forEach((p, j) => { if (j) k += own[j - 1] / sum * r.km; if (j || !pts.length) pts.push([p[0], p[1], k]); }); km += r.km; min += r.min; stops.push({ id, km, min }); });
   return { pts, stops, km, min };
 }
-// Где мы на дороге: ближайшая точка, при равенстве та, что впереди
-export function snap(T, at, last = 0) {
-  const c = Math.cos(at[1] * Math.PI / 180), L = []; let best = Infinity;
-  for (let i = 1; i < T.pts.length; i++) { const [ax, ay, ak] = T.pts[i - 1], [bx, by, bk] = T.pts[i], dx = (bx - ax) * c, dy = by - ay, px = (at[0] - ax) * c, py = at[1] - ay, t = Math.min(1, Math.max(0, (px * dx + py * dy) / (dx * dx + dy * dy || 1))), d = Math.hypot(px - t * dx, py - t * dy) * 111.2; best = Math.min(best, d); L.push([d, ak + t * (bk - ak)]); }
-  const near = L.filter(x => x[0] <= best + .3), fwd = near.filter(x => x[1] >= last - 2); return { off: best, km: Math.min(...(fwd.length ? fwd : near).map(x => x[1])) };
-}
-export const pointAt = (T, km) => { const i = Math.max(1, T.pts.findIndex(p => p[2] >= km)), a = T.pts[i - 1], b = T.pts[i] || a, t = (km - a[2]) / (b[2] - a[2] || 1); return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]; };

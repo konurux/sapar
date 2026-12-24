@@ -1,7 +1,7 @@
 // Полезное: разговорник, деньги, свет, помощь
 import { tt, tr, LANG, LOC, dayMonth } from './i18n.js';
 import { PLACES } from './places.js';
-import { byId, plan, pack, title, days, kms } from './trip.js';
+import { byId, plan, pack, title, days, kms, draft } from './trip.js';
 import { $, $$, icon, suns, say, esc, share, clearable } from './ui.js';
 import { get, set } from './store.js';
 import { PHRASES } from './phrases.js';
@@ -19,7 +19,7 @@ const V = {
     $('#pq').oninput = paint; clearable($('#pq')); $('#pl').onclick = e => { const b = e.target.closest('.phr'); if (b) big(b.dataset.ru, b.dataset.ky); }; paint();
   },
   money() {
-    const b = { cur: 'USD', a: 100, l: 10, fuel: 89, night: '', food: '', men: 2, ...get('budget', {}) }, trips = [get('route', null), ...get('trips', [])].filter(t => t?.ids?.length && t.ids.every(byId)), seen = new Set(), T = trips.filter(t => { const k = pack(t.ids, t.back); return !seen.has(k) && seen.add(k); }); if (!T.length) T.push({ ids: ['burana', 'issykkul', 'jetioguz', 'skazka'], back: true });
+    const b = { cur: 'USD', a: 100, l: 10, fuel: 89, night: '', food: '', men: 2, ...get('budget', {}) }, trips = [draft(), ...get('trips', [])].filter(t => t?.ids?.length && t.ids.every(byId)), seen = new Set(), T = trips.filter(t => { const k = pack(t.ids, t.back); return !seen.has(k) && seen.add(k); }); if (!T.length) T.push({ ids: ['burana', 'issykkul', 'jetioguz', 'skazka'], back: false });
     const CUR = [['USD', tt`доллары`], ['EUR', tt`евро`], ['RUB', tt`рубли`], ['KZT', tt`тенге`], ['CNY', tt`юани`], ['GBP', tt`фунты`]], f = (k, n, u, ph = '') => `<label class="field"><span>${n}</span><span class="unit"><input inputmode="decimal" data-b="${k}" value="${b[k]}" placeholder="${ph}"><i>${u}</i></span></label>`;
     $('#body').innerHTML = `<section><h2>${tt`Перевести в сомы`}</h2><div class="pair"><label class="field"><span>${tt`Сумма`}</span><input id="va" inputmode="decimal" value="${b.a}"></label><label class="field"><span>${tt`Валюта`}</span><select id="cu">${CUR.map(([c, n]) => `<option value="${c}" ${c === b.cur ? 'selected' : ''}>${n}</option>`).join('')}</select></label></div><label class="field"><span>${tt`Сомы`}</span><input id="so" inputmode="decimal"></label><p class="mut small" id="rt" role="status" style="margin-top:10px">${tt`Загружаю курс`}</p></section>
     <section style="padding-bottom:28px"><h2>${tt`Сколько уйдёт на поездку`}</h2><label class="field"><span>${tt`Поездка`}</span><select id="tr">${T.map((t, i) => `<option value="${i}">${title(t.ids)}</option>`).join('')}</select></label><div class="pair">${f('l', tt`Расход машины`, tt`л/100 км`)}${f('fuel', tt`Литр бензина`, tt`сом`)}${f('night', tt`Ночь на всех`, tt`сом`, '0')}${f('food', tt`Еда в день на всех`, tt`сом`, '0')}</div><label class="field"><span>${tt`Сколько вас`}</span><input inputmode="numeric" data-b="men" value="${b.men}"></label><div id="sum" role="status"></div><p class="mut small" style="margin-top:12px">${tt`89 сомов: средняя цена АИ-92 осенью 2026 года по данным`} <a class="link" style="font-size:14px;padding:0;text-decoration:underline" href="https://24.kg/a/1035802" target="_blank" rel="noopener">24.kg</a> ${tt`и Нацстаткома. Поставьте цену со своей заправки.`}</p></section>`;

@@ -5,22 +5,23 @@ import { PLACES, boundsOf, makePin, declutter, foldCredits } from './places.js';
 import { GUIDE, TRIPS } from './guide.js';
 import { road, needLines } from './roads.js';
 import { startDot } from './start.js';
+import { fullMap } from './full.js';
 import { unknown, stale, locate, reason, skip, ASK } from './locate.js';
-import { HOME, START, byId, nameOf, plan, best, title, pack, unpack, days, places, hours, kms, isWinter } from './trip.js';
+import { HOME, START, byId, nameOf, plan, best, title, draft, pack, unpack, days, places, hours, kms, isWinter } from './trip.js';
 import { $, $$, icon, say, share, CALM, sum, suns } from './ui.js';
 import { get, set } from './store.js';
 
-let { ids, back } = location.hash.length > 1 ? unpack(location.hash.slice(1)) : get('route', { ids: [], back: true }), map, pins = {};
+let { ids, back } = location.hash.length > 1 ? unpack(location.hash.slice(1)) : draft(), map, pins = {};
 ids = ids.filter(byId); let seeking = false;
 function seek() { seeking = true; locate().then(r => { if (r === 'new') { location.reload(); return; } if (seeking) { seeking = false; draw(); } }); }
 
 const small = id => id === HOME ? '' : `<img src="img/s/${id}.jpg" alt="" style="width:52px;height:44px;object-fit:cover;border-radius:6px;flex:none;margin-right:8px">`;
 function draw(fit = true) {
-  set('route', { ids, back }); history.replaceState(null, '', ids.length ? '#' + pack(ids, back) : location.pathname); const p = plan(ids, back), b = $('#rbody');
+  set('route', { ids, back, one: true }); history.replaceState(null, '', ids.length ? '#' + pack(ids, back) : location.pathname); const p = plan(ids, back), b = $('#rbody');
   $('#share').hidden = !ids.length; if (ids.length && !seeking && unknown()) seek();
   if (ids.length && seeking) { b.innerHTML = `<div class="lead"><h1>${title(ids)}</h1><i class="sun-m" data-sun="think" style="margin-top:10px"></i><button type="button" class="pill" data-do="skip" style="margin:4px 0 10px">${tt`Ехать из Бишкека`}</button><p class="mut" role="status">${ASK}</p></div>`; suns(); return; }
   if (!ids.length) b.innerHTML = `<section class="start"><h1>${tt`Соберите поездку`}</h1><p class="mut" style="margin-top:6px">${tt`Выберите места, а порядок и дни посчитаются сами.`}</p><div class="btns" style="margin-top:16px"><button type="button" class="btn pri" data-do="add">${icon('plus', 22)}${tt`Выбрать места`}</button></div></section>
-    <div class="leaf"><section><h2>${tt`Готовые поездки`}</h2>${TRIPS.map(t => ({ ...t, ids: HOME === 'bishkek' ? t.ids : best(t.ids) })).map(t => { const q = plan(t.ids); return `<div class="trip"><a href="#${pack(t.ids, true)}"><span class="fan">${t.ids.slice(0, 2).map(x => `<img src="img/s/${x}.jpg" alt="">`).join('')}</span><span><b>${t.name}</b><small>${tt`${days(q.days)}, ${kms(q.km)} км${t.summer ? tt`, летом` : ''}`}</small></span></a></div>`; }).join('')}</section></div>`;
+    <div class="leaf"><section><h2>${tt`Готовые поездки`}</h2>${TRIPS.map(t => ({ ...t, ids: HOME === 'bishkek' ? t.ids : best(t.ids) })).map(t => { const q = plan(t.ids); return `<div class="trip"><a href="#${pack(t.ids, false)}"><span class="fan">${t.ids.slice(0, 2).map(x => `<img src="img/s/${x}.jpg" alt="">`).join('')}</span><span><b>${t.name}</b><small>${tt`${days(q.days)}, ${kms(q.km)} км${t.summer ? tt`, летом` : ''}`}</small></span></a></div>`; }).join('')}</section></div>`;
   else {
     const li = (id, i, sub, act = '') => `<li>${small(id)}<span><b>${nameOf(id)}</b><small>${sub}</small></span>${act}</li>`, winter = isWinter() && ids.filter(x => GUIDE[x].summer), shorter = plan(best(ids, back), back).min < p.min - 20;
     b.innerHTML = `<div class="lead"><h1>${title(ids)}</h1>${sum(kms(p.km))}<p class="mut">${tt`${days(p.days)}, за рулём около ${hours(p.min)}`}</p>
@@ -69,5 +70,5 @@ try {
   const m = await pageMap(maplibregl, 'map', { bounds: [[74.1, 41.45], [78.75, 43.1]] }); foldCredits(m);
   const top = m.getStyle().layers.find(l => l.type === 'symbol').id, dark = document.documentElement.dataset.theme === 'dark'; m.addSource('way', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
   for (const [id, w, c] of [['way-edge', 9, dark ? '#0D1A24' : '#fff'], ['way-line', 5, dark ? '#FFC93C' : '#14161A']]) m.addLayer({ id, type: 'line', source: 'way', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-width': w, 'line-color': c } }, top);
-  for (const p of PLACES) { pins[p.id] = makePin(maplibregl, m, p, () => { location.href = 'place.html#' + p.id; }); pins[p.id].classList.remove('wait'); } startDot(maplibregl, m); map = m; map.on('move', tidy); line(true);
+  for (const p of PLACES) { pins[p.id] = makePin(maplibregl, m, p, () => { location.href = 'place.html#' + p.id; }); pins[p.id].classList.remove('wait'); } startDot(maplibregl, m); map = m; map.on('move', tidy); line(true); fullMap(m, $('#rmap'), { onChange: () => line(true) });
 } catch (e) { console.error('Карта не загрузилась:', e); $('#map').innerHTML = `<p class="mut" style="padding:80px 16px">${tt`Карта не загрузилась. Проверьте интернет.`}</p>`; }

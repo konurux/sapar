@@ -6,6 +6,7 @@ import { $, $$, wait, CALM, row, repaint, icon, esc, clearable } from './ui.js';
 import { facts, nextQuest, patchSvg, stepName } from './quests.js';
 import { places, HOME, START } from './trip.js';
 import { openStart, startDot } from './start.js';
+import { fullMap } from './full.js';
 
 const EAST = [[71.8, 39.6], [78.7, 42.9]], EMPTY = { q: '', cat: '', max: 1e9, saved: false, all: false };
 const store = { get: k => { try { return sessionStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { sessionStorage.setItem(k, v); } catch { } } };
@@ -65,7 +66,7 @@ addEventListener('pageshow', e => { if (e.persisted) { hints(false); repaint(); 
 render();
 
 try {
-  const m = await pageMap(maplibregl, 'map', { bounds: EAST, fitBoundsOptions: { padding: { top: 84, bottom: 44, left: 44, right: 44 } } }); map = m; foldCredits(map);
+  const m = await pageMap(maplibregl, 'map', { bounds: EAST, fitBoundsOptions: { padding: { top: 84, bottom: 44, left: 44, right: 44 } } }); map = m; foldCredits(map); fullMap(m, $('#mapbox'));
   for (const p of PLACES) pins[p.id] = makePin(maplibregl, map, p, () => { location.href = 'place.html#' + p.id; });
   startDot(maplibregl, map); const tidy = () => declutter(map, shown, pins); map.on('move', tidy); tidy(); focus(shown !== PLACES);
   while ($('#splash') && !$('#splash').classList.contains('off')) await wait(100);

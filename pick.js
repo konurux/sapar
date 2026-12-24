@@ -10,10 +10,10 @@ import { unknown, locate, ASK } from './locate.js';
 let { n, summer } = { n: 3, summer: !isWinter(), ...get('pick', {}) }, deck = [], likes = [], done = [];
 // Что успеть за n дней: начинаем с каждого из ближних мест и добавляем то, что меньше всего удлиняет дорогу
 const fit = (ids, n) => {
-  let top = null; const see = x => { const b = best(x), p = plan(b); return p.days <= n ? { ids: b, p } : null; }, better = (a, b) => !b || a.ids.length > b.ids.length || a.ids.length === b.ids.length && a.p.min < b.p.min;
+  let top = null; const see = x => { const b = best(x, true), p = plan(b, true); return p.days <= n ? { ids: b, p } : null; }, better = (a, b) => !b || a.ids.length > b.ids.length || a.ids.length === b.ids.length && a.p.min < b.p.min;
   for (const s of [...ids].sort((a, b) => byId(a).km - byId(b).km).slice(0, 8)) { let cur = see([s]); while (cur) { if (better(cur, top)) top = cur; let nx = null; for (const x of ids) if (!cur.ids.includes(x)) { const c = see([...cur.ids, x]); if (c && better(c, nx)) nx = c; } cur = nx; } } return top;
 };
-const pool = () => PLACES.filter(p => (summer || !GUIDE[p.id].summer) && plan([p.id]).days <= n), mix = a => a.map(x => [Math.random(), x]).sort((x, y) => x[0] - y[0]).map(x => x[1]);
+const pool = () => PLACES.filter(p => (summer || !GUIDE[p.id].summer) && plan([p.id], true).days <= n), mix = a => a.map(x => [Math.random(), x]).sort((x, y) => x[0] - y[0]).map(x => x[1]);
 
 function start() {
   $('#pick').innerHTML = `<div class="hi"><i data-sun="happy"></i><div><h1>${tt`Соберём поездку по фото`}</h1><p class="mut">${tt`Листайте места, а я уложу понравившиеся в ваши дни.`}</p></div></div>
@@ -49,13 +49,14 @@ addEventListener('keydown', e => { if (!$('#deck')) return; if (e.key === 'Arrow
 async function finish(ids, luck) {
   if (!ids.length) { $('#pick').innerHTML = `<div class="empty"><i class="sun-l" data-sun="sorry" style="width:150px;height:150px"></i><h2>${tt`Ничего не приглянулось`}</h2><p class="mut">${tt`Попробуйте ещё раз или доверьтесь мне.`}</p><button type="button" class="btn pri" id="re">${tt`Начать заново`}</button></div>`; suns(); $('#re').onclick = start; return; }
   $('#pick').innerHTML = `<div class="empty"><i class="sun-l" data-sun="think"></i><h2 role="status">${tt`Укладываю в ${days(n)}`}</h2></div>`; suns(); scrollTo(0, 0); await wait(CALM ? 50 : 900);
-  const t = fit(ids, n), all = plan(best(ids));
-  if (!t) { const one = ids.map(id => ({ ids: [id], p: plan([id]) })).sort((a, b) => a.p.days - b.p.days || a.p.min - b.p.min)[0]; $('#pick').innerHTML = `<div class="empty"><i class="sun-l" data-sun="sorry" style="width:150px;height:150px"></i><h2>${tt`За ${days(n)} не успеть`}</h2><p class="mut">${tt`Ближайшее из выбранного: ${nameOf(one.ids[0])}. На дорогу туда и обратно нужно ${days(one.p.days)}.`}</p><a class="btn pri" href="route.html#${pack(one.ids, true)}">${tt`Открыть маршрут`}</a><button type="button" class="btn" id="re">${tt`Выбрать заново`}</button></div>`; suns(); $('#re').onclick = start; return; }
+  const t = fit(ids, n), all = plan(best(ids, true), true); if (t) { t.ids = best(t.ids); t.p = plan(t.ids); }
+  if (!t) { const one = ids.map(id => ({ ids: [id], p: plan([id], true) })).sort((a, b) => a.p.days - b.p.days || a.p.min - b.p.min)[0]; $('#pick').innerHTML = `<div class="empty"><i class="sun-l" data-sun="sorry" style="width:150px;height:150px"></i><h2>${tt`За ${days(n)} не успеть`}</h2><p class="mut">${tt`Ближайшее из выбранного: ${nameOf(one.ids[0])}. На дорогу туда и обратно нужно ${days(one.p.days)}.`}</p><a class="btn pri" href="route.html#${pack(one.ids, false)}">${tt`Открыть маршрут`}</a><button type="button" class="btn" id="re">${tt`Выбрать заново`}</button></div>`; suns(); $('#re').onclick = start; return; }
   const out = ids.filter(x => !t.ids.includes(x));
   $('#pick').innerHTML = `<div class="hi"><i data-sun="ride"></i><div><h1>${luck ? tt`Поезжайте сюда` : tt`Готово, едем`}</h1><p class="mut">${tt`${days(t.p.days)}, ${kms(t.p.km)} км, за рулём около ${hours(t.p.min)}`}</p></div></div>
+  <p class="mut small" style="padding:0 16px">${tt`Это путь в один конец. Время на дорогу домой я оставил в ваших днях: ${days(n)}.`}</p>
   <section style="padding-top:8px"><ol class="film">${t.p.stops.filter(s => byId(s.id)).map(s => `<li><a href="place.html#${s.id}"><img src="img/${s.id}.jpg" alt="" style="object-position:${GUIDE[s.id].where}"><b>${nameOf(s.id)}</b><small>${tt`День ${s.day}${s.night ? tt`, ночёвка` : ''}`}</small></a></li>`).join('')}</ol>
   ${out.length ? `<p class="warn">${tt`Не поместилось: ${out.map(nameOf).join(', ')}. На все места нужно ${days(all.days)}.`}</p>` : ''}
-  <div class="btns" style="margin-top:16px"><a class="btn pri" href="route.html#${pack(t.ids, true)}">${icon('route', 22)}${tt`Открыть маршрут`}</a><button type="button" class="btn" id="re">${icon(luck ? 'dice' : 'undo', 22)}${luck ? tt`Другую` : tt`Заново`}</button></div></section>`;
+  <div class="btns" style="margin-top:16px"><a class="btn pri" href="route.html#${pack(t.ids, false)}">${icon('route', 22)}${tt`Открыть маршрут`}</a><button type="button" class="btn" id="re">${icon(luck ? 'dice' : 'undo', 22)}${luck ? tt`Другую` : tt`Заново`}</button></div></section>`;
   suns(); $('#re').onclick = () => { if (!luck) return start(); finish(mix(pool().map(p => p.id)).slice(0, 2 + n), true); };
 }
 $('#pick').addEventListener('click', e => { const b = e.target.closest('[data-n],[data-s]'); if (!b) return; if (b.dataset.n) n = +b.dataset.n; else summer = !!b.dataset.s; set('pick', { n, summer }); start(); });

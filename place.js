@@ -8,6 +8,7 @@ import { byId, hours, kms, HOME, START } from './trip.js';
 import { weather, deg } from './weather.js';
 import { $, $$, icon, row, saveBtn, sum, say, share, back, suns, CALM } from './ui.js';
 import './start.js';
+import { fullMap } from './full.js';
 import { seen } from './store.js';
 import { questOf, facts, patchSvg } from './quests.js';
 import { lake, LAKE_ALL } from './lake.js';
@@ -35,7 +36,7 @@ function open() {
   <section><h2 style="font-size:16px">${tt`Откуда сведения`}</h2><ul class="src">${g.src.map(([n, u]) => `<li><a href="${u}" target="_blank" rel="noopener">${n}</a></li>`).join('')}</ul><p class="mut small">${tt`Цены, часы работы и дороги меняются. Проверьте их перед выездом.`}</p><p class="mut small" style="margin-top:8px">${tt`Фото: ${g.by}, Wikimedia Commons`}</p></section></div></div>`;
   suns(); $('#been').onclick = () => been(p); $('#back').onclick = back; $('#share').onclick = () => share(p.name + tt`, гид Сапар`); if (talk) $('#listen').onclick = () => reading ? hush() : read(p);
   weather(p.at, g.alt).then(w => { if (location.hash.slice(1) !== p.id) return; $('#w').className = ''; $('#w').innerHTML = `<div id="sky"><strong>${deg(w.now)}</strong><span>${w.sky[0].toUpperCase() + w.sky.slice(1)}<br><span class="mut">${tt`ветер ${Math.round(w.wind)} м/с`}</span></span></div><ul class="fore">${w.days.map(d => `<li><b>${d.name}</b>${deg(d.max)} <span>${deg(d.min)}</span><span>${d.sky === tt`переменная облачность` ? tt`местами облака` : d.sky}</span></li>`).join('')}</ul><p class="mut small" style="margin-top:10px">${tt`Прогноз: MET Norway`}</p>`; }).catch(() => { $('#w').textContent = tt`Прогноз не загрузился. Проверьте интернет.`; });
-  const box = $('.minimap'); new IntersectionObserver((e, o) => { if (!e.some(x => x.isIntersecting)) return; o.disconnect(); pageMap(maplibregl, $('#map'), { center: p.at, zoom: Math.min(p.zoom, 13) - 2.2 }).then(m => { foldCredits(m); makePin(maplibregl, m, p, () => { location.href = 'map.html#' + p.id; }).classList.remove('wait'); }).catch(() => { box.innerHTML = `<p class="mut" style="padding:16px">${tt`Карта не загрузилась. Проверьте интернет.`}</p>`; }); }, { rootMargin: '200px' }).observe(box);
+  const box = $('.minimap'); new IntersectionObserver((e, o) => { if (!e.some(x => x.isIntersecting)) return; o.disconnect(); pageMap(maplibregl, $('#map'), { center: p.at, zoom: Math.min(p.zoom, 13) - 2.2 }).then(m => { foldCredits(m); fullMap(m, box); makePin(maplibregl, m, p, () => { location.href = 'map.html#' + p.id; }).classList.remove('wait'); }).catch(() => { box.innerHTML = `<p class="mut" style="padding:16px">${tt`Карта не загрузилась. Проверьте интернет.`}</p>`; }); }, { rootMargin: '200px' }).observe(box);
 }
 const stampText = id => { if (id === 'issykkul') return tt`Главный штамп: ${lake().n} из ${LAKE_ALL}`; const s = stamps()[id]; return s ? tt`В паспорте с ${dateOf(s.t)}` : tt`Получить штамп на месте`; };
 async function been(p) {

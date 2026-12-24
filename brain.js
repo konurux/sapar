@@ -59,7 +59,7 @@ export async function answer(text, ctx = {}) {
   }
   if (has(/от меня|мо(е|его) мест|местоположен|где я |от моего/) && !ids.length) return out(START.t ? tt`Считаю дорогу от вас. Назовите место, скажу километры и время.` : tt`Нажмите кнопку и разрешите геолокацию: посчитаю дорогу от вас до каждого места.`, { link: ['index.html#from', START.t ? tt`Обновить моё место` : tt`Поехать от меня`], cards: START.t ? near(HOME) : [] });
   if (p && has(/пропуск|разрешени|погран|пермит/)) { const f = GUIDE[id].facts.find(x => x[0] === tt`Пропуск`); return out(f ? `${p.name}. ${f[1]}.` : tt`Для места «${p.name}» пропуск, насколько я знаю, не нужен.`, { cards: [id] }); }
-  if (ids.length > 1 && has(/маршрут|поездк|объехать|заехать/)) { const b = best(ids), q = plan(b); return out([tt`Собрал: ${b.map(nameOf).join(', ')}. Выходит ${kms(q.km)} км вместе с обратной дорогой, на это нужно ${days(q.days)}.`, seasonNote(b)], { cards: b, trip: b }); }
+  if (ids.length > 1 && has(/маршрут|поездк|объехать|заехать/)) { const b = best(ids), q = plan(b); return out([tt`Собрал: ${b.map(nameOf).join(', ')}. Выходит ${kms(q.km)} км в один конец, на это нужно ${days(q.days)}.`, seasonNote(b)], { cards: b, trip: b }); }
   if (p && has(/далеко|расстоян|сколько (ехать|километр|км|до |времени ехать|добират)|добрат|доехать|проехать|от \S+( \S+){0,2} до |как (ехать|попасть)|дорог[аеу] |километр/) && !has(/открыт|закрыт|перевал|сезон/)) {
     const a = ids.length > 1 ? ids[0] : HOME, b = ids.length > 1 ? ids[1] : id;
     return out([drive(a, b), tt`Автобусов и маршруток я пока не знаю: время посчитано для машины, а в горах и зимой закладывайте больше.`, seasonNote([b])], { cards: [b], trip: ids.length > 1 ? ids : [b], chips: [tt`Что туда взять?`, tt`Что рядом?`] });
