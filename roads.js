@@ -12,8 +12,8 @@ const known = (a, b) => { const d = R[a + '_' + b], r = d || R[b + '_' + a]; ret
 // Новые места гида появились после того, как человек сохранил своё место: дорогу до них оцениваем через центр Бишкека
 function fill(s) { if (!s?.t?.museum || s.as) return s; for (const id of new Set(Object.keys(R).flatMap(k => k.split('_')))) if (id !== 'bishkek' && !s.t[id]) { const m = s.t.museum, r = known('museum', id), n = v => Math.round(v * 10) / 10; s.t[id] = [n(m[0] + r.km), m[1] + r.min, n(m[2] + r.km), m[3] + r.min, r.line().at(-1) || m[4]]; } return s; }
 const mine = s => s?.t && Array.isArray(s.at) && Object.keys(R).every(k => k.split('_').every(id => id === 'bishkek' || s.t[id])) ? { name: tt`Моё место`, from: tt`От вас`, out: tt`От вас`, back: tt`Вернуться обратно`, home: tt`Вернулись к началу`, ...s } : null, saved = fill(mem('start', null));
-export const START = CITIES[saved] || mine(saved) || CITIES.bishkek, HOME = START === CITIES.bishkek ? 'bishkek' : 'me';
-export const setStart = v => { try { sessionStorage.removeItem('sapar.find'); } catch { } keep('startlines', {}); return keep('start', v); };
+export let START = CITIES[saved] || mine(saved) || CITIES.bishkek, HOME = START === CITIES.bishkek ? 'bishkek' : 'me';
+export const setStart = v => { try { sessionStorage.removeItem('sapar.find'); } catch { } keep('startlines', {}); if (!keep('start', v)) return false; START = CITIES[v] || mine(v) || START; HOME = START === CITIES.bishkek ? 'bishkek' : 'me'; return true; };
 
 export function road(a, b) {
   if (START.as && a !== b && [a, b].includes('me') && [a, b].includes(START.as)) { const p = known(START.as, 'museum').line()[0], km = Math.round(far(START.at, p) * 13) / 10, l = [START.at, p]; return { km, min: Math.max(3, Math.round(km * 2)), line: () => a === 'me' ? l : [...l].reverse() }; }

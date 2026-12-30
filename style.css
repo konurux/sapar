@@ -97,3 +97,16 @@ main.full{grid-template:minmax(0,1fr)/minmax(0,1fr)}main.full #panel{display:non
 /* вид «Озеро» */
 .main,.soft{border-radius:23px}#logo,#tools button,.grow,.shut{border-radius:16px}.card img,#place img,.fly{border-radius:16px}#lang span{border-radius:14px}#say{border-radius:22px}#langs{border-radius:28px 28px 0 0}h1,#logo{letter-spacing:-.03em}@media(min-width:860px){#langs{border-radius:28px}}
 .head h1{font-size:20px}.head .main{flex:none;white-space:nowrap;padding:0 14px;font-size:14px}
+
+/* что рядом */
+#poi{position:absolute;left:0;right:0;top:68px;display:flex;gap:8px;overflow-x:auto;padding:2px 12px 8px;scrollbar-width:none}#poi::-webkit-scrollbar{display:none}
+#poi button{flex:none;display:flex;align-items:center;gap:6px;height:44px;padding:0 13px 0 10px;border-radius:16px;background:var(--bg);white-space:nowrap}#poi svg{color:var(--hot)}#poi button[aria-pressed=true]{background:var(--ac);color:var(--acink)}#poi button[aria-pressed=true] svg{color:inherit}
+#again{position:absolute;left:50%;top:126px;transform:translateX(-50%);height:44px;padding:0 18px;border-radius:22px;background:var(--ac);color:var(--acink)}#say{top:126px;z-index:3}
+#loc{bottom:124px;color:var(--ac)}#orbit{bottom:182px}main.full #loc{bottom:102px}main.full #orbit{bottom:160px}@media(min-width:800px){#loc{bottom:102px}#orbit{bottom:160px}}
+:root[data-theme=dark] #loc{color:var(--ink)}
+.nearing .pin{visibility:hidden}
+.spot{display:grid;place-items:center;width:44px;height:44px;padding:0;background:none}.spot svg{box-sizing:content-box;padding:6px;border-radius:50%;background:var(--bg);color:var(--hot);box-shadow:0 0 0 2px var(--hot)}.spot.on svg{background:var(--hot);color:#fff;box-shadow:0 0 0 3px #fff;transform:scale(1.2)}
+#near .mut{color:var(--mut);margin-top:4px}#near .head h1{overflow-wrap:anywhere}#near .head .soft{flex:none}#near .pair>*{min-height:46px;text-align:center}
+.spots{margin:8px -8px 0}.spots button{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;padding:7px 8px;border-radius:14px;text-align:left;line-height:1.3}.spots button+button{border-top:1px solid var(--line);border-radius:0}.spots i{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--soft);color:var(--hot)}.spots i svg{width:22px;height:22px}.spots span{flex:1;min-width:0}.spots b{display:block;font-weight:600;font-size:16px;overflow-wrap:anywhere}.spots small{display:block;font-weight:400;font-size:14px;color:var(--mut)}.spots em{flex:none;font-style:normal;font-variant-numeric:tabular-nums}
+@media(min-width:800px){#near .head{display:flex;align-items:flex-start}#near .head .soft{width:auto;margin:0}#near .head h1{font-size:24px}}
+@media(min-width:800px){#loc,main.full #loc{right:auto;left:12px;bottom:44px}#orbit,main.full #orbit{right:auto;left:12px;bottom:102px}}

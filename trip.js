@@ -1,8 +1,8 @@
 // Расчёт поездки: порядок остановок, дни, километры, ссылка
 import { tt, dec, LANG } from './i18n.js';
 import { PLACES } from './places.js';
-import { road, HOME, START } from './roads.js';
-export { HOME, START };
+import { road, HOME, START, CITIES } from './roads.js';
+export { HOME, START, CITIES };
 import { GUIDE, TRIPS } from './guide.js';
 import { get, set } from './store.js';
 export const byId = id => PLACES.find(p => p.id === id);

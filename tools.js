@@ -8,12 +8,14 @@ import { cost, budget, num, val, NIGHT, FOOD, PRICES } from './cost.js';
 import { PHRASES } from './phrases.js';
 import { sunTimes, hm } from './sun.js';
 import { where } from './stamps.js';
+import { arrive } from './arrive.js';
 
-const TABS = [['talk', tt`Разговорник`], ['money', tt`Деньги`], ['light', tt`Свет`], ['help', tt`Помощь`]], CITY = { name: tt`Бишкек`, at: [74.6038, 42.8766] };
+const TABS = [['arrive', tt`Прилёт`], ['talk', tt`Разговорник`], ['money', tt`Деньги`], ['light', tt`Свет`], ['help', tt`Помощь`]], CITY = { name: tt`Бишкек`, at: [74.6038, 42.8766] };
 const ph = r => LANG === 'en' ? tr(r) : r; // кыргызам показываем русский перевод
 const big = (ru, ky) => { const seen = get('phrases', []); if (!seen.includes(ru)) set('phrases', [...seen, ru]); const d = $('#sheet'); d.innerHTML = `<form method="dialog"><p class="mut">${ph(ru)}</p><p class="huge" lang="ky">${ky}</p><button class="btn pri" style="width:100%">${tt`Закрыть`}</button></form>`; d.onclick = e => { if (e.target === d) d.close(); }; d.showModal(); };
 
 const V = {
+  arrive,
   talk() {
     $('#body').innerHTML = `<section><p class="mut">${tt`Нажмите на фразу и покажите экран собеседнику.`}</p><label class="field"><span>${tt`Найти фразу`}</span><input id="pq" type="search" autocomplete="off" placeholder="${tt`Например, вода`}"></label><p class="mut small" style="margin-top:10px">${tt`ө читается похоже на «ё», ү похоже на «ю», ң это «н» в нос. Ударение обычно на последнем слоге.`}</p></section><div id="pl"></div>`;
     const paint = () => { const q = $('#pq').value.trim().toLowerCase().replace(/ё/g, 'е'), g = PHRASES.map(([n, l]) => [n, l.filter(x => !q || (x.join(' ') + ' ' + ph(x[0])).toLowerCase().replace(/ё/g, 'е').includes(q.length > 3 ? q.slice(0, -1) : q))]).filter(x => x[1].length); $('#pl').innerHTML = g.length ? g.map(([n, l]) => `<section><h2>${tr(n)}</h2>${l.map(([r, k]) => `<button type="button" class="phr" data-ru="${r}" data-ky="${k}"><b lang="ky">${k}</b><span>${ph(r)}</span></button>`).join('')}</section>`).join('') : `<section><p class="mut">${tt`Такой фразы пока нет. Попробуйте другое слово.`}</p></section>`; };

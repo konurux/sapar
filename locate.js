@@ -17,7 +17,8 @@ export const ASK = tt`Определяю, откуда вы едете. Если
 export const reason = () => START.t || byHand() ? '' : { closed: tt`Считаю от Бишкека: геолокация закрыта. Разрешите её в настройках браузера или выберите старт сами.`, far: tt`Считаю от Бишкека: вы далеко от мест гида.`, lost: tt`Считаю от Бишкека: не удалось вас найти.`, skip: tt`Считаю от Бишкека.` }[last.why] || '';
 export const skip = () => note('skip');
 // 'new': старт сменился, страницу надо открыть заново
-export const locate = () => going ||= (async () => {
+export const locate = force => going ||= (async () => {
+  if (force) note('');
   const late = new Promise((_, no) => setTimeout(() => no(new Error('долго')), 25000)); let c;
   try { c = await Promise.race([where({ enableHighAccuracy: false, maximumAge: 60000 }), late]); } catch (e) { note(e.code === 1 ? 'closed' : 'lost'); return 'no'; }
   const at = [c.longitude, c.latitude]; if (last.why === 'skip' && !rested()) return 'no'; // нажали «Ехать из Бишкека», пока искали

@@ -2,7 +2,8 @@
 import { tt, tr, dec, pack } from './i18n.js';
 import { road, HOME } from './roads.js';
 // km и dist: по дороге от точки старта (Бишкек, другой город или место человека)
-const P = (id, name, cat, at, zoom, look, text, words) => { const km = road(HOME, id).km; const l = pack.places?.[id] || [name, text]; return { id, lake: SHORE.includes(id), city: Math.hypot((at[0] - 74.6038) * 82, (at[1] - 42.8766) * 111) < 20, name: l[0], kind: cat, cat: tr(cat), at, km, zoom, look, text: l[1], words: [name, cat, words, l[2]].join(' '), dist: km < 1 ? (HOME === 'bishkek' ? tt`в центре` : tt`рядом`) : tt`${km < 10 ? dec(km) : Math.round(km)} км` }; };
+const dist = id => { const km = road(HOME, id).km; return { km, dist: km < 1 ? (HOME === 'bishkek' ? tt`в центре` : tt`рядом`) : tt`${km < 10 ? dec(km) : Math.round(km)} км` }; };
+const P = (id, name, cat, at, zoom, look, text, words) => { const l = pack.places?.[id] || [name, text]; return { id, lake: SHORE.includes(id), city: Math.hypot((at[0] - 74.6038) * 82, (at[1] - 42.8766) * 111) < 20, name: l[0], kind: cat, cat: tr(cat), at, ...dist(id), zoom, look, text: l[1], words: [name, cat, words, l[2]].join(' ') }; };
 const SHORE = ['issykkul', 'jetioguz', 'skazka', 'karakol', 'altynarashan', 'semenov', 'barskoon', 'petro', 'boom', 'balykchy', 'tamchy', 'ruhordo', 'pristan', 'trinity', 'karakolgorge', 'alakul', 'santash', 'bokonbaevo'];
 export const PLACES = [
   P('issykkul', 'Иссык-Куль', 'Озёра', [77.08, 42.63], 9.9, 172, 'Большое озеро, которое не замерзает зимой.', 'озеро ысык кол иссыкуль чолпон-ата пляж'),
@@ -53,7 +54,11 @@ export const PLACES = [
   P('alakul', 'Ала-Куль', 'Озёра', [78.5354, 42.3177], 11.8, 0, 'Бирюзовое озеро на высоте 3532 метра, сюда идут пешком.', 'ала-көл алакол озеро поход треккинг перевал каракол алтын-арашан горы палатка иссык-куль'),
   P('santash', 'Сан-Таш', 'История', [78.993, 42.747], 12.4, 180, 'Огромный курган из камней и легенда о войске Тамерлана.', 'санташ сан таш курган камни тамерлан тимур саки каркыра каркара тюп граница иссык-куль'),
   P('bokonbaevo', 'Боконбаево', 'Города', [76.9939, 42.1139], 12, 180, 'Село беркутчи на южном берегу: здесь показывают охоту с орлом.', 'бөкөнбаев боконбаев беркут беркутчи орёл охота салбурун тайган юрты войлок южный берег иссык-куль')];
-export const CATS = ['Горы', 'Озёра', 'История', 'Музеи', 'Парки', 'Базары', 'Сцена', 'Каньоны', 'Пляжи', 'Города'], FAR = Math.ceil(Math.max(...PLACES.map(p => p.km)) / 10) * 10;
+export const CATS = ['Горы', 'Озёра', 'История', 'Музеи', 'Парки', 'Базары', 'Сцена', 'Каньоны', 'Пляжи', 'Города'];
+const edge = () => Math.ceil(Math.max(...PLACES.map(p => p.km)) / 10) * 10; export let FAR = edge();
+// Старт сменился: пересчитываем расстояния на месте, страницу открывать заново не нужно
+export const fromMe = p => p.km < 1 ? tt`рядом с вами` : tt`${p.dist} от вас`;
+export const reDist = () => { for (const p of PLACES) Object.assign(p, dist(p.id)); FAR = edge(); };
 
 // Как слышится: «джеты», «жети» и jeti это одно слово, «сары-челек» и sary chelek тоже
 const SOUND = [['дж', 'j'], ['zh', 'j'], ['kh', 'h'], ['ch', 'c'], ['sh', 'w'], ['oo', 'u'], ['ts', 'z'], ...Object.entries({ а: 'a', б: 'b', в: 'v', г: 'g', д: 'd', е: 'e', ё: 'e', ж: 'j', з: 'z', и: 'i', й: 'i', к: 'k', л: 'l', м: 'm', н: 'n', ң: 'n', о: 'o', ө: 'o', п: 'p', р: 'r', с: 's', т: 't', у: 'u', ү: 'u', ұ: 'u', ф: 'f', х: 'h', ц: 'z', ч: 'c', ш: 'w', щ: 'w', ъ: '', ы: 'i', ь: '', э: 'e', ю: 'u', я: 'ia', y: 'i', q: 'k' })];

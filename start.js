@@ -22,5 +22,7 @@ async function here() {
   if (!setStart(s)) { b.disabled = false; t.textContent = tt`Попробовать ещё раз`; m.textContent = tt`Браузер не даёт сохранить место. Проверьте, не включён ли частный режим.`; return; } location.reload();
 }
 document.addEventListener('click', e => { if (e.target.closest('[data-start]')) { e.preventDefault(); openStart(); } });
+// «Вы здесь»: заметная точка с подписью. Точку можно подвинуть, когда место уточнилось
+export function hereDot(gl, map, at, name = tt`Вы здесь`) { const e = document.createElement('div'); e.className = 'here'; e.innerHTML = `<i></i><b>${name}</b>`; e.style.zIndex = 70; return new gl.Marker({ element: e, opacityWhenCovered: '1' }).setLngLat(at).addTo(map); }
 // Точка старта на карте, если едем не из Бишкека
-export function startDot(gl, map) { if (START === CITIES.bishkek) return; const e = document.createElement('div'); e.className = 'from'; e.title = START.name; new gl.Marker({ element: e }).setLngLat(START.at).addTo(map); }
+export function startDot(gl, map) { if (START === CITIES.bishkek) return; if (START.t) return hereDot(gl, map, START.at); const e = document.createElement('div'); e.className = 'from'; e.title = START.name; return new gl.Marker({ element: e }).setLngLat(START.at).addTo(map); }

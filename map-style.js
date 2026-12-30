@@ -33,6 +33,7 @@ export async function sapStyle({ route, terrain = true, streets = false, dark = 
     }
   }
   if (streets) for (const l of s.layers) if (/highway-name/.test(l.id)) l.layout = { ...l.layout, 'text-size': 14 };
+  { const n = streets && s.layers.find(l => /highway-name/.test(l.id)); if (n) s.layers.push({ id: 'house', type: 'symbol', source: n.source, 'source-layer': 'housenumber', minzoom: 16, layout: { 'text-field': ['get', 'housenumber'], 'text-font': n.layout['text-font'], 'text-size': 12 }, paint: { 'text-color': dark ? '#A9B7C6' : '#66738C' } }); }
   if (terrain) s.sources.dem = DEM;
   s.sources.shade = terrain ? { ...DEM, attribution: '' } : { ...DEM, tileSize: 512 };
   if (route) s.sources.route = { type: 'geojson', lineMetrics: true, data: { type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: route } } };
