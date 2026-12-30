@@ -67,6 +67,7 @@ export function check() {
 }
 let queue = [], busy = false;
 function cheer() {
+  if (document.querySelector('.party[open]')) return void setTimeout(cheer, 700);
   if (busy || !queue.length) return; busy = true; let art, h, t;
   if (queue.length > 3) { art = medal(AWARDS[0], true); h = tt`Новых наград: ${queue.length}`; t = tt`Посмотрите их в дневнике`; queue = []; }
   else { const { a } = queue.shift(); art = medal(a, true); h = tt`Новая ачивка`; t = a.name; }

@@ -8,6 +8,7 @@ import { $, $$, icon, say, suns, CALM } from './ui.js';
 import { get, set } from './store.js';
 import { LEVELS, LAKE_ALL, lake, lakeText, lakeName, hitLake, byLake, nextShore } from './lake.js';
 import { grandSvg } from './way.js';
+import { party, waiting } from './party.js';
 import { STAMP, INK, stampSvg, stamps, putStamp, onSpot, blurry, dateOf, between, where, rank, nextRank } from './stamps.js';
 
 const ink = id => INK[document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light'][STAMP[id][2]], tilt = i => [-7, 5, -3, 8, -5, 4, -8, 3, 6, -4][i % 10];
@@ -66,7 +67,7 @@ async function here() {
     if (!ok.length && byLake(at) && !lake().all) { draw(); const x = nextShore(at); return say(c.accuracy > 1000 ? tt`Сигнал слишком неточный. Выйдите под открытое небо и попробуйте ещё раз` : x ? tt`Здесь у озера уже отмечено. Дальше ${x[0].name}, по прямой ${kms(x[1])} км` : tt`Все станции отмечены. Остались рассвет и закат у воды`, 5000); }
     if (!ok.length) { draw(); return say(tt`Ближе всего ${p.name}, по прямой ${kms(d)} км`, 4500); }
     const old = stamps(), fresh = ok.filter(q => putStamp(q.id, at, c.accuracy)), wait = ok.filter(q => !old[q.id] && blurry(q.id, c.accuracy)); draw(fresh[0]?.id);
-    say(fresh.length ? tt`Штамп: ${fresh.map(q => q.name).join(', ')}` : wait.length ? tt`Сигнал слишком неточный. Выйдите под открытое небо и попробуйте ещё раз` : tt`${ok[0].name}: штамп уже стоит`, 4500); if (shore.length) showLake(shore);
+    if (fresh.length) await party(fresh.map(q => q.id)); else say(wait.length ? tt`Сигнал слишком неточный. Выйдите под открытое небо и попробуйте ещё раз` : tt`${ok[0].name}: штамп уже стоит`, 4500); const more = shore.filter(x => !fresh.some(q => q.id === x)); if (more.length) showLake(more);
   } catch (e) { draw(); say(e.code === 1 ? tt`Без геолокации штамп не поставить. Разрешите её в настройках браузера` : tt`Нет сигнала. Выйдите под открытое небо и попробуйте ещё раз`, 5000); }
 }
 $('#pass').addEventListener('click', e => {
@@ -91,3 +92,4 @@ async function card() {
   } catch (e) { console.error(e); say(tt`Не получилось собрать открытку`); }
 }
 go();
+waiting();

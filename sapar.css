@@ -43,3 +43,6 @@ body:is(.shooting,:has(.drive),:has(dialog[open]),:has(#splash:not(.off))) :is(#
 .here{position:relative;width:22px;height:22px;pointer-events:none}.here i{position:absolute;inset:0;border-radius:50%;background:#2447B2;border:4px solid #fff;box-shadow:0 1px 6px rgba(13,32,73,.5)}.here i::before{content:'';position:absolute;inset:-4px;border-radius:50%;background:#2447B2;z-index:-1;animation:here 2.4s ease-out infinite}
 .here b{position:absolute;left:50%;top:26px;transform:translateX(-50%);padding:4px 9px;border-radius:9px;background:#2447B2;color:#fff;font:600 13px/1.2 'Golos Text',system-ui,sans-serif;white-space:nowrap}
 @keyframes here{from{transform:scale(1);opacity:.45}to{transform:scale(3.2);opacity:0}}@media(prefers-reduced-motion:reduce){.here i::before{animation:none;opacity:0}}
+body:not(:has(.gobar))>#nur.away:not(:focus-visible){transform:translateY(calc(100% + 90px));opacity:0;pointer-events:none}
+@media(max-width:859px){#nur{width:62px;height:62px}#nurhi{right:calc(74px + env(safe-area-inset-right));bottom:calc(84px + env(safe-area-inset-bottom))}body:has(>#nur){padding-bottom:calc(92px + env(safe-area-inset-bottom))}body:has(.gobar)>#nur{bottom:calc(74px + env(safe-area-inset-bottom));right:calc(12px + env(safe-area-inset-right));transform:none;opacity:1;pointer-events:auto}}
+@media(prefers-reduced-motion:reduce){#nur{transition:none}}

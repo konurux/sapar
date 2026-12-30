@@ -1,12 +1,10 @@
 // Главная: сколько дней и куда поехать. Карта и поиск живут в «Местах»
 import { tt } from './i18n.js';
-
 import { $, CALM, icon } from './ui.js';
-
 import { get, set } from './store.js';
 import { places, days, kms, full, tours, title, pack, draft, isWinter, nameOf, START } from './trip.js';
 import { cost } from './cost.js';
-
+import { waiting } from './party.js';
 import './start.js';
 
 const store = { get: k => { try { return sessionStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { sessionStorage.setItem(k, v); } catch { } } };
@@ -17,9 +15,10 @@ $('#city span').textContent = START.name;
 let { n, summer } = { n: 2, summer: !isWinter(), ...get('pick', {}) };
 function show() {
   $('#days').innerHTML = [1, 2, 3, 5, 7].map(x => `<button type="button" data-n="${x}" aria-pressed="${x === n}">${x}</button>`).join('');
-  const l = tours(n, summer).slice(0, 6), [a, ...rest] = l, FACE = ['ruhordo', 'jetioguz', 'alaarcha', 'skazka', 'alakul', 'sonkul', 'arslanbob', 'trinity', 'manas', 'boom', 'burana'], img = t => t.img || FACE.find(x => t.ids.includes(x)) || t.ids[0], sub = t => tt`${days(t.days)}, ${kms(t.km)} км`;
-  $('#plan').innerHTML = (a ? `<a class="cap" href="route.html#${pack(a.ids, false)}"><img src="img/${img(a)}.webp" alt="" fetchpriority="high"><span><b>${a.name}</b><span>${a.ids.length > 6 ? tt`${a.ids.slice(0, 5).map(nameOf).join(', ')} и ещё ${a.ids.length - 5}` : a.ids.map(nameOf).join(', ')}</span><span class="ems"><em>${icon('route', 18)}${sub(a)}</em><em>${tt`около ${cost(a.ids).about} сом с человека`}</em></span></span></a>
-  ${rest.length ? `<div class="strip">${rest.map(t => `<a class="tile" href="route.html#${pack(t.ids, false)}"><img src="img/s/${img(t)}.webp" alt=""><b>${t.name}</b><span>${sub(t)}</span></a>`).join('')}</div>` : ''}` : `<p class="warn">${tt`За ${days(n)} готовой поездки отсюда нет. Возьмите больше дней или соберите свою по фото.`}</p>`)
+  const l = tours(n, summer).slice(0, 6), FACE = ['ruhordo', 'jetioguz', 'alaarcha', 'skazka', 'alakul', 'sonkul', 'arslanbob', 'trinity', 'manas', 'boom', 'burana'], img = t => t.img || FACE.find(x => t.ids.includes(x)) || t.ids[0];
+  // Поездки листаются пальцем, вся карточка ведёт в план
+  const slide = (t, i) => `<li><a class="slide" href="route.html#${pack(t.ids, false)}"><img src="img/${img(t)}.webp" alt="" ${i ? 'loading="lazy"' : 'fetchpriority="high"'}><span class="txt"><b>${t.name}</b><span>${t.ids.length > 4 ? tt`${t.ids.slice(0, 3).map(nameOf).join(', ')} и ещё ${t.ids.length - 3}` : t.ids.map(nameOf).join(', ')}</span><span class="nums"><em>${days(t.days)}</em><em>${tt`${kms(t.km)} км`}</em><em>${tt`около ${cost(t.ids).about} сом с человека`}</em></span><i class="cta">${tt`Поехать сюда`}${icon('fwd', 20)}</i></span></a></li>`;
+  $('#plan').innerHTML = (l.length ? `<ul class="deck${l.length < 2 ? ' one' : ''}">${l.map(slide).join('')}</ul>` : `<p class="warn">${tt`За ${days(n)} готовой поездки отсюда нет. Возьмите больше дней или соберите свою по фото.`}</p>`)
     + `<p class="mut small">${tt`Дни посчитаны вместе с дорогой домой.`} ${summer ? '' : tt`Места за высокими перевалами не показываю: их закрывает снег.`} <button type="button" class="link" data-season>${summer ? tt`Еду не летом` : tt`Еду летом`}</button></p>`;
 }
 $('#first').addEventListener('click', e => { const b = e.target.closest('[data-n],[data-season]'); if (!b) return; if (b.dataset.n) n = +b.dataset.n; else summer = !summer; set('pick', { n, summer }); show(); $(b.dataset.n ? `#days [data-n="${n}"]` : '#plan [data-season]').focus({ preventScroll: true }); });
@@ -31,3 +30,4 @@ function go() {
 }
 const all = () => { show(); go(); }; all();
 addEventListener('pageshow', e => { if (e.persisted) all(); });
+waiting();

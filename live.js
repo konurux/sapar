@@ -9,6 +9,7 @@ import { get, set } from './store.js';
 import { sunTimes, hm } from './sun.js';
 import { hitLake, lake, lakeName, LAKE_ALL } from './lake.js';
 import { STAMP, putStamp, between } from './stamps.js';
+import { later } from './party.js';
 import { needLines } from './roads.js';
 import { ALONG, track } from './along.js';
 import * as Nav from './nav.js';
@@ -105,7 +106,7 @@ function step(at, o) {
   const d = N && pos ? Nav.nextTurn(N, pos.km).km - pos.km : 9, z = o.demo && d > .8 ? Math.max(11.5, 15.5 - Math.log2(d + .2)) : (v < 8 ? 17 : v < 17 ? 16.4 : v < 25 ? 15.6 : 15) + (v >= 8 && d < .3 ? .6 : 0);
   aim = { at: show, dir: dir ?? aim?.dir ?? 0, z }; if (!cam) cam = { ...aim }; puck();
   const spot = get('tales', true) && now > queue && (d / Math.max(v, 8) * 1000 > 25 || o.demo) && SPOTS.filter(x => !heard.has(x.id) && between(at, x.at) < x.r).sort((a, b) => between(at, a.at) - between(at, b.at))[0]; if (spot) tell(spot, o.demo);
-  if (!o.demo) { const l = hitLake(at, o.acc); for (const p of PLACES) if (putStamp(p.id, at, o.acc)) say(tt`Новый штамп: ${p.name}`, 4500); if (l.length) say(tt`Иссык-Куль: ${l.map(lakeName).join(', ')}, ${lake().n} из ${LAKE_ALL}`, 5000); }
+  if (!o.demo) { const l = hitLake(at, o.acc); for (const p of PLACES) if (putStamp(p.id, at, o.acc)) { say(tt`Новый штамп: ${p.name}`, 4500); later(p.id); } if (l.length) say(tt`Иссык-Куль: ${l.map(lakeName).join(', ')}, ${lake().n} из ${LAKE_ALL}`, 5000); }
 }
 // Остановка достигнута
 function come(id, o, told1) {

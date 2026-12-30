@@ -21,11 +21,19 @@ function seek() { seeking = true; locate().then(r => { if (r === 'new') { locati
 const small = id => id === HOME ? '' : `<img src="img/s/${id}.webp" alt="" style="width:52px;height:44px;object-fit:cover;border-radius:6px;flex:none;margin-right:8px">`;
 // Один день: что смотрим, сколько едем, где ночуем
 const inn = d => d.night[1] && !d.night[2] && d.at !== 'alakul' ? stayIn(byId(d.at)) : { town: '', price: '' };
-function dayHtml(d, li) {
-  const start = d.day === 1 ? li(HOME, -1, START.approx ? tt`Старт, дорога посчитана примерно` : tt`Старт`, `<button type="button" class="link" data-start>${START.t ? tt`Изменить` : tt`Ехать от меня`}</button>`) : '';
-  const rows = d.stops.map(s => { const i = s.i, way = s.km < 1 ? tt`Рядом` : tt`${kms(s.km)} км, ${hours(s.min)}`; return s.id === HOME ? li(HOME, i, `${tt`Дорога домой`}<br>${way}`) : li(s.id, i, `${way}<br>${GUIDE[s.id].stay > 8 ? tt`Весь день на месте` : tt`На месте около ${hours(GUIDE[s.id].stay * 60)}`}`, `<button type="button" class="ib" data-up="${i}" ${i ? '' : 'disabled'} aria-label="${tt`Раньше: ${nameOf(s.id)}`}">${icon('up')}</button><button type="button" class="ib" data-down="${i}" ${i < ids.length - 1 ? '' : 'disabled'} aria-label="${tt`Позже: ${nameOf(s.id)}`}">${icon('dn')}</button><button type="button" class="ib" data-del="${i}" aria-label="${tt`Убрать: ${nameOf(s.id)}`}">${icon('x')}</button>`); }).join('');
-  return `<div class="day"><h3>${tt`День ${d.day}`}<small>${d.km >= 1 ? tt`${kms(d.km)} км, ${hours(d.min)} за рулём` : d.same ? tt`остаётесь на месте` : ''}</small></h3>${start || rows ? `<ol class="way">${start}${rows}</ol>` : ''}${d.night ? `<p class="night">${icon('moon', 22)}<span>${tt`Ночёвка: ${d.night[0]}`}${d.night[1] ? `<small>${inn(d).price || d.night[1]}</small>` : ''}</span>${inn(d).town ? `<a href="tools.html#stay=${inn(d).town}">${tt`Жильё`}</a>` : ''}</p>` : ''}</div>`;
+const startRow = li => li(HOME, -1, START.approx ? tt`Старт, дорога посчитана примерно` : reason() ? tt`Считаю от Бишкека.` : tt`Старт`, `<button type="button" class="link" data-start>${START.t ? tt`Изменить` : tt`Ехать от меня`}</button>`);
+const hop = s => `<p class="hop">${icon('car', 20)}${s.km < 1 ? tt`Рядом` : tt`${kms(s.km)} км, ${hours(s.min)}`}</p>`;
+const stop = s => s.id === HOME ? `<p class="hop home">${icon('home', 20)}${tt`Дорога домой`}: ${tt`${kms(s.km)} км, ${hours(s.min)}`}</p>` : `${hop(s)}<a class="stop" href="place.html#${s.id}"><img src="img/${s.id}.webp" alt="" loading="lazy" style="object-position:${GUIDE[s.id].where}"><span><b>${nameOf(s.id)}</b><small>${GUIDE[s.id].stay > 8 ? tt`Весь день на месте` : tt`На месте около ${hours(GUIDE[s.id].stay * 60)}`}</small></span></a>`;
+function dayHtml(d) {
+  return `<div class="day"><h3>${tt`День ${d.day}`}<small>${d.km >= 1 ? d.stops.length > 1 ? tt`${kms(d.km)} км, ${hours(d.min)} за рулём` : '' : d.same ? tt`остаётесь на месте` : ''}</small></h3>${d.stops.map(stop).join('')}${d.night ? `<p class="night">${icon('moon', 22)}<span>${tt`Ночёвка: ${d.night[0]}`}${d.night[1] ? `<small>${inn(d).price || d.night[1]}</small>` : ''}</span>${inn(d).town ? `<a href="tools.html#stay=${inn(d).town}">${tt`Жильё`}</a>` : ''}</p>` : ''}</div>`;
 }
+// Правка: порядок, лишние места, старт и дорога домой. Открывается кнопкой «Изменить»
+function editHtml(li, shorter) {
+  return `<ol class="way">${ids.map((id, i) => li(id, i, byId(id).cat, `<button type="button" class="ib" data-up="${i}" ${i ? '' : 'disabled'} aria-label="${tt`Раньше: ${nameOf(id)}`}">${icon('up')}</button><button type="button" class="ib" data-down="${i}" ${i < ids.length - 1 ? '' : 'disabled'} aria-label="${tt`Позже: ${nameOf(id)}`}">${icon('dn')}</button><button type="button" class="ib" data-del="${i}" aria-label="${tt`Убрать: ${nameOf(id)}`}">${icon('x')}</button>`)).join('')}</ol>
+    <div class="btns" style="margin-top:12px"><button type="button" class="btn" data-do="add">${icon('plus', 22)}${tt`Добавить`}</button>${shorter ? `<button type="button" class="btn" data-do="best">${icon('bolt', 22)}${tt`Короче`}</button>` : ''}</div>
+    <label class="check" style="margin-top:6px"><span>${START.back}<small class="mut" style="display:block">${tt`Навигатор поведёт и обратно`}</small></span><input id="ret" type="checkbox" ${back ? 'checked' : ''} style="width:24px;height:24px;accent-color:var(--ac)"></label>`;
+}
+let edit = false;
 function draw(fit = true) {
   set('route', { ids, back, one: true }); history.replaceState(null, '', ids.length ? '#' + pack(ids, back) : location.pathname); const p = schedule(ids), b = $('#rbody');
   $('#share').hidden = !ids.length; if (ids.length && !seeking && unknown()) seek();
@@ -34,18 +42,15 @@ function draw(fit = true) {
     <div class="leaf"><section><h2>${tt`Готовые поездки`}</h2>${TRIPS.map(t => ({ ...t, ids: HOME === 'bishkek' ? t.ids : best(t.ids, true) })).map(t => { const q = full(t.ids); return `<div class="trip"><a href="#${pack(t.ids, false)}"><span class="fan">${t.ids.slice(0, 2).map(x => `<img src="img/s/${x}.webp" alt="">`).join('')}</span><span><b>${t.name}</b><small>${tt`${days(q.days)}, ${kms(q.km)} км${t.summer ? tt`, летом` : ''}`}</small></span></a></div>`; }).join('')}</section></div>`;
   else {
     const li = (id, i, sub, act = '') => `<li>${small(id)}<span><b>${nameOf(id)}</b><small>${sub}</small></span>${act}</li>`, winter = isWinter() && ids.filter(x => GUIDE[x].summer), shorter = full(best(ids, true)).min < p.min - 20, c = cost(ids);
-    b.innerHTML = `<div class="lead"><h1>${title(ids)}</h1>${sum(kms(p.km))}<p class="mut">${tt`${days(p.days)} вместе с дорогой домой, за рулём около ${hours(p.min)}`}</p>
-      <div class="dots"><a href="live.html#${pack(ids, back)}">${icon('car', 26)}<span>${tt`Поехали`}</span></a><a href="map.html#trip=${pack(ids, back)}">${icon('play', 26, 'currentColor')}<span>${tt`Показать путь`}</span></a><button type="button" data-do="save">${icon('save', 26)}<span>${tt`Сохранить`}</span></button><a href="tools.html#money">${icon('money', 26)}<span>${tt`${c.about} сом`}</span><small>${tt`с человека, примерно`}</small></a></div></div>
+    b.innerHTML = `<div class="lead"><h1>${title(ids)}</h1><ul class="three"><li><b>${days(p.days)}</b><small>${tt`с дорогой домой`}</small></li><li><b>${tt`${kms(p.km)} км`}</b><small>${tt`${hours(p.min)} за рулём`}</small></li><li><b>${tt`${c.about} сом`}</b><small>${tt`с человека, примерно`}</small></li></ul></div>
       <div class="leaf"><section>${winter?.length ? `<p class="warn">${tt`${winter.map(nameOf).join((` ${tt`и`} `))}: туда ездят летом. Сейчас дорогу может закрыть снег.`}</p>` : ''}
-      ${ids.some(x => GUIDE[x].alt > 2750) ? `<p class="warn">${tt`Маршрут поднимается выше 3000 м.`} <a href="tools.html#help" style="text-decoration:underline">${tt`Как вести себя на высоте`}</a></p>` : ''}
-      ${reason() ? `<p class="warn">${reason()} <button type="button" class="link" data-start>${tt`Выбрать старт`}</button></p>` : ''}
-      <h2>${tt`План по дням`}</h2>${p.list.map(d => dayHtml(d, li)).join('')}<button type="button" class="btn pri" data-do="send" style="width:100%;margin-top:18px">${icon('share', 22)}${tt`Отправить план друзьям`}</button>
-      <div class="btns" style="margin-top:12px"><button type="button" class="btn" data-do="add">${icon('plus', 22)}${tt`Добавить`}</button>${shorter ? `<button type="button" class="btn" data-do="best">${icon('bolt', 22)}${tt`Короче`}</button>` : ''}</div>
-      <label class="check" style="margin-top:6px"><span>${START.back}<small class="mut" style="display:block">${tt`Навигатор поведёт и обратно`}</small></span><input id="ret" type="checkbox" ${back ? 'checked' : ''} style="width:24px;height:24px;accent-color:var(--ac)"></label>
-</section>
-      <section id="price"><h2>${tt`Сколько стоит`}</h2><dl>${c.rows.map(([n, v, h]) => `<div><dt>${n}</dt><dd>${num(v)} ${tt`сом`} <span class="mut small">${h}</span></dd></div>`).join('')}</dl><p class="total"><span>${tt`С человека, вас ${c.men}`}</span><b>${tt`${c.about} сом`}</b></p><p class="mut small">${tt`Это примерно: гостевые дома, кафе и своя машина. Аренды машины здесь нет.`} <a href="tools.html#money" style="text-decoration:underline">${tt`Поставить свои цены`}</a></p></section>
-      <section><h2>${tt`Открыть в навигаторе`}</h2><div class="btns" style="margin-top:10px"><a class="btn" target="_blank" rel="noopener" href="${google()}">${tt`Google Карты`}</a><a class="btn" target="_blank" rel="noopener" href="${yandex()}">${tt`Яндекс Карты`}</a></div>
-      <p class="mut small" style="margin:14px 0 24px">${tt`Километры и время посчитаны по дорогам OpenStreetMap, без остановок. В горах, в темноте и зимой закладывайте больше.`}</p></section></div>`;
+      ${!winter?.length && ids.some(x => GUIDE[x].alt > 2750) ? `<p class="warn">${tt`Маршрут поднимается выше 3000 м.`} <a href="tools.html#help" style="text-decoration:underline">${tt`Как вести себя на высоте`}</a></p>` : ''}
+      <div class="h"><h2>${edit ? tt`Изменить поездку` : tt`План по дням`}</h2><button type="button" class="pill" data-do="edit" aria-expanded="${edit}">${edit ? tt`Готово` : tt`Изменить`}</button></div>
+      ${edit ? editHtml(li, shorter) : `<ol class="way begin">${startRow(li)}</ol>${p.list.map(dayHtml).join('')}`}</section>
+      <section class="folds"><button type="button" class="li" data-do="send">${icon('share')}<span>${tt`Отправить план друзьям`}</span>${icon('fwd', 18)}</button><a class="li" href="map.html#trip=${pack(ids, back)}">${icon('play', 24, 'currentColor')}<span>${tt`Показать путь на карте`}</span>${icon('fwd', 18)}</a><button type="button" class="li" data-do="save">${icon('save')}<span>${tt`Сохранить в «Моё»`}</span></button>
+      <details class="fold" id="price"><summary>${tt`Из чего цена`}</summary><div><dl>${c.rows.map(([n, v, h]) => `<div><dt>${n}</dt><dd>${num(v)} ${tt`сом`} <span class="mut small">${h}</span></dd></div>`).join('')}</dl><p class="total"><span>${tt`С человека, вас ${c.men}`}</span><b>${tt`${c.about} сом`}</b></p><p class="mut small">${tt`Это примерно: гостевые дома, кафе и своя машина. Аренды машины здесь нет.`} <a href="tools.html#money" style="text-decoration:underline">${tt`Поставить свои цены`}</a></p></div></details><details class="fold"><summary>${tt`Открыть в Google или Яндекс`}</summary><div><div class="btns" style="margin-top:10px"><a class="btn" target="_blank" rel="noopener" href="${google()}">${tt`Google Карты`}</a><a class="btn" target="_blank" rel="noopener" href="${yandex()}">${tt`Яндекс Карты`}</a></div>
+      <p class="mut small" style="margin-top:14px">${tt`Километры и время посчитаны по дорогам OpenStreetMap, без остановок. В горах, в темноте и зимой закладывайте больше.`}</p></div></details></section></div>
+      <a class="btn pri gobar" href="live.html#${pack(ids, back)}">${icon('car', 24)}${tt`Поехали`}</a>`;
   }
   line(fit); needLines(ids, back).then(ok => ok && line(false));
 }
@@ -65,6 +70,7 @@ document.addEventListener('click', e => {
   if (up) { const i = +up;[ids[i - 1], ids[i]] = [ids[i], ids[i - 1]]; draw(); $(`[data-up="${i - 1}"]:not([disabled])`)?.focus(); }
   if (down) { const i = +down;[ids[i + 1], ids[i]] = [ids[i], ids[i + 1]]; draw(); $(`[data-down="${i + 1}"]:not([disabled])`)?.focus(); }
   if (del) { const n = nameOf(ids[+del]); ids.splice(+del, 1); draw(); say((`${tt`Убрали:`} `) + n); }
+  if (act === 'edit') { edit = !edit; draw(false); $('[data-do=edit]').focus({ preventScroll: true }); }
   if (act === 'send') post();
   if (act === 'skip') { skip(); seeking = false; draw(); }
   if (act === 'best') { ids = best(ids, true); draw(); say(tt`Порядок стал короче`); }
