@@ -1,7 +1,6 @@
 // В дороге: навигатор с голосом, рассказы о местах рядом, штамп по прибытии
 import { tt, LANG, VOICE } from './i18n.js';
-import * as maplibregl from 'https://cdn.jsdelivr.net/npm/maplibre-gl@6.23.1/dist/maplibre-gl.mjs';
-import { pageMap, isDark } from './map-style.js';
+import { pageMap, isDark, maps } from './map-style.js';
 import { PLACES, makePin, foldCredits, boundsOf } from './places.js';
 import { GUIDE } from './guide.js';
 import { HOME, START, byId, nameOf, title, draft, unpack, pack, plan, days, kms, best } from './trip.js';
@@ -19,7 +18,7 @@ let t = location.hash.length > 1 ? unpack(location.hash.slice(1)) : draft(); t.i
 await Promise.race([needLines(t.ids, t.back), new Promise(r => setTimeout(r, auto ? 1500 : 5000))]);
 const free = !t.ids.length, T = free ? null : track(t.ids, t.back), talk = window.speechSynthesis, path = [...t.ids, ...(t.back ? [HOME] : [])], spotOf = id => id === HOME ? START.at : byId(id).at;
 const OWN = PLACES.filter(p => free || t.ids.includes(p.id)), SPOTS = [...ALONG.filter(a => !OWN.some(p => between(a.at, p.at) < 6)), ...OWN.map(p => ({ id: p.id, name: p.name, at: p.at, r: Math.max(STAMP[p.id][3], 2.5), text: GUIDE[p.id].story.slice(0, 2), place: true }))];
-let map, me, lock, watch = null, frame = null, run = 0, driving = false, voice = get('voice', true);
+let maplibregl, map, me, lock, watch = null, frame = null, run = 0, driving = false, voice = get('voice', true);
 let N, pos, rest, told, heard = new Set(), miss, wrong, asking, askedAt, failed, arrived, follow, held = 0, queue = 0, cam, aim, fix, from, shown = '';
 
 const mins = s => { const m = Math.max(1, Math.round(s / 60)), h = Math.floor(m / 60), r = Math.round(m % 60 / 5) * 5; return m < 60 ? tt`${m} мин` : r === 60 ? tt`${h + 1} ч` : r ? tt`${h} ч ${r} мин` : tt`${h} ч`; }, dist = km => Nav.metres(km, tt`м`, tt`км`);
@@ -160,7 +159,7 @@ talk?.getVoices(); addEventListener('pagehide', shut); $('#back').onclick = () =
 new ResizeObserver(() => { fresh = true; document.documentElement.style.setProperty('--ph', $('#panel').offsetHeight + 'px'); }).observe($('#panel'));
 addEventListener('hashchange', () => location.reload()); if (history.state?.drive) history.replaceState(null, ''); idle(); if (auto) { go(); if (driving && !free) say([voice && talk && locked() && tt`Коснитесь экрана, чтобы включить голос`, tt`Чтобы подсказывать повороты, отправляю ваши координаты сервису дорог OSRM`].filter(Boolean).join('. '), 8000); }
 try {
-  const m = await pageMap(maplibregl, 'map', { cooperativeGestures: false, maxZoom: 18, maxPitch: 60, bounds: [[74.1, 41.45], [78.75, 43.1]] }, { streets: true }); foldCredits(m);
+  maplibregl = await maps(); const m = await pageMap(maplibregl, 'map', { cooperativeGestures: false, maxZoom: 18, maxPitch: 60, bounds: [[74.1, 41.45], [78.75, 43.1]] }, { streets: true }); foldCredits(m);
   const top = m.getStyle().layers.find(l => l.type === 'symbol').id, wide = k => ['interpolate', ['linear'], ['zoom'], 8, 5 * k, 14, 8 * k, 17, 15 * k]; m.addSource('way', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
   for (const [id, k, c] of [['way-edge', 1.5, isDark() ? '#0B1F33' : '#fff'], ['way', 1, isDark() ? '#FF6B66' : '#C62631']]) m.addLayer({ id, type: 'line', source: 'way', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-width': wide(k), 'line-color': c } }, top);
   for (const p of PLACES) { const e = makePin(maplibregl, m, p, () => { if (driving) say(p.name); else location.href = 'place.html#' + p.id; }); e.classList.remove('wait'); e.classList.toggle('dim', !free && !t.ids.includes(p.id)); }

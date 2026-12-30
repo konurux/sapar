@@ -71,9 +71,10 @@ const read = () => { try { const v = JSON.parse(localStorage.getItem(KEY)); retu
 export const isSaved = id => read().includes(id);
 export function toggleSaved(id) { const s = read(), on = !s.includes(id); try { localStorage.setItem(KEY, JSON.stringify(on ? [...s, id] : s.filter(x => x !== id))); } catch { return !on; } return on; }
 
-export function makePin(gl, map, p, onClick) {
+// later: фото метки грузим, только когда она показалась
+export function makePin(gl, map, p, onClick, later) {
   const box = document.createElement('div'), el = document.createElement('button');
-  el.type = 'button'; el.className = 'pin wait'; el.setAttribute('aria-label', p.name); el.innerHTML = `<span><img src="img/s/${p.id}.jpg" alt=""></span><b>${p.name}</b>`; el.onclick = onClick; box.append(el);
+  el.type = 'button'; el.className = 'pin wait'; el.setAttribute('aria-label', p.name); el.innerHTML = `<span><img ${later ? 'data-src' : 'src'}="img/p/${p.id}.webp" alt=""></span><b>${p.name}</b>`; el.onclick = onClick; box.append(el);
   new gl.Marker({ element: box, anchor: 'bottom', opacityWhenCovered: '1' }).setLngLat(p.at).addTo(map); return el;
 }
 // Где меткам тесно, менее важные превращаются в точки
@@ -81,7 +82,7 @@ export function declutter(map, list, pins, chosen) {
   const inCity = list.filter(p => p.city), wide = !!pins.city && inCity.length > 2 && map.getZoom() < 9.4 && !inCity.some(p => p.id === chosen), shown = [];
   pins.city?.classList.toggle('under', !wide); if (wide) { const { x, y } = map.project(CITY_AT); shown.push({ x, y }); pins.city.querySelector('i').textContent = inCity.length; }
   for (const p of [...list].sort((a, b) => (b.id === chosen) - (a.id === chosen))) {
-    pins[p.id].classList.toggle('under', wide && p.city); if (wide && p.city) continue;
+    pins[p.id].classList.toggle('under', wide && p.city); if (wide && p.city) continue; const i = pins[p.id].querySelector('[data-src]'); if (i) { i.src = i.dataset.src; i.removeAttribute('data-src'); }
     const { x, y } = map.project(p.at), tight = shown.some(s => Math.abs(s.x - x) < 46 && Math.abs(s.y - y) < 50);
     pins[p.id].classList.toggle('dot', tight); if (!tight) shown.push({ x, y });
   }

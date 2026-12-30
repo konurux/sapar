@@ -34,7 +34,7 @@ function swipe() {
 }
 function cards() {
   $('#cnt').textContent = tt`Осталось ${deck.length}, выбрано ${likes.length}`; $('#undo').disabled = !done.length;
-  $('#deck').innerHTML = deck.slice(0, 3).reverse().map(id => { const p = byId(id); return `<article data-id="${id}"><img src="img/${id}.jpg" alt="" draggable="false" style="object-position:${GUIDE[id].where}"><em class="yes">${tt`Хочу`}</em><em class="no">${tt`Мимо`}</em><div><h2>${p.name}</h2><p>${p.text}</p><small>${p.km < 1 ? `${p.cat}, ${p.dist}` : tt`${p.cat}, ${p.dist} ${lc(START.from)}`}</small></div></article>`; }).join('');
+  $('#deck').innerHTML = deck.slice(0, 3).reverse().map(id => { const p = byId(id); return `<article data-id="${id}"><img src="img/${id}.webp" alt="" draggable="false" style="object-position:${GUIDE[id].where}"><em class="yes">${tt`Хочу`}</em><em class="no">${tt`Мимо`}</em><div><h2>${p.name}</h2><p>${p.text}</p><small>${p.km < 1 ? `${p.cat}, ${p.dist}` : tt`${p.cat}, ${p.dist} ${lc(START.from)}`}</small></div></article>`; }).join('');
   const c = $('#deck article:last-child'); let x0 = null, dx = 0; if (!c) return;
   c.onpointerdown = e => { if (e.button) return; x0 = e.clientX; c.setPointerCapture(e.pointerId); c.style.transition = 'none'; };
   c.onpointermove = e => { if (x0 === null) return; dx = e.clientX - x0; c.style.transform = `translateX(${dx}px) rotate(${dx / 22}deg)`; $('.yes', c).style.opacity = Math.max(0, dx / 90); $('.no', c).style.opacity = Math.max(0, -dx / 90); };
@@ -54,7 +54,7 @@ async function finish(ids, luck) {
   const out = ids.filter(x => !t.ids.includes(x));
   $('#pick').innerHTML = `<div class="hi"><i data-sun="ride"></i><div><h1>${luck ? tt`Поезжайте сюда` : tt`Готово, едем`}</h1><p class="mut">${tt`${days(t.p.days)}, ${kms(t.p.km)} км, за рулём около ${hours(t.p.min)}`}</p></div></div>
   <p class="mut small" style="padding:0 16px">${tt`Это путь в один конец. Время на дорогу домой я оставил в ваших днях: ${days(n)}.`}</p>
-  <section style="padding-top:8px"><ol class="film">${t.p.stops.filter(s => byId(s.id)).map(s => `<li><a href="place.html#${s.id}"><img src="img/${s.id}.jpg" alt="" style="object-position:${GUIDE[s.id].where}"><b>${nameOf(s.id)}</b><small>${tt`День ${s.day}${s.night ? tt`, ночёвка` : ''}`}</small></a></li>`).join('')}</ol>
+  <section style="padding-top:8px"><ol class="film">${t.p.stops.filter(s => byId(s.id)).map(s => `<li><a href="place.html#${s.id}"><img src="img/${s.id}.webp" alt="" style="object-position:${GUIDE[s.id].where}"><b>${nameOf(s.id)}</b><small>${tt`День ${s.day}${s.night ? tt`, ночёвка` : ''}`}</small></a></li>`).join('')}</ol>
   ${out.length ? `<p class="warn">${tt`Не поместилось: ${out.map(nameOf).join(', ')}. На все места нужно ${days(all.days)}.`}</p>` : ''}
   <div class="btns" style="margin-top:16px"><a class="btn pri" href="route.html#${pack(t.ids, false)}">${icon('route', 22)}${tt`Открыть маршрут`}</a><button type="button" class="btn" id="re">${icon(luck ? 'dice' : 'undo', 22)}${luck ? tt`Другую` : tt`Заново`}</button></div></section>`;
   suns(); $('#re').onclick = () => { if (!luck) return start(); finish(mix(pool().map(p => p.id)).slice(0, 2 + n), true); };

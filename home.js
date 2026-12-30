@@ -1,6 +1,5 @@
 import { tt, tr, lc } from './i18n.js';
-import * as maplibregl from 'https://cdn.jsdelivr.net/npm/maplibre-gl@6.23.1/dist/maplibre-gl.mjs';
-import { pageMap } from './map-style.js';
+import { pageMap, maps } from './map-style.js';
 import { PLACES, CATS, FAR, find, boundsOf, makePin, declutter, foldCredits, cityPin, CITY, CITY_BOX } from './places.js';
 import { $, $$, wait, CALM, row, repaint, icon, esc, clearable } from './ui.js';
 import { facts, nextQuest, patchSvg, stepName } from './quests.js';
@@ -16,7 +15,7 @@ const store = { get: k => { try { return sessionStorage.getItem(k); } catch { re
 let state = { ...EMPTY }, map, pins = {}, shown = PLACES;
 try { state = { ...EMPTY, ...JSON.parse(store.get('sapar.find')) }; } catch { }
 
-if (store.get('sapar.seen')) $('#splash').remove(); else { $('#splash i').innerHTML = SAPAR.intro; const off = () => $('#splash').classList.add('off'); $('#splash').onclick = off; setTimeout(off, CALM ? 0 : 2300); store.set('sapar.seen', 1); }
+if (store.get('sapar.seen')) $('#splash').remove(); else { $('#splash i').innerHTML = SAPAR.intro; const off = () => $('#splash').classList.add('off'); $('#splash').onclick = off; setTimeout(off, CALM ? 0 : 1300); store.set('sapar.seen', 1); }
 
 function quest() {
   const f = facts(), x = nextQuest(f); $('#quest').hidden = !x; if (!x) return; const at = x.d.indexOf(false);
@@ -48,7 +47,7 @@ $('#max').max = FAR; $('#city span').textContent = START.name; if (HOME !== 'bis
 const box = $('#hints'), q = $('#q'); let at = -1;
 function hints(on = true) {
   at = -1; const text = q.value.trim(), list = on && text ? find({ q: text }).slice(0, 5) : []; box.hidden = !on || !text; q.setAttribute('aria-expanded', !box.hidden); q.removeAttribute('aria-activedescendant'); if (box.hidden) return;
-  box.innerHTML = list.length ? list.map((p, i) => `<a role="option" id="h${i}" aria-selected="false" tabindex="-1" href="place.html#${p.id}"><img src="img/s/${p.id}.jpg" alt=""><span><b>${p.name}</b><small>${p.cat}, ${p.dist}</small></span>${icon('fwd', 18)}</a>`).join('') : `<p class="mut">${tt`По запросу «${esc(text)}» ничего нет. Проверьте буквы или попробуйте другое слово.`}</p>`;
+  box.innerHTML = list.length ? list.map((p, i) => `<a role="option" id="h${i}" aria-selected="false" tabindex="-1" href="place.html#${p.id}"><img src="img/s/${p.id}.webp" alt=""><span><b>${p.name}</b><small>${p.cat}, ${p.dist}</small></span>${icon('fwd', 18)}</a>`).join('') : `<p class="mut">${tt`По запросу «${esc(text)}» ничего нет. Проверьте буквы или попробуйте другое слово.`}</p>`;
 }
 q.value = state.q; const cross = clearable(q); const lift = () => { if (innerWidth < 860 && $('#find').getBoundingClientRect().top > 24) $('#find').scrollIntoView({ block: 'start' }); }; // поле наверх, чтобы клавиатура не закрыла подсказки
 q.oninput = () => { state.q = q.value; hints(); render(); lift(); };
@@ -67,19 +66,20 @@ $('#near').innerHTML = find({}).filter(p => !p.city).slice(0, 4).map(p => row(p)
 $$('.tile').forEach(t => { const p = PLACES.find(x => t.hash === '#' + x.id); t.querySelector('b').textContent = p.name; t.querySelector('span').textContent = `${p.cat}, ${p.dist}`; });
 // Бишкек: столица открывает главную
 const town = PLACES.filter(p => p.city), days1 = TRIPS.filter(t => t.ids.every(id => town.some(p => p.id === id)));
-$('#town').innerHTML = `<button type="button" class="cap" data-town><img src="img/manas.jpg" alt="" fetchpriority="high"><span><b>${tr(CITY)}</b><span>${tt`Площади, парки, театры и базары. Почти всё в центре, пройти можно пешком.`}</span><em>${icon('map', 18)}${tt`Все ${town.length} на карте`}</em></span></button>
-  <div class="strip">${['oak', 'philharmonic', 'bazaar', 'opera', 'mosque', 'victory', 'erkindik', 'dordoy', 'museum', 'circus'].map(id => town.find(p => p.id === id)).map(p => `<a class="tile" href="place.html#${p.id}"><img src="img/s/${p.id}.jpg" alt="" loading="lazy"><b>${p.name}</b><span>${p.cat}</span></a>`).join('')}</div>
+$('#town').innerHTML = `<button type="button" class="cap" data-town><img src="img/manas.webp" alt="" fetchpriority="high"><span><b>${tr(CITY)}</b><span>${tt`Площади, парки, театры и базары. Почти всё в центре, пройти можно пешком.`}</span><em>${icon('map', 18)}${tt`Все ${town.length} на карте`}</em></span></button>
+  <div class="strip">${['oak', 'philharmonic', 'bazaar', 'opera', 'mosque', 'victory', 'erkindik', 'dordoy', 'museum', 'circus'].map(id => town.find(p => p.id === id)).map(p => `<a class="tile" href="place.html#${p.id}"><img src="img/s/${p.id}.webp" alt="" loading="lazy"><b>${p.name}</b><span>${p.cat}</span></a>`).join('')}</div>
   <div class="ways">${days1.map(t => `<a href="route.html#${t.ids}">${icon('route', 22)}<span><b>${t.name}</b><span>${places(t.ids.length)}, ${tt`${kms(plan(t.ids).km)} км`}</span></span>${icon('fwd', 18)}</a>`).join('')}</div>`;
 function openTown() { state = { ...EMPTY, cat: CITY }; q.value = ''; cross(); render(); $('#chips [aria-pressed=true]').scrollIntoView({ inline: 'center', block: 'nearest' }); scrollTo({ top: 0, behavior: CALM ? 'auto' : 'smooth' }); }
 $('[data-town]').onclick = openTown;
 addEventListener('pageshow', e => { if (e.persisted) { hints(false); repaint(); render(); } });
 render();
 
-try {
-  const m = await pageMap(maplibregl, 'map', { bounds: BASE, fitBoundsOptions: { padding: { top: 84, bottom: 44, left: 44, right: 44 } } }); map = m; foldCredits(map); fullMap(m, $('#mapbox'));
-  for (const p of PLACES) pins[p.id] = makePin(maplibregl, map, p, () => { location.href = 'place.html#' + p.id; });
+try { // сначала содержимое и главное фото, потом карта
+  const hero = $('.cap img'); if (!hero.complete) await Promise.race([new Promise(ok => { hero.onload = hero.onerror = ok; }), wait(2500)]);
+  const maplibregl = await maps(), m = await pageMap(maplibregl, 'map', { bounds: BASE, fitBoundsOptions: { padding: { top: 84, bottom: 44, left: 44, right: 44 } } }); map = m; foldCredits(map); fullMap(m, $('#mapbox'));
+  for (const p of PLACES) pins[p.id] = makePin(maplibregl, map, p, () => { location.href = 'place.html#' + p.id; }, p.city);
   pins.city = cityPin(maplibregl, map, openTown);
   startDot(maplibregl, map); const tidy = () => declutter(map, shown, pins); map.on('move', tidy); tidy(); focus(shown !== PLACES);
   while ($('#splash') && !$('#splash').classList.contains('off')) await wait(100);
-  pins.city.classList.remove('wait'); for (const p of PLACES) { pins[p.id].classList.remove('wait'); if (!p.city) await wait(CALM ? 0 : 110); }
+  pins.city.classList.remove('wait'); for (const p of PLACES) { pins[p.id].classList.remove('wait'); if (!p.city) await wait(CALM ? 0 : 35); }
 } catch (e) { console.error('Карта не загрузилась:', e); $('#mapbox').classList.add('fail'); }

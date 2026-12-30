@@ -1,6 +1,5 @@
 import { tt } from './i18n.js';
-import * as maplibregl from 'https://cdn.jsdelivr.net/npm/maplibre-gl@6.23.1/dist/maplibre-gl.mjs';
-import { sapStyle, progress } from './map-style.js';
+import { sapStyle, progress, maps, RATIO } from './map-style.js';
 import { icon } from './icons.js';
 import { road, needLines } from './roads.js';
 import { TRIPS } from './guide.js';
@@ -23,6 +22,8 @@ function show(id) { mode = id; $('#orbit').hidden = id !== 'place'; for (const k
 function mark(id) { for (const k in pins) { const c = pins[k].classList; c.toggle('on', k === id); c.toggle('dim', !!id && k !== id); pins[k].parentNode.style.zIndex = k === id ? 50 : 1; } chosen = id; tidy(); }
 let full; // панель можно смахнуть вниз, карта займёт весь экран
 function grip() { let y = null; const p = $('#panel'); p.addEventListener('touchstart', e => { y = p.scrollTop < 2 && !e.target.closest('#cards') ? e.touches[0].clientY : null; }, { passive: true }); p.addEventListener('touchend', e => { if (y !== null && e.changedTouches[0].clientY - y > 60 && innerWidth < 800) full.open(); y = null; }); }
+// На телефоне объёмный рельеф нужен только при наклоне: плоская карта без него легче
+let maplibregl; const PHONE = matchMedia('(pointer: coarse)').matches, lift = on => { if (PHONE && map && !!map.getTerrain() !== on) map.setTerrain(on ? { source: 'dem', exaggeration: 1.5 } : null); };
 let chosen; const tidy = () => map && declutter(map, PLACES, pins, chosen);
 function overview(d, area = ALL) { const c = map.cameraForBounds(area, { padding: { top: 100, bottom: 30, left: 30, right: 30 } }); map.easeTo({ center: c.center, zoom: c.zoom, bearing: 0, pitch: 0, duration: ms(d) }); }
 
@@ -41,21 +42,22 @@ function setTrip(ids, back = false) {
 setTrip(RING);
 
 async function start() {
-  const minSplash = wait(seen ? 0 : ms(2300)), goal = byId(location.hash.slice(1)), hide = () => $('#splash')?.classList.add('off'); if (seen) say(tt`Загружаю карту`, 0);
-  for (const p of PLACES) { const c = document.createElement('button'); c.type = 'button'; c.className = 'card'; c.innerHTML = `<img src="img/s/${p.id}.jpg" alt="">${p.name}<span>${p.dist}</span>`; c.onclick = () => map && openPlace(p, c.firstChild); $('#cards').append(c); }
+  const minSplash = wait(seen ? 0 : ms(1300)), goal = byId(location.hash.slice(1)), hide = () => $('#splash')?.classList.add('off'); if (seen) say(tt`Загружаю карту`, 0);
+  for (const p of PLACES) { const c = document.createElement('button'); c.type = 'button'; c.className = 'card'; c.innerHTML = `<img src="img/s/${p.id}.webp" alt="">${p.name}<span>${p.dist}</span>`; c.onclick = () => map && openPlace(p, c.firstChild); $('#cards').append(c); }
   try {
-    const style = await sapStyle({ route: pts });
-    const m = new maplibregl.Map({ container: 'map', style, center: goal ? goal.at : [75.5, 41.6], zoom: goal ? goal.zoom - 3 : 4.6, minZoom: 4, maxZoom: 15, maxPitch: 75, attributionControl: { compact: true } });
+    const [style, gl] = await Promise.all([sapStyle({ route: pts }), maps()]); maplibregl = gl; if (PHONE && !goal) delete style.terrain;
+    const m = new maplibregl.Map({ container: 'map', style, center: goal ? goal.at : [75.5, 41.6], zoom: goal ? goal.zoom - 3 : 4.6, minZoom: 4, maxZoom: 15, maxPitch: 75, pixelRatio: RATIO, attributionControl: { compact: true } });
     await new Promise((ok, no) => { m.once('style.load', ok); setTimeout(() => no(new Error('timeout')), 20000); }); map = m; foldCredits(map); full = fullMap(map, $('#stage'), { host: $('main') }); grip();
   } catch (e) { console.error('Карта не загрузилась:', e); await minSplash; hide(); say(tt`Карта не загрузилась. Проверьте интернет и обновите страницу`, 0); return; }
   for (const n of ['dragstart', 'zoomstart', 'rotatestart', 'pitchstart']) map.on(n, e => { if (e.originalEvent) mode === 'trip' ? pause(true) : run++; });
   map.on('rotate', () => { $('#orbit svg').style.transform = `rotate(${-map.getBearing()}deg)`; });
+  map.on('pitchstart', e => { if (e.originalEvent) lift(true); }); map.on('moveend', () => { if (map.getPitch() < 3) lift(false); });
   map.on('pitchend', () => $('#tilt').setAttribute('aria-pressed', map.getPitch() > 5));
-  for (const p of PLACES) pins[p.id] = makePin(maplibregl, map, p, () => openPlace(p));
+  for (const p of PLACES) pins[p.id] = makePin(maplibregl, map, p, () => openPlace(p), p.city);
   pins.city = cityPin(maplibregl, map, () => { run++; map.fitBounds(CITY_BOX, { padding: 50, maxZoom: 13, pitch: 0, bearing: 0, duration: ms(1400) }); });
   map.on('move', tidy); tidy(); await minSplash; hide(); if (seen) $('#say').classList.remove('on'); else await wait(ms(300));
   if (goal) openPlace(goal); else if (location.hash === '#ring') { history.replaceState(null, '', location.pathname); $('#go').click(); } else if (location.hash.startsWith('#trip')) { const t = unpack(location.hash.slice(6)); if (t.ids.length) { await needLines(t.ids, t.back); setTrip(t.ids, t.back); } startTrip(); } else overview(2200);
-  pins.city.classList.remove('wait'); for (const p of PLACES) { pins[p.id].classList.remove('wait'); if (!p.city) await wait(ms(120)); }
+  pins.city.classList.remove('wait'); for (const p of PLACES) { pins[p.id].classList.remove('wait'); if (!p.city) await wait(ms(35)); }
 }
 function home() { run++; history.replaceState(null, '', location.pathname); clearTrip(); mark(); show('list'); overview(1600); }
 
@@ -69,10 +71,10 @@ function openPlace(p, from) {
   full?.close();
   run++; from = from || pins[p.id].querySelector('img'); const box = from.cloneNode(), r = from.getBoundingClientRect(); box.getBoundingClientRect = () => r;
   clearTrip(); show('place');
-  $('#place').innerHTML = `<img src="img/${p.id}.jpg" alt=""><h1>${p.name}</h1><span class="km">${p.km < 1 ? (HOME === 'bishkek' ? tt`В центре Бишкека` : tt`Совсем рядом с вами`) : START.from + ' ' + p.dist + (` ${tt`по дороге`}`)}</span><p>${p.text} <a class="more" href="place.html#${p.id}">${tt`Подробнее`}</a></p><button type="button" class="shut" aria-label="${tt`Все места`}">${icon('x', 22)}</button><div class="acts"><a class="main" href="live.html#${p.id},go">${tt`Поехали`}</a><button type="button" class="soft">${tt`Построить путь`}</button></div>`;
+  $('#place').innerHTML = `<img src="img/${p.id}.webp" alt=""><h1>${p.name}</h1><span class="km">${p.km < 1 ? (HOME === 'bishkek' ? tt`В центре Бишкека` : tt`Совсем рядом с вами`) : START.from + ' ' + p.dist + (` ${tt`по дороге`}`)}</span><p>${p.text} <a class="more" href="place.html#${p.id}">${tt`Подробнее`}</a></p><button type="button" class="shut" aria-label="${tt`Все места`}">${icon('x', 22)}</button><div class="acts"><a class="main" href="live.html#${p.id},go">${tt`Поехали`}</a><button type="button" class="soft">${tt`Построить путь`}</button></div>`;
   const [back, way] = $('#place').querySelectorAll('button'); $('#orbit').onclick = () => orbit(p); back.onclick = home; way.onclick = () => build([p.id], 'trip=' + p.id, way);
   flyPhoto(box, $('#place img')); mark(p.id);
-  const to = { center: p.at, zoom: p.zoom, pitch: 64, bearing: p.look }; CALM ? map.jumpTo(to) : map.flyTo({ ...to, duration: 3200, curve: 1.3 });
+  const to = { center: p.at, zoom: p.zoom, pitch: 64, bearing: p.look }; lift(true); CALM ? map.jumpTo(to) : map.flyTo({ ...to, duration: 3200, curve: 1.3 });
 }
 async function orbit(p) {
   const me = ++run; if (CALM) return; map.easeTo({ center: p.at, zoom: p.zoom, pitch: 64, bearing: p.look, duration: 500 }); await wait(520);
@@ -96,7 +98,7 @@ async function startTrip() {
   rider = new maplibregl.Marker({ element: el, opacityWhenCovered: '1' }).setLngLat(pts[0]).addTo(map);
   const t = trip = { leg: 0, d: 0, hold: 0, end: false }; arrive(0);
   if (CALM) { draw(1); $('#km').textContent = Math.round(TOTAL); arrive(STOPS.length - 1); finish(t); return; }
-  const cam = [...pts[0]]; map.flyTo({ center: cam, zoom: Math.min(12.5, Math.max(8.2, 8.7 + Math.log2(.03 / LEN) * .8)), pitch: 52, bearing: 0, duration: 1800 }); await wait(1850);
+  const cam = [...pts[0]]; lift(true); map.flyTo({ center: cam, zoom: Math.min(12.5, Math.max(8.2, 8.7 + Math.log2(.03 / LEN) * .8)), pitch: 52, bearing: 0, duration: 1800 }); await wait(1850);
   const SPAN = Math.min(34000, Math.max(9000, TOTAL * 30)); let last = performance.now(), k = 1, km = 0, held = false;
   const frame = now => {
     if (trip !== t || t.end) return; const dt = Math.min(60, now - last); last = now; requestAnimationFrame(frame);
@@ -125,5 +127,5 @@ async function build(ids, hash, b) {
 }
 $('#go').onclick = () => build(RING, 'ring', $('#go')); $('#stop').onclick = home; $('#home').onclick = () => map && home();
 $('#play').onclick = () => trip?.end ? startTrip() : pause(!paused);
-$('#tilt').onclick = () => { if (!map) return; if (mode !== 'trip') run++; map.easeTo({ pitch: map.getPitch() > 5 ? 0 : 60, duration: ms(900) }); };
+$('#tilt').onclick = () => { if (!map) return; if (mode !== 'trip') run++; if (map.getPitch() <= 5) lift(true); map.easeTo({ pitch: map.getPitch() > 5 ? 0 : 60, duration: ms(900) }); };
 start();

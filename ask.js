@@ -8,7 +8,7 @@ const FIRST = [tt`Куда съездить на один день?`, tt`Что 
 let log = get('chat', []), ctx = {}, busy = false, loud = false; const from = byId(location.hash.slice(1));
 if (from) ctx.place = from.id; else ctx.place = log.at(-1)?.place;
 
-const card = id => { const p = byId(id); return `<a href="place.html#${id}"><img src="img/s/${id}.jpg" alt=""><b>${p.name}</b><span>${p.cat}, ${p.dist}</span></a>`; };
+const card = id => { const p = byId(id); return `<a href="place.html#${id}"><img src="img/s/${id}.webp" alt=""><b>${p.name}</b><span>${p.cat}, ${p.dist}</span></a>`; };
 const html = m => m.me ? `<p class="me">${esc(m.me)}</p>` : `<div class="bot">${m.mood ? `<i class="sun-m" data-sun="${m.mood}" style="display:block"></i>` : ''}${m.say.map(s => `<p>${esc(s)}</p>`).join('')}${m.calls ? `<div class="btns">${m.calls.map(n => `<a class="btn pri" href="tel:${n}">${tt`Позвонить ${n}`}</a>`).join('')}</div>` : ''}${m.cards?.length ? `<div class="duo">${m.cards.map(card).join('')}</div>` : ''}${m.trip ? `<div class="btns"><a class="btn pri" href="route.html#${pack(m.trip, false)}">${icon('route', 20)}${tt`Открыть маршрут`}</a></div>` : ''}${m.link ? `<div class="btns"><a class="btn pri" href="${m.link[1]}">${m.link[0]}</a></div>` : ''}${m.credit ? `<p class="mut small">${m.credit}</p>` : ''}</div>`;
 function chips(list, first) { $('#sugg').className = 'sugg' + (first ? ' first' : ''); $('#sugg').innerHTML = (list || []).map(t => `<button type="button">${t}</button>`).join(''); $('#sugg').hidden = !list?.length; }
 function add(m) { $('#hello').hidden = true; $('#talk').insertAdjacentHTML('beforeend', html(m)); suns($('#talk')); }
@@ -41,3 +41,4 @@ $('#mic').onclick = () => {
   try { rec.start(); } catch { $('#ear').hidden = true; }
 };
 $('#stop').onclick = () => rec?.stop(); addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#ear').hidden) rec?.abort(); });
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { });

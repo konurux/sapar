@@ -1,5 +1,9 @@
 // Карта «Сапара»: основа OpenFreeMap (данные OpenStreetMap), наши цвета, русские подписи и рельеф.
 import { tt, LANG } from './i18n.js';
+// Библиотека карты тяжёлая, поэтому грузится отдельно и не задерживает страницу
+const GL = 'https://cdn.jsdelivr.net/npm/maplibre-gl@6.23.1/dist/maplibre-gl'; let gl;
+export const maps = () => gl ||= Promise.all([import(GL + '.mjs'), new Promise(ok => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = GL + '.css'; l.onload = l.onerror = ok; document.head.prepend(l); })]).then(r => r[0], e => { gl = null; throw e; });
+export const RATIO = Math.min(devicePixelRatio || 1, 2); // на экранах 3x разницы не видно, а рисовать вдвое меньше
 const DEM = { type: 'raster-dem', tiles: ['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'], tileSize: 256, maxzoom: 13, encoding: 'terrarium',
   attribution: tt`Рельеф:` + ' <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md" target="_blank" rel="noopener">Mapzen, USGS, NOAA</a>' };
 const PAINT = [ // какие слои красим: [шаблон имени, тип, свойство, цвет]
@@ -30,7 +34,7 @@ export async function sapStyle({ route, terrain = true, streets = false, dark = 
   }
   if (streets) for (const l of s.layers) if (/highway-name/.test(l.id)) l.layout = { ...l.layout, 'text-size': 14 };
   if (terrain) s.sources.dem = DEM;
-  s.sources.shade = terrain ? { ...DEM, attribution: '' } : DEM;
+  s.sources.shade = terrain ? { ...DEM, attribution: '' } : { ...DEM, tileSize: 512 };
   if (route) s.sources.route = { type: 'geojson', lineMetrics: true, data: { type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: route } } };
   const at = s.layers.findIndex(l => l.id === 'water');
   s.layers.splice(at, 0, { id: 'height', type: 'color-relief', source: 'shade', paint: { 'color-relief-opacity': .85, 'color-relief-color': ['interpolate', ['linear'], ['elevation'], ...(dark ? [400, '#1F2D2B', 1700, '#26382F', 2500, '#38402F', 3200, '#454436', 3700, '#565450', 4000, '#7C868C', 4400, '#A9B4BA'] : [
@@ -45,6 +49,6 @@ export async function sapStyle({ route, terrain = true, streets = false, dark = 
 export const progress = (color, t) => t <= 0 ? ['step', ['line-progress'], 'rgba(0,0,0,0)', 1, 'rgba(0,0,0,0)'] : t >= 1 ? ['step', ['line-progress'], color, 1, color] : ['step', ['line-progress'], color, t, 'rgba(0,0,0,0)'];
 // Обычная карта на странице: одна загрузка стиля, русские подсказки, прокрутка страницы не ломается
 export async function pageMap(gl, box, opts, style) {
-  const m = new gl.Map({ container: box, style: await sapStyle({ terrain: false, ...style }), minZoom: 4, maxZoom: 14, attributionControl: { compact: true }, cooperativeGestures: matchMedia('(pointer: coarse)').matches, ...opts });
+  const m = new gl.Map({ container: box, style: await sapStyle({ terrain: false, ...style }), minZoom: 4, maxZoom: 14, pixelRatio: RATIO, attributionControl: { compact: true }, cooperativeGestures: matchMedia('(pointer: coarse)').matches, ...opts });
   await new Promise((ok, no) => { m.once('style.load', ok); setTimeout(() => no(new Error('timeout')), 20000); }); return m;
 }

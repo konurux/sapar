@@ -9,3 +9,5 @@ aim(); addEventListener('hashchange', aim); a.addEventListener('click', met); do
 if (document.getElementById('home')?.tagName === 'MAIN' && !seen()) setTimeout(() => {
   const b = document.createElement('button'); b.type = 'button'; b.id = 'nurhi'; b.textContent = tt`Я Нур. Спросите меня о дороге, погоде или месте`; b.onclick = met; a.after(b); setTimeout(met, 9000);
 }, 4200);
+// Запас сайта на устройстве готовим, когда страница уже загрузилась
+if ('serviceWorker' in navigator) { const go = () => setTimeout(() => navigator.serviceWorker.register('sw.js').catch(() => { }), 3000); document.readyState === 'complete' ? go() : addEventListener('load', go); }

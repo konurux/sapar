@@ -36,3 +36,5 @@ body:is(.shooting,:has(.drive),:has(dialog[open]),:has(#splash:not(.off))) :is(#
 @media(max-width:799px){main:has(>#stage)~#nur{right:auto;left:14px;bottom:calc(284px + env(safe-area-inset-bottom))}}
 @media(max-width:859px){body:has(>#nur){padding-bottom:calc(152px + env(safe-area-inset-bottom))}body:has(>#nur):has(#stage){padding-bottom:0}}
 @media(min-width:860px){body:has(#mapbox,#rmap,#stage)>#nur{bottom:124px}body:has(#mapbox)>#nurhi{bottom:134px}}
+/* маленькие солнца не крутятся всё время: это заметно грузит телефон */
+:is(#logo,.sun-s) [style*="sR "],#nur svg *{animation:none!important}
