@@ -1,5 +1,18 @@
 // Английский. ui: русская строка из кода → перевод. Перед запуском перевод должен прочитать носитель языка.
 const ui = {
+ "Открыть сюрприз станции": "Open the station's surprise",
+ "Вы на станции": "You are at the station",
+ "Игра открыта: {0}": "Game unlocked: {0}",
+ "Станций: {0} из {1}": "Stations: {0} of {1}",
+ "Приезжайте и отмечайтесь": "Come and check in",
+ "На каждой станции вас ждёт сюрприз.": "A surprise waits for you at every station.",
+ "Сюрприз этой станции откроется, когда вы приедете.": "This station's surprise opens when you get here.",
+ "Открыть сюрприз": "Open the surprise",
+ "Позже": "Later",
+ "Приехать на любую станцию вокруг Иссык-Куля и отметиться.": "Come to any station around Issyk-Kul and check in.",
+ "Все {0}": "All {0}",
+ "Вокруг Иссык-Куля 14 станций. На каждой вас ждёт сюрприз, но откроется он только на месте.": "There are 14 stations around Issyk-Kul. A surprise waits at each, but it opens only on the spot.",
+ "Открыть станции": "Open the stations",
  "Новое звание: {0}": "New title: {0}",
  "Штамп ваш!": "The stamp is yours!",
  "Доехать": "Drive there",

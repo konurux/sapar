@@ -12,42 +12,25 @@ import { party, waiting } from './party.js';
 import { STAMP, INK, stampSvg, stamps, putStamp, onSpot, blurry, dateOf, between, where, rank, nextRank } from './stamps.js';
 
 const ink = id => INK[document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light'][STAMP[id][2]], tilt = i => [-7, 5, -3, 8, -5, 4, -8, 3, 6, -4][i % 10];
-const TABS = [['stamps', tt`Штампы`], ['awards', tt`Ачивки`]], view = () => { const h = location.hash.slice(1); return h === 'game' ? h : TABS.find(t => t[0] === h)?.[0] || 'stamps'; };
+const TABS = [['stamps', tt`Штампы`], ['awards', tt`Ачивки`]], view = () => { const h = location.hash.slice(1); return TABS.find(t => t[0] === h)?.[0] || 'stamps'; };
 const VIEW = {
   stamps: (s, f, fresh) => `<section><a id="lake" href="round.html#stamp" class="lv-${lake().level.key}">${grandSvg()}<span><b>${tt`Главный штамп`}</b><span>${lakeText()}</span><em>${lake().n ? tt`Собирать дальше` : tt`Начать собирать`}</em></span></a><p class="mut">${tt`${f.stamps} из ${PLACES.length}. Штамп можно получить только на самом месте: приезжайте и нажмите «Я на месте».`}</p><div id="grid">${PLACES.filter(p => p.id !== 'issykkul').map((p, i) => `<button type="button" data-st="${p.id}" class="${s[p.id] ? 'got' : ''} ${fresh === p.id && !CALM ? 'hit' : ''}" style="--t:${tilt(i)}deg" aria-label="${p.name}: ${s[p.id] ? (`${tt`штамп от`} `) + dateOf(s[p.id].t) : tt`штампа нет`}">${stampSvg(p.id, s[p.id], s[p.id] ? ink(p.id) : 'var(--mut)')}</button>`).join('')}</div></section>`,
   awards(s, f) {
-    const on = AWARDS.filter(a => has(a, f)), HOME = ['talk', 'guess', 'own', 'far'], LAKE = ['fish', 'north', 'loop', 'bag', 'find', 'shore', 'keeper'], HARD = ['high', 'kinds', 'lakes'], coin = a => { const ok = on.includes(a), v = Math.min(f[a.key], a.max); return `<button type="button" data-aw="${a.id}" class="${ok ? 'got' : ''}">${medal(a, ok)}<b>${a.name}</b><small>${ok ? tt`Получена` : a.max > 1 ? tt`${v} из ${a.max}${a.unit ? ' ' + a.unit : ''}` : tt`Ещё нет`}</small></button>`; };
-    return `<section><p class="mut count">${tt`Открыто ${on.length} из ${AWARDS.length}`}</p>${[[tt`Можно из дома`, a => HOME.includes(a.id)], [tt`Вокруг Иссык-Куля`, a => LAKE.includes(a.id)], [tt`В дороге`, a => !HOME.includes(a.id) && !LAKE.includes(a.id) && !HARD.includes(a.id)], [tt`Для упорных`, a => HARD.includes(a.id)]].map(([t, ok]) => `<h2>${t}</h2><div class="medals">${AWARDS.filter(ok).map(coin).join('')}</div>`).join('')}</section>`;
+    const on = AWARDS.filter(a => has(a, f)), SECRET = ['fish', 'north', 'loop', 'bag', 'guess'], ALL = AWARDS.filter(a => !SECRET.includes(a.id) || on.includes(a)), HOME = ['talk', 'guess', 'own', 'far'], LAKE = ['fish', 'north', 'loop', 'bag', 'find', 'shore', 'keeper'], HARD = ['high', 'kinds', 'lakes'], coin = a => { const ok = on.includes(a), v = Math.min(f[a.key], a.max); return `<button type="button" data-aw="${a.id}" class="${ok ? 'got' : ''}">${medal(a, ok)}<b>${a.name}</b><small>${ok ? tt`Получена` : a.max > 1 ? tt`${v} из ${a.max}${a.unit ? ' ' + a.unit : ''}` : tt`Ещё нет`}</small></button>`; };
+    return `<section><p class="mut count">${tt`Открыто ${on.length} из ${ALL.length}`}</p>${[[tt`Можно из дома`, a => HOME.includes(a.id)], [tt`Вокруг Иссык-Куля`, a => LAKE.includes(a.id)], [tt`В дороге`, a => !HOME.includes(a.id) && !LAKE.includes(a.id) && !HARD.includes(a.id)], [tt`Для упорных`, a => HARD.includes(a.id)]].map(([t, ok]) => `<h2>${t}</h2><div class="medals">${ALL.filter(ok).map(coin).join('')}</div>`).join('')}</section>`;
   }
 };
 function draw(fresh) {
-  const v = view(); if (v === 'game') return game(); const s = stamps(), f = facts(), n = f.stamps, nx = nextRank(n), y = scrollY;
+  const v = view(), s = stamps(), f = facts(), n = f.stamps, nx = nextRank(n), y = scrollY;
   $('#pass').dataset.v = v; $('#pass').innerHTML = `<div class="lead"><i class="sun-m" data-sun="${n ? 'happy' : 'idle'}"></i><h1>${rank(n)}</h1><p class="pill">${nx ? tt`До звания «${nx[1]}» ещё ${nx[0] - n} ${plural(nx[0] - n, tt`штамп`, tt`штампа`, tt`штампов`)}` : tt`Вы были везде!`}</p>
-  <div class="dots"><button type="button" id="here">${icon('loc', 26)}<span>${tt`Я на месте`}</span></button><a href="#game">${icon('img', 26)}<span>${tt`Угадай место`}</span></a><button type="button" id="card" ${n ? '' : 'disabled'}>${icon('share', 26)}<span>${tt`Открытка`}</span></button></div></div>
+  <div class="dots"><button type="button" id="here">${icon('loc', 26)}<span>${tt`Я на месте`}</span></button><button type="button" id="card" ${n ? '' : 'disabled'}>${icon('share', 26)}<span>${tt`Открытка`}</span></button></div></div>
   <nav class="tabs" aria-label="${tt`Дневник`}">${TABS.map(([k, t]) => `<a href="#${k}" ${k === v ? 'aria-current="page"' : ''}>${t}</a>`).join('')}</nav><div class="leaf">${VIEW[v](s, f, fresh)}</div>`;
   suns(); $('#here').onclick = here; $('#card').onclick = card; scrollTo(0, y);
 }
 const go = () => { if (location.hash === '#lake') return location.replace('round.html#stamp'); draw(); };
-addEventListener('hashchange', go); addEventListener('won', () => { if (view() !== 'game' && !$('#sheet').open) draw(); });
-addEventListener('pageshow', e => { if (e.persisted && view() !== 'game') draw(); });
+addEventListener('hashchange', go); addEventListener('won', () => { if (!$('#sheet').open) draw(); });
+addEventListener('pageshow', e => { if (e.persisted) draw(); });
 
-// Угадай место: 10 фото, у каждого 4 ответа, похожие места в первую очередь
-const mixed = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-function game() {
-  const deck = mixed(PLACES).slice(0, 10); let i = 0, right = 0; scrollTo(0, 0);
-  const show = () => {
-    const p = deck[i], rest = mixed(PLACES.filter(x => x !== p)), opts = mixed([p, ...[...rest.filter(x => x.kind === p.kind), ...rest.filter(x => x.kind !== p.kind)].slice(0, 3)]);
-    $('#pass').innerHTML = `<div class="top"><a class="ib" href="#awards" aria-label="${tt`Закрыть игру`}">${icon('back')}</a><h1>${tt`Что это за место?`}</h1><span class="mut" style="padding:0 10px">${tt`${i + 1} из ${deck.length}`}</span></div><div class="ask"><img src="img/${p.id}.webp" alt="${tt`Фото места, которое нужно угадать`}" style="object-position:${GUIDE[p.id].where}"><div class="opts">${opts.map(o => `<button type="button" data-o="${o.id}">${o.name}</button>`).join('')}</div><div id="res" role="status"></div></div>`;
-    if (deck[i + 1]) new Image().src = `img/${deck[i + 1].id}.webp`;
-    $('.opts').onclick = e => { const b = e.target.closest('[data-o]'); if (!b) return; const ok = b.dataset.o === p.id; right += ok; navigator.vibrate?.(ok ? 12 : [30, 40, 30]); $$('.opts button').forEach(x => { x.disabled = true; if (x.dataset.o === p.id) x.classList.add('yes'); }); if (!ok) b.classList.add('no');
-      $('#res').innerHTML = `<div class="who"><i class="sun-m" data-sun="${ok ? 'happy' : 'sorry'}"></i><p><b>${ok ? tt`Верно!` : tt`Это ${p.name}`}</b><br>${p.text}</p></div><button type="button" class="btn pri" id="next">${i + 1 < deck.length ? tt`Дальше` : tt`Узнать результат`}</button><p class="mut small">${tt`Фото: ${GUIDE[p.id].by}, Wikimedia Commons`}</p>`; suns($('#res')); $('#next').onclick = () => ++i < deck.length ? show() : end(); $('#next').focus({ preventScroll: true }); $('#next').scrollIntoView({ block: 'nearest' }); };
-  };
-  const end = () => {
-    if (right > get('game', 0)) set('game', right); const text = right === 10 ? tt`Вы знаете страну не хуже меня.` : right >= 8 ? tt`Почти всё! Для ачивки нужно 10 из 10.` : tt`Полистайте места и попробуйте ещё раз.`;
-    $('#pass').innerHTML = `<div class="empty"><i class="sun-l" data-sun="${right >= 8 ? 'happy' : 'idle'}"></i><h1>${tt`${right} из ${deck.length}`}</h1><p class="mut" style="max-width:320px">${text}</p><div class="go"><button type="button" class="btn pri" id="again">${tt`Сыграть ещё раз`}</button><a class="btn" href="#awards">${tt`К ачивкам`}</a></div></div>`; suns(); $('#again').onclick = game; scrollTo(0, 0);
-  };
-  show();
-}
 $('#pass').addEventListener('click', e => {
   const b = e.target.closest('[data-aw]');
   if (!b) return; const a = AWARDS.find(x => x.id === b.dataset.aw), f = facts(), ok = has(a, f), v = Math.min(f[a.key], a.max), d = $('#sheet'), t = get('won', {})[a.id];

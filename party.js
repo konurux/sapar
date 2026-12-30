@@ -12,7 +12,7 @@ const one = (id, n) => new Promise(done => {
   d.innerHTML = `<img src="img/${id}.webp" alt="" style="object-position:${GUIDE[id].where}"><form method="dialog"><div class="paper"><i class="burst"></i><i class="sheet"></i>${stampSvg(id, stamps()[id] || { t: Date.now() }, INK.light[STAMP[id][2]])}</div>
   <h2 id="pt">${p.name}</h2><p class="yes">${up ? tt`Новое звание: ${rank(n)}` : tt`Штамп ваш!`}</p>
   <div class="far"><progress max="${nx ? nx[0] : 1}" value="${nx ? n : 1}" aria-hidden="true"></progress><p>${text}</p>${RING.includes(id) ? `<p class="sea-part">${tt`Главный штамп: ${l.n} из ${LAKE_ALL}`}. ${lakeText()}</p>` : ''}</div>
-  <button class="btn pri" autofocus>${tt`Дальше`}</button><a class="diary" href="pass.html#stamps">${tt`Открыть дневник`}</a></form>`;
+  <button class="btn pri" autofocus>${tt`Дальше`}</button>${RING.includes(id) ? `<a class="diary" href="round.html#play">${tt`Открыть сюрприз станции`}</a>` : `<a class="diary" href="pass.html#stamps">${tt`Открыть дневник`}</a>`}</form>`;
   d.onclose = () => { d.remove(); done(); }; document.body.append(d); d.showModal(); setTimeout(() => navigator.vibrate?.([35, 50, 20]), 620);
 });
 export async function party(ids) { const n = Object.keys(stamps()).length; for (const [i, id] of ids.entries()) await one(id, n - ids.length + i + 1); }

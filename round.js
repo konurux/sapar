@@ -1,6 +1,6 @@
 // Страница игры «Вокруг Иссык-Куля»: карта с дорогой, станции, мини-игры
 import { tt } from './i18n.js';
-import { $, icon, say, suns, share, CALM } from './ui.js';
+import { $, icon, say, suns, CALM } from './ui.js';
 import { kms } from './trip.js';
 import { where, between, putStamp, dateOf } from './stamps.js';
 import { hitLake, lake, lakeName, lakeText, LEVELS, LAKE_ALL } from './lake.js';
@@ -27,25 +27,25 @@ const TOLD = {
   kajisay: [tt`Пляжный посёлок южного берега. Людей здесь меньше, чем на северном.`, tt`Следующую ночь проведите в юрте у воды: лагеря есть в Тосоре и Тоне.`],
   bokonbaevo: [tt`Село названо в честь поэта Жоомарта Боконбаева. Здешние беркутчи охотятся с беркутами.`, tt`Показ с беркутом заказывают заранее, спросите в гостевом доме.`]
 };
-let whole = false, riding = false, fresh = [];
+let whole = false, fresh = [], spot = []; // spot: станции, возле которых человек стоит. Игры видны только на них
 
 /* Страница */
 function draw() {
-  const w = way(), now = STOPS[w.at], done = !now, l = lake(), S = sunTimes([77.0665, 42.6417]);
+  const w = way(), l = lake(), S = sunTimes([77.0665, 42.6417]), now = STOPS.find(x => spot.includes(x.id));
   main.innerHTML = `<div class="top"><a class="ib" href="pass.html" aria-label="${tt`Назад`}">${icon('back')}</a><h1>${tt`Вокруг Иссык-Куля`}</h1></div>
-  <div id="board">${lakeMap(w, true)}<button type="button" id="whole" aria-pressed="${whole}">${whole ? tt`К Нуру` : tt`Весь круг`}</button><small>© OpenStreetMap</small></div>
-  <div class="leaf"><section class="nowat">${done ? `<i class="coin">${findSvg('balykchy', 2)}</i><div><small>${tt`Все 14 станций пройдены`}</small><h2>${tt`Круг замкнут!`}</h2><p>${w.stars < MAX ? tt`Переиграйте станции, где не хватает звёзд.` : tt`Все звёзды ваши. Осталось проехать круг по-настоящему.`}</p></div><button type="button" class="btn pri" id="tell">${icon('share', 22)}${tt`Позвать друзей`}</button>`
-    : `<i class="coin">${findSvg(now.id, w.gold[now.id] ? 2 : .5)}</i><div><small>${tt`Станция ${now.i + 1} из ${STOPS.length}`}</small><h2>${now.name}</h2><p>${now.game}. ${tt`Звёзд: ${w.stars} из ${MAX}`}</p></div><button type="button" class="btn pri" data-go="${now.id}">${w.at ? tt`Играть` : tt`Начать путь`}</button>`}</section>
+  <div id="board">${lakeMap(w, now || next(), true)}<button type="button" id="whole" aria-pressed="${whole}">${whole ? tt`К Нуру` : tt`Весь круг`}</button><small>© OpenStreetMap</small></div>
+  <div class="leaf"><section class="nowat">${now ? `<i class="coin">${findSvg(now.id, w.gold[now.id] ? 2 : .5)}</i><div><small>${tt`Вы на станции`}</small><h2>${now.name}</h2><p>${tt`Игра открыта: ${now.game}`}</p></div><button type="button" class="btn pri" data-go="${now.id}">${tt`Играть`}</button>${w.gold[now.id] ? '' : hereBtn('')}`
+    : `<i class="coin">${findSvg(next().id, w.golds === STOPS.length ? 2 : .5)}</i><div><small>${tt`Станций: ${w.golds} из ${STOPS.length}`}</small><h2>${w.golds === STOPS.length ? tt`Круг замкнут!` : tt`Приезжайте и отмечайтесь`}</h2><p>${tt`На каждой станции вас ждёт сюрприз.`}</p></div>${hereBtn('pri')}`}</section>
   <section class="lake lv-${l.level.key}" id="stamp"><h2>${tt`Главный штамп`}</h2>${grandSvg(fresh)}<p class="lvl"><b>${tt`${l.n} из ${LAKE_ALL}`}</b>${l.n ? lakeText() : tt`Ещё не начат`}</p>
   <ol class="lv">${LEVELS.slice(1).map(v => `<li class="${l.n >= v.n ? 'on' : ''}"><i style="background:linear-gradient(135deg,${v.disc})"></i><b>${v.n}</b><span>${v.name.split(',')[0]}</span></li>`).join('')}</ol>
-  <p class="mut">${tt`Сыграйте на станции, и её находка откроется. Приедете туда, и она станет золотой частью штампа.`}</p>
   <ul>${[['dawn', tt`Рассвет у озера`, tt`Сегодня в ${hm(S.rise)}. Отметьтесь за 40 минут до него или не позже чем через 40 минут после`], ['dusk', tt`Закат у озера`, tt`Сегодня в ${hm(S.set)}. Отметьтесь за 40 минут до него или не позже чем через 40 минут после`]].map(([id, n, t]) => `<li><i class="coin">${findSvg(id, l.got[id] ? 2 : 0)}</i><span><b>${n}</b><span>${l.got[id] ? tt`Отмечено ${dateOf(l.got[id])}` : t}</span></span></li>`).join('')}</ul>
-  <button type="button" class="btn pri" id="here">${icon('loc', 22)}<span>${tt`Я на месте`}</span></button><a class="btn" href="route.html#balykchy,tamchy,semenov,karakol,jetioguz,barskoon,skazka,bokonbaevo">${icon('route', 22)}${tt`Маршрут вокруг озера`}</a></section>
-  ${[...new Set(STOPS.map(s => s.side))].map(side => `<section class="side"><h2>${side}</h2><ol>${STOPS.filter(s => s.side === side).map(s => { const n = w.star[s.id], open = s.i <= w.at, g = w.gold[s.id]; return `<li class="${n ? 'on' : s.i === w.at ? 'now' : ''}"><button type="button" data-go="${s.id}"><i class="coin">${findSvg(s.id, g ? 2 : n ? 1 : open ? .5 : 0)}</i><span><b>${s.name}</b><span>${g ? tt`Золото, ${dateOf(g)}` : n ? s.find : open ? s.game : tt`Откроется после станции «${STOPS[s.i - 1].name}»`}</span></span>${n ? stars(n) : icon(open ? 'fwd' : 'dn', 18)}</button><em>${s.i < 13 ? tt`${s.km} км` : tt`${s.km} км до Балыкчы`}</em></li>`; }).join('')}</ol></section>`).join('')}</div>`;
+  <a class="btn" href="route.html#balykchy,tamchy,semenov,karakol,jetioguz,barskoon,skazka,bokonbaevo">${icon('route', 22)}${tt`Маршрут вокруг озера`}</a></section>
+  ${[...new Set(STOPS.map(s => s.side))].map(side => `<section class="side"><h2>${side}</h2><ol>${STOPS.filter(s => s.side === side).map(s => { const g = w.gold[s.id], on = spot.includes(s.id); return `<li class="${g ? 'on' : on ? 'now' : ''}"><button type="button" data-go="${s.id}"><i class="coin">${findSvg(s.id, g ? 2 : on ? .5 : 0)}</i><span><b>${s.name}</b>${g || on ? `<span>${g ? tt`Золото, ${dateOf(g)}` : tt`Вы здесь`}</span>` : ''}</span>${icon('fwd', 18)}</button><em>${s.i < 13 ? tt`${s.km} км` : tt`${s.km} км до Балыкчы`}</em></li>`; }).join('')}</ol></section>`).join('')}</div>`;
   suns(); token(); look(); $('#whole').onclick = () => { whole = !whole; $('#whole').textContent = whole ? tt`К Нуру` : tt`Весь круг`; $('#whole').setAttribute('aria-pressed', whole); glide(); };
-  $('#here').onclick = here; $('#tell')?.addEventListener('click', () => share(tt`Вокруг Иссык-Куля`));
+  if ($('#here')) $('#here').onclick = here;
 }
-main.addEventListener('click', e => { const b = e.target.closest('[data-go],[data-s]'); if (!b || riding) return; const s = STOPS.find(x => x.id === (b.dataset.go || b.dataset.s)), w = way(); if (s.i > w.at) return say(tt`Сначала пройдите станцию «${STOPS[w.at].name}»`); intro(s); });
+const next = () => STOPS.find(s => !way().gold[s.id]) || STOPS[0], hereBtn = c => `<button type="button" class="btn ${c}" id="here">${icon('loc', 22)}<span>${tt`Я на месте`}</span></button>`;
+main.addEventListener('click', e => { const b = e.target.closest('[data-go],[data-s]'), s = b && STOPS.find(x => x.id === (b.dataset.go || b.dataset.s)); if (s) intro(s); });
 
 /* Карта: камера и Нур */
 let view, pos;
@@ -53,13 +53,8 @@ const map = () => $('#board .lk'), size = () => { const r = $('#board').getBound
 function frame() { const k = size(); if (whole) { const w = Math.max(1000, 576 / k); return [500 - w / 2, 288 - w * k / 2, w]; } const w = Math.min(1000, 470 + Math.max(0, innerWidth - 390) * .9); return [Math.max(0, Math.min(1000 - w, pos[0] - w / 2)), Math.max(-30, Math.min(606 - w * k, pos[1] - w * k * .5)), w]; }
 function look(v = frame()) { view = v; map().setAttribute('viewBox', [v[0], v[1], v[2], v[2] * size()].map(x => x.toFixed(1)).join(' ')); map().classList.toggle('far', v[2] > 800); }
 function glide() { const a = view, b = frame(), t0 = performance.now(), T = CALM ? 1 : 500, step = t => { const k = Math.min(1, (t - t0) / T), e = 1 - (1 - k) ** 3; look(a.map((x, i) => x + (b[i] - x) * e)); if (k < 1) requestAnimationFrame(step); }; requestAnimationFrame(step); }
-function token(mood = 'idle') { const w = way(); pos ||= STOPS[w.at % STOPS.length].spot; map().insertAdjacentHTML('beforeend', `<g id="rider" transform="translate(${pos})"><svg x="-34" y="-72" width="68" height="68">${SAPAR[mood]}</svg><path d="M-8 -6L0 4 8 -6z" fill="#F2A900"/></g>`); }
-async function ride(i) { // проехать отрезок после станции i
-  riding = true; whole = false; const p = map().querySelector(`[data-leg="${i}"]`), L = p.getTotalLength(), r = $('#rider'), T = CALM ? 1 : Math.min(4200, 1500 + L * 7); r.querySelector('svg').innerHTML = SAPAR.ride; $('#board').scrollIntoView({ block: 'center', behavior: CALM ? 'auto' : 'smooth' });
-  p.classList.add('on'); p.style.strokeDasharray = L; const t0 = performance.now(); await new Promise(ok => { const step = t => { if (!p.isConnected) return ok(); const k = Math.min(1, Math.max(0, (t - t0) / T)), e = k < .5 ? 2 * k * k : 1 - (2 - 2 * k) ** 2 / 2, q = p.getPointAtLength(L * e); pos = [q.x, q.y]; r.setAttribute('transform', `translate(${q.x} ${q.y})`); p.style.strokeDashoffset = L * (1 - e); const f = frame(); look(view.map((x, j) => x + (f[j] - x) * .14)); k < 1 ? requestAnimationFrame(step) : ok(); }; requestAnimationFrame(step); });
-  riding = false; draw(); $('.nowat').classList.add('in');
-}
-addEventListener('resize', () => { if (map() && !riding) look(); });
+function token(mood = 'idle') { pos = (STOPS.find(x => spot.includes(x.id)) || next()).spot; map().insertAdjacentHTML('beforeend', `<g id="rider" transform="translate(${pos})"><svg x="-34" y="-72" width="68" height="68">${SAPAR[mood]}</svg><path d="M-8 -6L0 4 8 -6z" fill="#F2A900"/></g>`); }
+addEventListener('resize', () => { if (map()) look(); });
 
 /* Окно станции */
 let stop = null;
@@ -67,9 +62,9 @@ const shut = () => { stop?.(); stop = null; box.close(); };
 box.addEventListener('close', () => { stop?.(); stop = null; }); box.addEventListener('click', e => { if (e.target.closest('[data-shut]')) shut(); });
 const sheet = (html, cls = '') => { stop?.(); stop = null; box.className = cls; box.innerHTML = `<button type="button" class="ib shut" data-shut aria-label="${tt`Закрыть`}">${icon('x')}</button>${html}`; suns(box); if (!box.open) box.showModal(); box.scrollTop = 0; };
 function intro(s) {
-  const w = way(), n = w.star[s.id], g = w.gold[s.id];
-  sheet(`<div class="st"><i class="coin big">${findSvg(s.id, g ? 2 : n ? 1 : .5)}</i><small>${tt`Станция ${s.i + 1} из ${STOPS.length}`}</small><h2 tabindex="-1" autofocus>${s.name}</h2>${n ? stars(n) : ''}<p>${TOLD[s.id][0]}</p>${n ? `<p class="tip"><b>${tt`Совет Нура`}</b>${TOLD[s.id][1]}</p>` : ''}<button type="button" class="btn pri" id="run">${n ? tt`Сыграть ещё раз` : tt`Играть`}</button>${s.place ? `<a class="btn" href="place.html#${s.place}">${tt`Открыть место`}</a>` : ''}</div>`);
-  $('#run').onclick = () => run(s);
+  const w = way(), n = w.star[s.id], g = w.gold[s.id], on = spot.includes(s.id);
+  sheet(`<div class="st"><i class="coin big">${findSvg(s.id, g ? 2 : on ? .5 : 0)}</i><small>${tt`Станция ${s.i + 1} из ${STOPS.length}`}</small><h2 tabindex="-1" autofocus>${s.name}</h2>${on && n ? stars(n) : ''}<p>${TOLD[s.id][0]}</p><p class="tip"><b>${tt`Совет Нура`}</b>${TOLD[s.id][1]}</p>${on ? `<button type="button" class="btn pri" id="run">${n ? tt`Сыграть ещё раз` : tt`Играть`}</button>` : `<p class="mut">${tt`Сюрприз этой станции откроется, когда вы приедете.`}</p>`}${s.place ? `<a class="btn" href="place.html#${s.place}">${tt`Открыть место`}</a>` : ''}</div>`);
+  if (on) $('#run').onclick = () => run(s);
 }
 function run(s) {
   const G = games[s.id]; sheet(`<div class="gm"><h2 tabindex="-1" autofocus>${s.game}</h2><p class="how">${G.how}</p><div id="field"></div><p id="note" role="status"></p></div>`, 'playing');
@@ -77,29 +72,31 @@ function run(s) {
 }
 function finish(s, n, line) {
   if (!n) { sheet(`<div class="st"><i class="sun-m" data-sun="sorry"></i><h2 tabindex="-1" autofocus>${tt`Ещё разок?`}</h2><p>${line}</p><button type="button" class="btn pri" id="run">${tt`Сыграть ещё раз`}</button></div>`); $('#run').onclick = () => run(s); return; }
-  const old = win(s.id, n), first = !old, last = s.i === STOPS.length - 1, nx = STOPS[s.i + 1];
-  sheet(`<div class="st"><i class="coin big ${first && !CALM ? 'drop' : ''}">${findSvg(s.id, way().gold[s.id] ? 2 : 1)}</i>${stars(n)}<h2 tabindex="-1" autofocus>${first ? s.find : n > old ? tt`Теперь лучше!` : n === 3 ? tt`Снова три звезды` : tt`Лучший результат прежний`}</h2><p>${line}</p>${first ? `<p class="mut">${tt`Находка теперь в вашем куржуне, дорожной сумке кочевника.`}</p>` : ''}<p class="tip"><b>${tt`Совет Нура`}</b>${TOLD[s.id][1]}</p>
-  <button type="button" class="btn pri" id="on">${!first ? tt`К карте` : last ? tt`Замкнуть круг, ${s.km} км` : tt`Дальше: ${nx.name}, ${s.km} км`}</button>${n < 3 ? `<button type="button" class="btn" id="run">${tt`Сыграть ещё раз`}</button>` : ''}</div>`);
-  let went = false; const go = async () => { if (went) return; went = true; if (first) { pos = s.spot; $('#rider') || draw(); await ride(s.i); if (last) finale(); } else if (!riding) draw(); };
-  box.addEventListener('close', () => { if (box.dataset.again) { delete box.dataset.again; return; } go(); }, { once: true });
-  $('#on').onclick = shut; const again = $('#run'); if (again) again.onclick = () => { if (first) { box.dataset.again = '1'; replay = go; } run(s); };
+  const old = win(s.id, n), first = !old, w = way(); if (first && Object.keys(w.star).length === STOPS.length) { draw(); return finale(); }
+  sheet(`<div class="st"><i class="coin big ${first && !CALM ? 'drop' : ''}">${findSvg(s.id, w.gold[s.id] ? 2 : 1)}</i>${stars(n)}<h2 tabindex="-1" autofocus>${first ? s.find : n > old ? tt`Теперь лучше!` : n === 3 ? tt`Снова три звезды` : tt`Лучший результат прежний`}</h2><p>${line}</p>${first ? `<p class="mut">${tt`Находка теперь в вашем куржуне, дорожной сумке кочевника.`}</p>` : ''}<button type="button" class="btn pri" data-shut>${tt`К карте`}</button>${n < 3 ? `<button type="button" class="btn" id="run">${tt`Сыграть ещё раз`}</button>` : ''}</div>`);
+  if ($('#run')) $('#run').onclick = () => run(s); draw();
 }
-let replay = null; // станцию прошли и сразу переигрывают: поедем дальше, когда окно закроют
-box.addEventListener('close', () => { const f = replay; replay = null; f?.(); });
 function finale() {
-  const w = way(); sheet(`<div class="st"><div class="kur ${CALM ? '' : 'pour'}">${STOPS.map((s, i) => `<i style="--i:${i}">${findSvg(s.id, w.gold[s.id] ? 2 : 1)}</i>`).join('')}</div><h2 tabindex="-1" autofocus>${tt`Круг замкнут!`}</h2><p>${tt`Вы обошли всё озеро: ${LEGS.reduce((a, l) => a + l[1], 0)} км дороги и 14 находок. Звёзд: ${w.stars} из ${MAX}.`}</p><p class="mut">${tt`Теперь повторите путь по-настоящему: на каждой станции находка станет золотой.`}</p><a class="btn pri" href="route.html#issykkul,semenov,karakol,jetioguz,barskoon,skazka">${icon('route', 22)}${tt`Построить маршрут`}</a><button type="button" class="btn" data-shut>${tt`К карте`}</button></div>`);
+  const w = way(); sheet(`<div class="st"><div class="kur ${CALM ? '' : 'pour'}">${STOPS.map((s, i) => `<i style="--i:${i}">${findSvg(s.id, w.gold[s.id] ? 2 : 1)}</i>`).join('')}</div><h2 tabindex="-1" autofocus>${tt`Круг замкнут!`}</h2><p>${tt`Вы обошли всё озеро: ${LEGS.reduce((a, l) => a + l[1], 0)} км дороги и 14 находок. Звёзд: ${w.stars} из ${MAX}.`}</p><button type="button" class="btn pri" data-shut>${tt`К карте`}</button></div>`);
 }
 
 /* Настоящее место */
 async function here() {
-  const b = $('#here'); b.disabled = true; b.lastChild.textContent = tt`Ищу вас`;
+  const b = $('#here'); if (b) b.disabled = true; if (b) b.lastChild.textContent = tt`Ищу вас`;
   try {
-    const c = await where({ maximumAge: 0 }), at = [c.longitude, c.latitude], near = around(at); if (c.accuracy > 1000) { draw(); return say(tt`Сигнал слишком неточный. Выйдите под открытое небо и попробуйте ещё раз`, 5000); }
+    const c = await where({ maximumAge: 0 }), at = [c.longitude, c.latitude], near = c.accuracy > 1000 ? [] : around(at); spot = near.map(x => x.id); if (c.accuracy > 1000) { draw(); return say(tt`Сигнал слишком неточный. Выйдите под открытое небо и попробуйте ещё раз`, 5000); }
     const was = lake().level.n, add = hitLake(at, c.accuracy); for (const s of near) if (s.place) putStamp(s.place, at, c.accuracy); fresh = add; draw(); fresh = [];
-    if (add.length) { const l = lake(), up = l.level.n > was; sheet(`<div class="st lake lv-${l.level.key}">${grandSvg(add)}<h2 tabindex="-1" autofocus>${up ? l.level.name : add.length > 1 ? tt`Золотые находки!` : tt`Золотая находка!`}</h2><p>${add.map(x => { const s = STOPS.find(y => y.id === x); return s ? `${s.name}: ${s.find}` : lakeName(x); }).join('. ')}</p><p class="mut">${tt`Главный штамп: ${l.n} из ${LAKE_ALL}`}</p><button type="button" class="btn pri" data-shut>${tt`Отлично`}</button></div>`); navigator.vibrate?.([20, 60, 20, 60, 60]); return; }
+    if (add.length) { const l = lake(), up = l.level.n > was; sheet(`<div class="st lake lv-${l.level.key}">${grandSvg(add)}<h2 tabindex="-1" autofocus>${up ? l.level.name : add.length > 1 ? tt`Золотые находки!` : tt`Золотая находка!`}</h2><p>${add.map(x => { const s = STOPS.find(y => y.id === x); return s ? `${s.name}: ${s.find}` : lakeName(x); }).join('. ')}</p><p class="mut">${tt`Главный штамп: ${l.n} из ${LAKE_ALL}`}</p>${near[0] ? `<button type="button" class="btn pri" id="toplay">${tt`Открыть сюрприз`}</button><button type="button" class="btn" data-shut>${tt`Позже`}</button>` : `<button type="button" class="btn pri" data-shut>${tt`Отлично`}</button>`}</div>`); if (near[0]) $('#toplay').onclick = () => run(near[0]); navigator.vibrate?.([20, 60, 20, 60, 60]); return; }
     if (near.length) return say(tt`${near[0].name}: золото уже у вас`, 4000);
     const [s, d] = STOPS.map(x => [x, between(at, x.at)]).sort((a, b) => a[1] - b[1])[0]; say(tt`Ближайшая станция ${s.name}, по прямой ${kms(d)} км`, 5000);
   } catch (e) { draw(); say(e.code === 1 ? tt`Нужна геолокация. Разрешите её в настройках браузера` : tt`Нет сигнала. Выйдите под открытое небо и попробуйте ещё раз`, 5000); }
 }
-draw();
+// Кто уже стоит на станции и разрешил геолокацию, сразу видит игру
+async function quiet() {
+  const play = location.hash === '#play'; try {
+    if (!play && (await navigator.permissions.query({ name: 'geolocation' })).state !== 'granted') return;
+    const c = await where({ maximumAge: 60000 }); if (c.accuracy > 1000 || box.open) return; spot = around([c.longitude, c.latitude]).map(x => x.id); if (!spot.length) return; draw(); if (play) intro(STOPS.find(x => x.id === spot[0]));
+  } catch { }
+}
+draw(); quiet();
 if (location.hash === '#stamp') $('#stamp').scrollIntoView();
