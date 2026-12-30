@@ -53,7 +53,7 @@ function paintNear(busy) {
   $('#mine').innerHTML = busy ? `<i data-sun="think"></i><span>${ASK}</span>` : me ? `<span>${START.approx ? tt`Расстояния от вас, примерно: сервис дорог не ответил.` : tt`Расстояния по дороге от вашего места.`}</span><button type="button" class="link" data-me>${tt`Обновить`}</button>` : `<span>${reason() || tt`Сейчас считаю: ${lc(START.from)}.`}</span><button type="button" class="btn pri" data-me>${icon('loc', 20)}${tt`Показать рядом со мной`}</button>`; suns($('#mine'));
   $('#near').innerHTML = find({}).filter(p => me || !p.city).slice(0, 4).map(p => row(p, me ? away(p) : '')).join('');
   area('#town', CITY, 'manas', tt`Площади, парки, театры и базары. Почти всё в центре, пройти можно пешком.`, pickOf(p => p.city, ['oak', 'philharmonic', 'bazaar', 'opera', 'mosque', 'victory', 'erkindik', 'dordoy', 'museum', 'circus']), true);
-  area('#shore', LAKE, 'issykkul', tt`Пляжи севера, каньоны юга, ущелья и Каракол на востоке.`, pickOf(p => p.lake, ['skazka', 'alakul', 'bokonbaevo', 'jetioguz', 'ruhordo', 'karakolgorge', 'santash', 'trinity', 'barskoon', 'tamchy', 'petro', 'karakol']));
+  area('#shore', LAKE, 'issykkul', tt`Пляжи севера, каньоны юга, ущелья и Каракол на востоке.`, pickOf(p => p.lake, ['skazka', 'cholpon', 'saltlake', 'alakul', 'bokonbaevo', 'jetioguz', 'ruhordo', 'karakolgorge', 'santash', 'trinity', 'barskoon', 'tamchy', 'petro', 'karakol']));
 }
 async function findMe(force) {
   if (force || unknown()) paintNear(true); let r = 'no'; try { r = await locate(force); } catch { }

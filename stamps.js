@@ -52,7 +52,9 @@ export const STAMP = {
   karakolgorge: ['M4 44l14-24 7 10 9-20 22 34M30 17l4 5 4-4M10 52l5-9 5 9zM42 52l5-9 5 9zM24 54q8-3 4-8t4-8', 'tri', 'g', 4],
   alakul: ['M4 32l12-18 8 10 8-16 12 16 5-5 7 13M8 36q22-7 44 0-4 14-22 14T8 36zM18 42h10M32 40h10', 'oval', 'b', 2],
   santash: ['M4 48q10-20 26-20t26 20zM14 44l5-6 6 4M27 34l6 1 3 6M38 38l7 4M24 47l5-5 6 5M30 28V12M30 12l10 4-10 4', 'circle', 'r', 1.5],
-  bokonbaevo: ['M30 20q-3-8 4-10 6 0 6 6l4 3-5 1M30 20Q12 12 4 22q9 1 12 6-4 1-6 5 9 0 14 5l2 12h8l2-12q5-5 14-5-2-4-6-5 3-5 12-6-7-9-20-3M27 50l-3 5M33 50l3 5', 'circle', 'g', 4] };
+  bokonbaevo: ['M30 20q-3-8 4-10 6 0 6 6l4 3-5 1M30 20Q12 12 4 22q9 1 12 6-4 1-6 5 9 0 14 5l2 12h8l2-12q5-5 14-5-2-4-6-5 3-5 12-6-7-9-20-3M27 50l-3 5M33 50l3 5', 'circle', 'g', 4],
+  cholpon: ['M30 8v32M34 12q14 10 16 26H34zM26 18Q18 28 12 38h14zM8 44h44l-6 8H14z', 'circle', 'b', 4],
+  saltlake: ['M30 5l14 12-14 20-14-20zM16 17h28M30 5l-6 12 6 20 6-20zM6 46q6-5 12 0t12 0 12 0 12 0M14 54q5-4 10 0t10 0 10 0', 'circle', 'b', 2] };
 export const INK = { light: { b: '#1A4CB5', r: '#C2304C', g: '#1F6B4A' }, dark: { b: '#8FB4FF', r: '#FF9DB0', g: '#7FD0A8' } };
 const SHORT = { semenov: tt`Семёновка`, petro: tt`Петроглифы`, uzgen: tt`Узген`, manas: tt`Манас`, opera: tt`Опера и балет`, mosque: tt`Мечеть`, erkindik: tt`Эркиндик`, frunze: tt`Дом Фрунзе`, cathedral: tt`Собор`, alamedin: tt`Аламедин`, boom: tt`Боом`, pristan: tt`Пристань`, trinity: tt`Собор`, karakolgorge: tt`Каракольское` };
 const FORM = { circle: k => `<circle cx="80" cy="80" r="${74 - k}"/>`, oval: k => `<ellipse cx="80" cy="80" rx="${78 - k}" ry="${62 - k}"/>`, rect: k => `<rect x="${4 + k}" y="${16 + k}" width="${152 - 2 * k}" height="${128 - 2 * k}" rx="${10 - k}"/>`, arch: k => `<path d="M${14 + k} ${152 - k}V74Q${14 + k} ${8 + k} 80 ${8 + k}T${146 - k} 74V${152 - k}z"/>`, tri: k => `<path d="M80 ${4 + k * 1.5}L${156 - k} 62L${132 - k} ${152 - k}H${28 + k}L${4 + k} 62z"/>` };

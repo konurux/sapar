@@ -305,13 +305,23 @@ export const GUIDE = {
     facts: [['Показ с беркутом', 'Договоритесь за день или раньше, цену назовут сразу'], ['Салбурун', 'Обычно в начале августа, дату проверьте'], ['Рядом', 'Каньон Сказка и пляжи южного берега']],
     wear: 'Для показа в холмах нужны закрытая обувь и ветровка. Держитесь там, где скажет беркутчи.', season: 'Летом проходят показы и фестиваль. Настоящая охота с беркутом бывает зимой.',
     src: [['Wikipedia: Bökönbaev', 'https://en.wikipedia.org/wiki/B%C3%B6k%C3%B6nbaev'], ['24.kg: Salbuurun', 'https://24.kg/english/338512_Salbuurun_Festival_Golden_eagles_taigans_and_spirit_of_nomadic_tradition']] },
+  cholpon: { stay: 3, alt: 1630, where: '50% 50%', by: 'Adam Harangozó, CC BY-SA 4.0',
+    story: ['Чолпон-Ата считается главным курортом Иссык-Куля. Летом сюда едут за пляжами и прогулками по воде, поэтому людей бывает много.', 'Весной 1926 года здесь открыли конный завод. Курортом Чолпон-Ата стала в 1960-х, а городом в 1975 году.', 'В 2014, 2016 и 2018 годах город принимал Всемирные игры кочевников. У берега стоит ипподром примерно на 10 000 зрителей.'],
+    facts: [['Когда купаться', 'С середины июня по сентябрь'], ['Рядом', 'Рух Ордо у воды, петроглифы выше города'], ['Музей', 'Исторический музей закрывали на ремонт, уточните до визита']],
+    wear: 'Возьмите купальник, крем от солнца и кофту на вечер.', season: 'Пляжный сезон длится с середины июня по сентябрь. На июль и август жильё бронируйте заранее.',
+    src: [['Advantour: Чолпон-Ата', 'https://www.advantour.com/rus/kyrgyzstan/cholpon-ata.htm'], ['Eurasia Travel: Чолпон-Ата', 'https://eurasia.travel/ru/kyrgyzstan/cholpon-ata/'], ['Wikipedia: Cholpon-Ata', 'https://en.wikipedia.org/wiki/Cholpon-Ata'], ['Advantour: музей Чолпон-Аты', 'https://www.advantour.com/rus/kyrgyzstan/museums/cholpon-ata-museum.htm']] },
+  saltlake: { stay: 2, alt: 1610, where: '50% 50%', by: 'Askarbek, CC BY-SA 3.0',
+    story: ['Это озеро прячется за холмами у южного берега Иссык-Куля. Его зовут ещё Туз-Коль, Кара-Коль и Мёртвое озеро.', 'Вода здесь такая солёная, что держит вас на поверхности, как в Мёртвом море. Со дна берут чёрную грязь и мажутся ею: её считают лечебной.', 'Поворот с трассы сразу за селом Кара-Коо. Дальше около 13 километров грунтовки, она очень ухабистая. Летом у воды ставят юрты и готовят еду.'],
+    facts: [['Дорога', 'Последние 13 км по грунтовке. Навигатор знает её не до конца'], ['Вход', 'Цену в источниках не нашли, возьмите наличные'], ['Важно', 'Не пейте эту воду и берегите от неё глаза']],
+    wear: 'Возьмите купальник, полотенце, шлёпанцы и пресную воду, чтобы смыть соль.', season: 'Лучше всего летом. Вне сезона юрт с едой нет.',
+    src: [['Eurasia Travel: Солёное озеро', 'https://eurasia.travel/ru/kyrgyzstan/nature/lakes/salt-lake-tuz-kol/'], ['Advantour: Солёное озеро', 'https://www.advantour.com/rus/kyrgyzstan/nature/lakes/salty-lake.htm']] },
 };
 for (const id in pack.guide) Object.assign(GUIDE[id], pack.guide[id]);
 // Готовые поездки: места по порядку объезда
 export const TRIPS = [
   { name: tr('Вокруг Иссык-Куля'), img: 'jetioguz', ids: ['burana', 'issykkul', 'jetioguz', 'skazka'] },
-  { name: tr('Северный берег озера'), ids: ['boom', 'balykchy', 'tamchy', 'ruhordo', 'petro'] },
-  { name: tr('Южный берег: орлы и каньоны'), img: 'bokonbaevo', ids: ['bokonbaevo', 'skazka', 'barskoon'] },
+  { name: tr('Северный берег озера'), ids: ['boom', 'balykchy', 'tamchy', 'cholpon', 'ruhordo', 'petro'] },
+  { name: tr('Южный берег: орлы и каньоны'), img: 'bokonbaevo', ids: ['saltlake', 'bokonbaevo', 'skazka', 'barskoon'] },
   { name: tr('Каракол и два ущелья'), img: 'trinity', ids: ['trinity', 'pristan', 'karakolgorge', 'jetioguz'] },
   { name: tr('Центр Бишкека за день'), img: 'opera', ids: ['philharmonic', 'panfilov', 'museum', 'manas', 'oak', 'opera', 'victory'] },
   { name: tr('Три базара Бишкека'), ids: ['bazaar', 'alamedin', 'dordoy'] },
@@ -328,7 +338,7 @@ export const TRIPS = [
   { name: tr('Большой круг с Караколом'), img: 'skazka', ids: ['boom', 'ruhordo', 'karakol', 'jetioguz', 'skazka'] },
   { name: tr('Озеро, скалы и Сон-Куль'), img: 'sonkul', ids: ['burana', 'issykkul', 'jetioguz', 'skazka', 'sonkul'], summer: true },
   { name: tr('Горячие источники и скалы'), img: 'altynarashan', ids: ['petro', 'karakol', 'altynarashan', 'jetioguz', 'skazka'], summer: true },
-  { name: tr('Весь Иссык-Куль не спеша'), img: 'issykkul', ids: ['burana', 'tamchy', 'ruhordo', 'semenov', 'karakol', 'jetioguz', 'barskoon', 'skazka', 'bokonbaevo'] },
+  { name: tr('Весь Иссык-Куль не спеша'), img: 'issykkul', ids: ['burana', 'tamchy', 'cholpon', 'semenov', 'karakol', 'jetioguz', 'barskoon', 'skazka', 'bokonbaevo', 'saltlake'] },
   { name: tr('Неделя: Бишкек, горы и озеро'), img: 'alaarcha', ids: ['museum', 'manas', 'oak', 'bazaar', 'alaarcha', 'burana', 'tamchy', 'ruhordo', 'semenov', 'karakol', 'jetioguz', 'barskoon', 'skazka', 'bokonbaevo'] },
   { name: tr('Пешком к Ала-Кулю'), img: 'alakul', ids: ['karakol', 'alakul', 'altynarashan', 'jetioguz', 'skazka'], summer: true },
   { name: tr('Весь юг и Сары-Челек'), ids: ['toktogul', 'sarychelek', 'arslanbob', 'uzgen', 'sulayman'], summer: true }];
