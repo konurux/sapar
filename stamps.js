@@ -1,4 +1,4 @@
-// Паспорт: штампы мест, задания, проверка по GPS
+// Дневник: штампы мест, задания, проверка по GPS
 import { tt, tr, LANG } from './i18n.js';
 import { get, set } from './store.js';
 import { byId } from './trip.js';
@@ -42,9 +42,19 @@ export const STAMP = {
   circus: ['M4 32q26-22 52 0-26 10-52 0zM12 36v14h36V36M20 38v12M30 38v12M40 38v12M22 22v-8h16v8M8 50h44', 'oval', 'r', 0.3],
   alamedin: ['M10 30h40l-5 22H15zM16 30q0-9 7-9 4 0 5 4 2-6 8-5 7 1 7 10M23 21q-1-7 5-10M36 20q0-6 6-8M20 36l2 10M30 36v10M40 36l-2 10', 'oval', 'r', 0.5],
   dordoy: ['M6 52V38h24v14zM30 52V38h24v14zM10 38V24h24v14zM34 38V24h16v14zM18 24V12h24v12M12 42v6M18 42v6M24 42v6M36 42v6M42 42v6M48 42v6M16 28v6M22 28v6M28 28v6M24 15v6M30 15v6M36 15v6', 'rect', 'g', 0.9],
-  atabeyit: ['M14 52V20q0-8 6-10v42M46 52V20q0-8-6-10v42M20 22h20M30 22v8M24 34a6 6 0 1012 0 6 6 0 10-12 0M30 28v12M24 34h12M4 52h52', 'arch', 'g', 0.6] };
+  atabeyit: ['M14 52V20q0-8 6-10v42M46 52V20q0-8-6-10v42M20 22h20M30 22v8M24 34a6 6 0 1012 0 6 6 0 10-12 0M30 28v12M24 34h12M4 52h52', 'arch', 'g', 0.6],
+  boom: ['M4 12l10 6 4 12 6 8v16M56 10l-11 7-3 12-7 9v16M28 54q6-6 2-12t2-12M8 24l6 3M52 22l-6 3', 'arch', 'r', 5],
+  balykchy: ['M8 26q16-16 32 0-16 16-32 0zM40 26l12-9q-4 9 0 18zM17 24h1M24 19q4 7 0 14M6 46q6-5 12 0t12 0 12 0 12 0', 'oval', 'b', 4],
+  tamchy: ['M30 50V22M12 26q4-15 18-15t18 15q-4-4-9 0-4-4-9 0-5-4-9 0-5-4-9 0zM6 50q6-5 12 0t12 0 12 0 12 0', 'circle', 'g', 3],
+  ruhordo: ['M4 46V34l6-7 6 7v12M16 46V32l6-8 6 8v14M28 46V30l6-9 6 9v16M40 46V34l7-8 7 8v12M4 46h52M8 53q6-4 11 0t11 0 11 0 11 0M34 21v-7', 'rect', 'g', 0.5],
+  pristan: ['M14 54h32M18 54l3-26 9-5 9 5 3 26M30 23v-6M30 17q-9-10-19-7 4 9 19 7 15 2 19-7-10-3-19 7M27 36h6M25 44h10', 'arch', 'b', 2],
+  trinity: ['M10 52V32h40v20M6 52h48M22 32V24h16v8M24 24q-3-7 6-12 9 5 6 12M30 12V5M27 8h6M12 32q-2-5 3-9 5 4 3 9M42 32q-2-5 3-9 5 4 3 9M26 52V42q4-5 8 0v10', 'arch', 'r', 0.4],
+  karakolgorge: ['M4 44l14-24 7 10 9-20 22 34M30 17l4 5 4-4M10 52l5-9 5 9zM42 52l5-9 5 9zM24 54q8-3 4-8t4-8', 'tri', 'g', 4],
+  alakul: ['M4 32l12-18 8 10 8-16 12 16 5-5 7 13M8 36q22-7 44 0-4 14-22 14T8 36zM18 42h10M32 40h10', 'oval', 'b', 2],
+  santash: ['M4 48q10-20 26-20t26 20zM14 44l5-6 6 4M27 34l6 1 3 6M38 38l7 4M24 47l5-5 6 5M30 28V12M30 12l10 4-10 4', 'circle', 'r', 1.5],
+  bokonbaevo: ['M30 20q-3-8 4-10 6 0 6 6l4 3-5 1M30 20Q12 12 4 22q9 1 12 6-4 1-6 5 9 0 14 5l2 12h8l2-12q5-5 14-5-2-4-6-5 3-5 12-6-7-9-20-3M27 50l-3 5M33 50l3 5', 'circle', 'g', 4] };
 export const INK = { light: { b: '#1A4CB5', r: '#C2304C', g: '#1F6B4A' }, dark: { b: '#8FB4FF', r: '#FF9DB0', g: '#7FD0A8' } };
-const SHORT = { semenov: tt`Семёновка`, petro: tt`Петроглифы`, uzgen: tt`Узген`, manas: tt`Манас`, opera: tt`Опера и балет`, mosque: tt`Мечеть`, erkindik: tt`Эркиндик`, frunze: tt`Дом Фрунзе`, cathedral: tt`Собор`, alamedin: tt`Аламедин` };
+const SHORT = { semenov: tt`Семёновка`, petro: tt`Петроглифы`, uzgen: tt`Узген`, manas: tt`Манас`, opera: tt`Опера и балет`, mosque: tt`Мечеть`, erkindik: tt`Эркиндик`, frunze: tt`Дом Фрунзе`, cathedral: tt`Собор`, alamedin: tt`Аламедин`, boom: tt`Боом`, pristan: tt`Пристань`, trinity: tt`Собор`, karakolgorge: tt`Каракольское` };
 const FORM = { circle: k => `<circle cx="80" cy="80" r="${74 - k}"/>`, oval: k => `<ellipse cx="80" cy="80" rx="${78 - k}" ry="${62 - k}"/>`, rect: k => `<rect x="${4 + k}" y="${16 + k}" width="${152 - 2 * k}" height="${128 - 2 * k}" rx="${10 - k}"/>`, arch: k => `<path d="M${14 + k} ${152 - k}V74Q${14 + k} ${8 + k} 80 ${8 + k}T${146 - k} 74V${152 - k}z"/>`, tri: k => `<path d="M80 ${4 + k * 1.5}L${156 - k} 62L${132 - k} ${152 - k}H${28 + k}L${4 + k} 62z"/>` };
 export const dateOf = t => new Date(t).toLocaleDateString(LANG === 'en' ? 'en-GB' : 'ru', { day: '2-digit', month: '2-digit', year: 'numeric' });
 export function stampSvg(id, s, c, extra = '') {

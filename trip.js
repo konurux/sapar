@@ -18,7 +18,7 @@ export function plan(ids, back = false) {
   for (const id of path) {
     const r = road(from, id), stay = id === HOME ? 0 : GUIDE[id].stay, long = stay > 8, need = r.min / 60 + (long ? 2 : stay);
     if (used && used + need > 10) { day++; used = 0; if (stops.length) stops.at(-1).night = true; }
-    day += Math.max(0, Math.ceil(r.min / 600 - .15) - 1); used += need; if (long) used = 99; km += r.km; min += r.min; stops.push({ id, km: r.km, min: r.min, day }); from = id;
+    day += Math.max(0, Math.ceil(r.min / 600 - .15) - 1); used += need; const at = day; if (long) { used = 99; day += (GUIDE[id].nights || 1) - 1; } km += r.km; min += r.min; stops.push({ id, km: r.km, min: r.min, day: at }); from = id;
   }
   return { stops, km, min, days: day };
 }

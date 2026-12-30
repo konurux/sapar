@@ -1,8 +1,8 @@
 // Игра «Вокруг Иссык-Куля»: 14 станций, старт в Балыкчы. Звёзды дают за мини-игры, золото только на настоящем месте.
 import { tt } from './i18n.js';
 import { get, set } from './store.js';
-import { SHORES, lake } from './lake.js';
-import { stamps, STAMP, between } from './stamps.js';
+import { SHORES, lake, lakeSvg, lakeText } from './lake.js';
+import { STAMP, between } from './stamps.js';
 import { byId } from './trip.js';
 import { LAKE, LEGS, SPOT } from './lake-map.js';
 
@@ -11,23 +11,23 @@ export const STOPS = [
   ['balykchy', N, tt`Серебристый чебачок`, tt`Рыбалка`], ['tamchy', N, tt`Капля озера`, tt`Угадай высоту`], ['cholpon', N, tt`Камень с козлом`, tt`Найди пару`], ['semenov', N, tt`Подкова`, tt`Вопросы кочевника`], ['ananyevo', N, tt`Спелое яблоко`, tt`Правда или выдумка`],
   ['tyup', E, tt`Ветка облепихи`, tt`Угадай глубину`], ['pristan', E, tt`Компас`, tt`Вопросы путешественника`], ['karakol', E, tt`Пиала ашлян-фу`, tt`Собери суп`], ['jetioguz', E, tt`Красный бык`, tt`Запомни быков`],
   ['barskoon', S, tt`Фляга с водопада`, tt`Вопросы у водопада`], ['tamga', S, tt`Камень с письменами`, tt`Собери слово`], ['skazka', S, tt`Глиняная башня`, tt`Эхо каньона`], ['kajisay', S, tt`Кристалл соли`, tt`Правда или выдумка`], ['bokonbaevo', S, tt`Перо беркута`, tt`Вопросы беркутчи`]
-].map(([id, side, find, game], i) => { const s = SHORES.find(x => x.id === id), p = !s && byId(id); return { id, i, side, find, game, place: p?.id, name: (s || p)?.name || tt`Боконбаево`, at: (s || p)?.at || [76.9977, 42.1158], near: p ? STAMP[id][3] : 5, spot: SPOT[i], km: LEGS[i][1] }; });
+].map(([id, side, find, game], i) => { const s = SHORES.find(x => x.id === id), p = !s && byId(id); return { id, i, side, find, game, place: byId(id)?.id, name: (s || p)?.name || tt`Боконбаево`, at: (s || p)?.at || [76.9977, 42.1158], near: p ? STAMP[id][3] : 5, spot: SPOT[i], km: LEGS[i][1] }; });
 export const MAX = STOPS.length * 3;
-export const TITLES = [[0, tt`Новичок`], [8, tt`Рыбак`], [18, tt`Всадник`], [30, tt`Беркутчи`], [MAX, tt`Аксакал озера`]];
 
 export function way() {
-  const star = get('way', {}), finds = get('finds', {}), shore = lake().got, st = stamps(), gold = Object.fromEntries(STOPS.map(s => [s.id, finds[s.id] || shore[s.id] || st[s.id]?.t || 0]).filter(x => x[1]));
+  const star = get('way', {}), got = lake().got, gold = Object.fromEntries(STOPS.filter(s => got[s.id]).map(s => [s.id, got[s.id]]));
   const n = STOPS.findIndex(s => !star[s.id]), at = n < 0 ? STOPS.length : n, stars = STOPS.reduce((a, s) => a + (star[s.id] || 0), 0);
-  return { star, gold, at, stars, golds: Object.keys(gold).length, title: TITLES.findLast(t => stars >= t[0])[1], next: TITLES.find(t => stars < t[0]) };
+  return { star, gold, at, stars, golds: Object.keys(gold).length };
 }
 export function win(id, n) { const w = get('way', {}), old = w[id] || 0; if (n > old) { w[id] = n; set('way', w); } return old; }
 // Станции, возле которых человек стоит сейчас. acc: точность в метрах
 export const around = at => STOPS.filter(s => between(at, s.at) <= s.near);
-export function putFinds(at, acc) { if (!(acc >= 0 && acc <= 1000)) return []; const g = way().gold, f = get('finds', {}), add = around(at).filter(s => !g[s.id]); if (add.length) { for (const s of add) f[s.id] = Date.now(); set('finds', f); } return add; }
 
 /* Находки: рисунок в круге */
 const B = '#0F2F78', R = '#C2304C', G = '#1F6B4A', Y = '#D98E04', W = '#fff', line = (d, c = W, w = 3) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`, fill = (d, c) => `<path d="${d}" fill="${c}"/>`;
 const ART = {
+  dawn: ['#F08A4B', line('M8 40h44M14 48h32', W) + fill('M18 40a12 12 0 0124 0z', '#FFE08A') + line('M30 21v-7M16 27l-5-5M44 27l5-5', '#FFE08A')],
+  dusk: ['#3A2F78', fill('M36 10a14 14 0 1010 22 12 12 0 01-10-22z', '#FFE9B0') + line('M8 42q6-5 11 0t11 0 11 0 11 0', '#8FB8F0')],
   balykchy: [B, fill('M10 30q14-16 31 0-17 16-31 0zM38 30l13-9q-4 9 0 18z', '#DCE9EE') + '<circle cx="19" cy="28" r="2.200" fill="#0F2F78"/>' + line('M26 23q4 7 0 14', '#7FA9B6', 2)],
   tamchy: ['#2F6BD0', fill('M30 9q15 18 15 28a15 15 0 01-30 0Q15 27 30 9z', '#E4F5FA') + line('M22 37a8 8 0 008 8', '#2F6BD0')],
   cholpon: ['#5E6C75', fill('M9 42q-3-19 12-27 18-7 27 6 8 13 2 25-22 8-41-4z', '#C9D0D3') + line('M19 40v-9h16v9M35 31l4-5M39 26q0-11-13-9M37 25q1-6-7-6', '#6B3A22')],
@@ -61,5 +61,11 @@ export function lakeMap(w, live = false) {
   const last = w.at, tag = live ? labels(last) : {}, road = LEGS.map(([d], i) => `<path d="${d}" class="road${i < last ? ' on' : ''}" data-leg="${i}"/>`).join('');
   return `<svg class="lk" viewBox="0 0 1000 576" aria-hidden="true">${LAND}<path d="${LAKE}" class="water"/><g class="foam"><path d="M430 300q12-9 24 0t24 0 24 0M560 260q12-9 24 0t24 0 24 0M600 350q12-9 24 0t24 0 24 0M300 330q12-9 24 0t24 0"/></g><g>${road}</g>${STOPS.map(s => `<g transform="translate(${s.spot})" class="stop ${w.gold[s.id] ? 'gold' : ''} ${s.i < last ? 'on' : s.i === last ? 'now' : ''}" data-s="${s.id}"><circle r="26" fill="transparent"/><circle r="${live ? 13 : 15}" class="dot"/>${live ? `<text y="6">${s.i + 1}</text>${tag[s.id] ? `<text y="${tag[s.id]}" class="nm">${short(s)}</text>` : ''}` : ''}</g>`).join('')}</svg>`;
 }
-export const roundText = w => w.at >= STOPS.length ? tt`Круг замкнут. Звёзд: ${w.stars} из ${MAX}` : w.at ? tt`Дальше ${STOPS[w.at].name}. Звёзд: ${w.stars} из ${MAX}` : tt`Игра на 14 станций. Старт в Балыкчы, руль у Нура.`;
+export const roundText = w => w.at >= STOPS.length ? tt`Круг замкнут. Звёзд: ${w.stars} из ${MAX}` : w.at ? tt`Дальше ${STOPS[w.at].name}. Звёзд: ${w.stars} из ${MAX}` : tt`Сыграйте на 14 станциях из дома, а приедете, и находки станут золотыми.`;
 export { LEGS };
+// Главный штамп целиком: озеро в центре, вокруг 14 станций, сверху рассвет, снизу закат
+export function grandSvg(fresh = []) {
+  const w = way(), got = lake().got, all = ['dawn', ...STOPS.slice(0, 7).map(s => s.id), 'dusk', ...STOPS.slice(7).map(s => s.id)];
+  return `<svg class="grand" viewBox="0 0 400 400" aria-hidden="true"><circle cx="200" cy="200" r="166" fill="none" stroke="var(--off)" stroke-width="3" stroke-dasharray="2 9" stroke-linecap="round"/>${lakeSvg('x="70" y="70" width="260" height="260"', CALM ? 0 : fresh.length)}${all.map((id, i) => { const a = i * Math.PI / 8, x = 200 + 166 * Math.sin(a), y = 200 - 166 * Math.cos(a); return `<g ${w.star[id] || STOPS.some(s => s.id === id) ? `data-s="${id}"` : ''} transform="translate(${(x - 30).toFixed(1)} ${(y - 30).toFixed(1)})"><g class="${fresh.includes(id) ? 'pop' : ''}">${findSvg(id, got[id] ? 2 : w.star[id] ? 1 : 0).replace('class="fnd"', 'class="fnd" width="60" height="60"')}</g></g>`; }).join('')}</svg>`;
+}
+const CALM = globalThis.matchMedia?.('(prefers-reduced-motion:reduce)').matches;

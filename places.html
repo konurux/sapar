@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Места Кыргызстана, Сапар</title>
+<meta name="description" content="Куда поехать в Кыргызстане: места на карте, расстояния и маршруты по дорогам.">
+<meta name="theme-color" content="#E1ECF9">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/icon-180.png">
+<script src="theme.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=Onest:wght@800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link rel="preload" as="image" href="img/manas.webp" fetchpriority="high">
+<!--pre--><link rel="modulepreload" href="i18n.js"><link rel="modulepreload" href="map-style.js"><link rel="modulepreload" href="places.js"><link rel="modulepreload" href="roads.js"><link rel="modulepreload" href="ui.js"><link rel="modulepreload" href="icons.js"><link rel="modulepreload" href="trip.js"><link rel="modulepreload" href="guide.js"><link rel="modulepreload" href="store.js"><link rel="modulepreload" href="start.js"><link rel="modulepreload" href="stamps.js"><link rel="modulepreload" href="lake.js"><link rel="modulepreload" href="sun.js"><link rel="modulepreload" href="full.js"><!--/pre-->
+<link rel="stylesheet" href="sapar.css">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<header>
+  <a id="logo" href="index.html" aria-label="Сапар, главная"><i data-sun="small"></i>Сапар</a>
+  <nav aria-label="Разделы">
+    <a href="index.html"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.79" stroke-linecap="round" stroke-linejoin="round"><path d="M3.500 11.500L12 4.500l8.500 7M5.500 10v9.500h13V10M9.800 19.500V14h4.400v5.500"/></svg>Главная</a>
+    <a href="places.html" aria-current=page><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.79" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6.300 7-11.300A7 7 0 005 9.700C5 14.700 12 21 12 21z"/><circle cx="12" cy="9.800" r="2.500"/></svg>Места</a>
+    <a href="map.html"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.79" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4.500l-5.500 2v13l5.500-2 6 2 5.500-2v-13l-5.500 2zM9 4.500v13M15 6.500v13"/></svg>Карта</a>
+    <a href="photo.html"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.79" stroke-linecap="round" stroke-linejoin="round"><path d="M4.500 7.500h3L9 5h6l1.500 2.500h3a1 1 0 011 1V18a1 1 0 01-1 1h-15a1 1 0 01-1-1V8.500a1 1 0 011-1z"/><circle cx="12" cy="13" r="3.5"/></svg>Фото</a>
+    <a href="me.html"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.79" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4.500 20.500c.5-3.700 3.500-5.500 7.500-5.500s7 1.800 7.500 5.500"/></svg>Моё</a>
+  </nav>
+  <button type="button" id="city" data-start aria-label="Откуда едете"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.20" stroke-linecap="round" stroke-linejoin="round"><path d="M20.500 3.500l-17 7 7.500 2.500 2.500 7.500z"/></svg><span>Бишкек</span></button>
+</header>
+<main id="home">
+  <h1 class="hidden">Места Кыргызстана</h1>
+  <section id="mapbox" aria-label="Карта мест"><div id="map"></div><a href="map.html" id="big"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round" style="flex:none;"><path d="M9 4.500l-5.500 2v13l5.500-2 6 2 5.500-2v-13l-5.500 2zM9 4.500v13M15 6.500v13"/></svg>Открыть карту</a></section>
+  <div id="side">
+  <div id="content" class="leaf">
+  <form id="find" role="search">
+    <div class="line"><label><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" style="flex:none;"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.300 15.300l5.200 5.200"/></svg><input id="q" type="search" aria-label="Поиск места" placeholder="Озеро, горы, город" autocomplete="off" enterkeyhint="search" role="combobox" aria-expanded="false" aria-controls="hints" aria-autocomplete="list"></label>
+    <button type="button" id="open" aria-label="Фильтры" aria-haspopup="dialog"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.79" stroke-linecap="round" stroke-linejoin="round" style="flex:none;"><path d="M4 7.500h8.500M17.500 7.500H20M4 16.500h2.500M11.500 16.500H20"/><circle cx="15" cy="7.5" r="2.5"/><circle cx="9" cy="16.5" r="2.5"/></svg></button></div>
+    <div id="hints" role="listbox" aria-label="Подсказки" hidden></div>
+    <div id="chips" role="group" aria-label="Категории"></div>
+  </form>
+    <section id="results" hidden><div class="h"><h2 id="count" role="status"></h2><button type="button" class="link" data-reset>Сбросить</button></div><div id="rows"></div>
+      <div id="none" hidden><i data-sun="sorry"></i><p><b>Ничего не нашлось</b><br>Попробуйте другое слово или уберите фильтры.</p></div></section>
+    <div id="story">
+      <section id="town" aria-label="Бишкек"></section>
+      <section id="shore" aria-label="Иссык-Куль"></section>
+      <section><div class="h"><h2 id="nearh">Рядом с Бишкеком</h2><button type="button" class="link" id="all">Все места</button></div><div id="near"></div></section>
+    </div>
+    <details><summary>Авторы фото</summary><p>Wikimedia Commons. Ала-Арча: Vitaliknyc, CC BY 3.0. Ошский базар: neiljs, CC BY 2.0. Бурана, Джети-Огуз: Bernard Gagnon, CC0. Сон-Куль: Kondephy, CC BY-SA 4.0. Сказка, Иссык-Куль: Ninara, CC BY 2.0. Таш-Рабат: Raki_Man, CC BY 3.0. Сулайман-Тоо: A.Savin, FAL. Исторический музей: Vilya Shoni, CC BY 4.0. Памятник Манасу: Bishkekmeria, CC0. Филармония: Vilya Shoni, CC BY-SA 4.0. Дубовый парк, Театр оперы и балета: Davide Mauro, CC BY-SA 4.0. Площадь Победы: Ninara, CC BY 2.0. Центральная мечеть: Artelow, CC0. Бульвар Эркиндик, Дордой: Vmenkov, CC BY-SA 3.0. Цирк: Абдырашит Сатылганов, CC BY-SA 4.0. Боомское ущелье: Vilya Shoni, CC BY 4.0. Балыкчы: Nikolai Bulykin, CC BY-SA 4.0. Тамчы: Vmenkov, CC BY-SA 4.0. Рух Ордо: Gulumzhan, CC BY-SA 4.0. Пристань-Пржевальск: Nikolai Bulykin, CC BY-SA 4.0. Троицкий собор: Zossolino, CC BY-SA 4.0. Каракольское ущелье: Ondřej Žváček, CC BY 2.5. Ала-Куль: Ondřej Žváček, CC BY 2.5. Сан-Таш: Ozgorush, CC BY-SA 4.0. Боконбаево: Peretz Partensky, CC BY-SA 2.0. Шырдак: Ada Awa, CC BY-SA 2.0. Снимки кадрированы и уменьшены.</p></details>
+  </div>
+</div>
+</main>
+<dialog id="filters" aria-labelledby="ft"><form method="dialog">
+  <div class="h"><h2 id="ft">Фильтры</h2><button class="x" aria-label="Закрыть фильтры"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.79" stroke-linecap="round" stroke-linejoin="round" style="flex:none;"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <label for="max" id="maxl"></label><input id="max" type="range" min="10" max="520" step="10">
+  <label class="check">Только сохранённые<input id="only" type="checkbox"></label>
+  <div class="acts"><button type="button" class="soft" data-reset>Сбросить</button><button class="main" id="apply"></button></div>
+</form></dialog>
+<p id="say" role="status"></p>
+<script src="sapar.js"></script>
+<script type="module" src="list.js"></script>
+<script type="module" src="nur.js"></script>
+</body>
+</html>

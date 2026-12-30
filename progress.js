@@ -2,13 +2,13 @@
 import { get, set } from './store.js';
 import { byId } from './trip.js';
 import { TASKS } from './stamps.js';
-import { SHORES } from './lake.js';
+import { RING } from './lake.js';
 import { STOPS } from './way.js';
 import { PHRASES } from './phrases.js';
 
 const obj = v => v && typeof v === 'object' && !Array.isArray(v) ? v : {}, arr = v => Array.isArray(v) ? v : [];
 const time = t => Number.isFinite(t) && t > 0 && t < Date.now() + 864e5, pick = (o, ok) => Object.fromEntries(Object.entries(obj(o)).filter(([k, v]) => ok(k, v)));
-const LAKE = [...SHORES.map(s => s.id), 'dawn', 'dusk'], uniq = a => [...new Set(a)], ids = a => uniq(arr(a).filter(x => typeof x === 'string' && byId(x)));
+const LAKE = [...RING, 'dawn', 'dusk'], uniq = a => [...new Set(a)], ids = a => uniq(arr(a).filter(x => typeof x === 'string' && byId(x)));
 const SAID = new Set(PHRASES.flatMap(x => x[1].map(y => y[0])));
 // Из файла берём только то, что узнаём, остальное отбрасываем
 const CLEAN = {

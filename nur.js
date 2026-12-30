@@ -1,12 +1,12 @@
-// Нур: круглая кнопка помощника на каждой странице. В навигаторе и камере прячется, чтобы не мешать.
+// Нур: солнце-помощник без кружка на каждой странице. В навигаторе и камере прячется, чтобы не мешать.
 import { tt } from './i18n.js';
 const a = document.createElement('a'), seen = () => { try { return localStorage.getItem('sapar.nur'); } catch { return 1; } }, met = () => { try { localStorage.setItem('sapar.nur', 1); } catch { } document.getElementById('nurhi')?.remove(); };
-a.id = 'nur'; a.setAttribute('aria-label', tt`Спросить Нура`); a.innerHTML = SAPAR.small;
+a.id = 'nur'; a.setAttribute('aria-label', tt`Спросить Нура`); a.innerHTML = SAPAR.idle;
 // На странице места вопрос сразу про это место
 const aim = () => { const id = /place\.html/.test(location.pathname) && location.hash.slice(1); a.href = 'ask.html' + (id ? '#' + id : ''); };
 aim(); addEventListener('hashchange', aim); a.addEventListener('click', met); document.body.append(a);
 // Знакомство один раз, на главной
-if (document.getElementById('home')?.tagName === 'MAIN' && !seen()) setTimeout(() => {
+if (document.getElementById('first') && !seen()) setTimeout(() => {
   const b = document.createElement('button'); b.type = 'button'; b.id = 'nurhi'; b.textContent = tt`Я Нур. Спросите меня о дороге, погоде или месте`; b.onclick = met; a.after(b); setTimeout(met, 9000);
 }, 4200);
 // Запас сайта на устройстве готовим, когда страница уже загрузилась

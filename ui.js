@@ -28,4 +28,4 @@ export const back = () => { if (history.length > 1 && document.referrer.startsWi
 $$('[data-back]').forEach(b => b.onclick = back);
 addEventListener('pageshow', e => { if (e.persisted) repaint(); });
 suns();
-import('./quests.js').then(m => m.watch()).catch(() => { });
+import('./awards.js').then(m => m.watch()).catch(() => { });
