@@ -29,7 +29,7 @@ export function schedule(ids) {
   for (let day = 1; day <= p.days; day++) {
     const stops = p.stops.filter(s => s.day === day), last = p.stops.filter(s => s.day <= day).at(-1), next = p.stops.find(s => s.day > day);
     const road = !last || (next && next.min > 690 && day > last.day + (GUIDE[last.id]?.nights || 1) - 1);
-    out.push({ day, stops, km: stops.reduce((a, s) => a + s.km, 0), min: stops.reduce((a, s) => a + s.min, 0), night: day === p.days ? null : road ? [tt`по дороге`, T.home] : sleep(last.id), same: !stops.length && !road });
+    out.push({ day, stops, km: stops.reduce((a, s) => a + s.km, 0), min: stops.reduce((a, s) => a + s.min, 0), at: last?.id, night: day === p.days ? null : road ? [tt`по дороге`, T.home, 1] : sleep(last.id), same: !stops.length && !road });
   }
   return { ...p, list: out };
 }

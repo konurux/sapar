@@ -72,7 +72,7 @@ async function start() {
   for (const p of PLACES) pins[p.id] = makePin(maplibregl, map, p, () => openPlace(p), p.city);
   pins.city = cityPin(maplibregl, map, () => { run++; map.fitBounds(CITY_BOX, { padding: 50, maxZoom: 13, pitch: 0, bearing: 0, duration: ms(1400) }); });
   near = nearby({ map, gl: maplibregl, show, say, ms, city: START.at, me: () => meAt, seek, leave: home, line: l => { if (l) map.getSource('route').setData({ type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: l } }); draw(l ? 1 : 0); } });
-  $('#poi').innerHTML = KINDS.map(([k, n, i]) => `<button type="button" data-k="${k}">${icon(i, 20)}${n}</button>`).join(''); if (meAt) dotMe();
+  $('#poi').innerHTML = KINDS.map(([k, n, i]) => `<button type="button" data-k="${k}" ${['eat', 'bed', 'cash', 'fuel'].includes(k) ? '' : 'hidden'}>${icon(i, 20)}${n}</button>`).join('') + `<button type="button" data-more>${tt`Ещё`}</button>`; if (meAt) dotMe();
   map.on('move', tidy); tidy(); await minSplash; hide(); if (seen) $('#say').classList.remove('on'); else await wait(ms(300));
   if (goal) openPlace(goal); else if (location.hash === '#ring') { history.replaceState(null, '', location.pathname); $('#go').click(); } else if (location.hash.startsWith('#trip')) { const t = unpack(location.hash.slice(6)); if (t.ids.length) { await needLines(t.ids, t.back); setTrip(t.ids, t.back); } startTrip(); } else { meAt ? toMe(1800) : overview(2200); $('#poi').hidden = false; seek().then(ok => { if (ok && mode === 'list' && !moved) toMe(); }); }
   pins.city.classList.remove('wait'); for (const p of PLACES) { pins[p.id].classList.remove('wait'); if (!p.city) await wait(ms(35)); }
@@ -145,7 +145,7 @@ async function build(ids, hash, b) {
 }
 $('#go').onclick = () => build(RING, 'ring', $('#go')); $('#stop').onclick = home; $('#home').onclick = () => { if (!map) return; home(); overview(1600); };
 $('#loc').innerHTML = icon('loc', 26); $('#loc').onclick = async () => { if (!map) return; run++; if (await seek(true)) { if (mode === 'list') toMe(); else map.easeTo({ center: meAt, zoom: Math.max(14, map.getZoom()), duration: ms(1000) }); } };
-$('#poi').onclick = e => { const b = e.target.closest('button'); if (!b || !near) return; full?.close(); run++; clearTrip(); mark(); for (const x of $('#poi').children) x.setAttribute('aria-pressed', x === b); near.open(b.dataset.k); b.scrollIntoView({ inline: 'center', block: 'nearest', behavior: CALM ? 'auto' : 'smooth' }); };
+$('#poi').onclick = e => { const b = e.target.closest('button'); if (!b || !near) return; if ('more' in b.dataset) { const h = [...$('#poi').children].filter(x => x.hidden); h.forEach(x => { x.hidden = false; }); b.remove(); h[0].focus({ preventScroll: true }); h[0].scrollIntoView({ inline: 'center', block: 'nearest', behavior: CALM ? 'auto' : 'smooth' }); return; } full?.close(); run++; clearTrip(); mark(); for (const x of $('#poi').children) x.setAttribute('aria-pressed', x === b); near.open(b.dataset.k); b.scrollIntoView({ inline: 'center', block: 'nearest', behavior: CALM ? 'auto' : 'smooth' }); };
 $('#play').onclick = () => trip?.end ? startTrip() : pause(!paused);
 $('#tilt').onclick = () => { if (!map) return; if (mode !== 'trip') run++; if (map.getPitch() <= 5) lift(true); map.easeTo({ pitch: map.getPitch() > 5 ? 0 : 60, duration: ms(900) }); };
 start();

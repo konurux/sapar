@@ -1,14 +1,12 @@
-// Главная: куда поехать, что взять в дорогу и во что поиграть. Карта и поиск живут в «Местах»
-import { tt, tr } from './i18n.js';
-import { PLACES, CITY, LAKE } from './places.js';
+// Главная: сколько дней и куда поехать. Карта и поиск живут в «Местах»
+import { tt } from './i18n.js';
+
 import { $, CALM, icon } from './ui.js';
-import { way, grandSvg, roundText } from './way.js';
-import { lake, lakeText, LAKE_ALL } from './lake.js';
+
 import { get, set } from './store.js';
-import { places, days, kms, full, tours, title, pack, draft, isWinter, byId, nameOf, START } from './trip.js';
+import { places, days, kms, full, tours, title, pack, draft, isWinter, nameOf, START } from './trip.js';
 import { cost } from './cost.js';
-import { GUIDE } from './guide.js';
-import { weather, deg } from './weather.js';
+
 import './start.js';
 
 const store = { get: k => { try { return sessionStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { sessionStorage.setItem(k, v); } catch { } } };
@@ -31,16 +29,5 @@ function go() {
   const t = draft(); $('#go').hidden = !t.ids.length; if (!t.ids.length) return; const p = full(t.ids);
   $('#go').innerHTML = `<a class="trip on" href="route.html#${pack(t.ids, t.back)}"><span class="fan">${[t.ids[0], t.ids[1] || t.ids[0]].map(x => `<img src="img/s/${x}.webp" alt="">`).join('')}</span><span><small>${tt`Ваша поездка`}</small><b>${title(t.ids)}</b><small>${tt`${days(p.days)}, ${kms(p.km)} км`}</small></span>${icon('fwd', 18)}</a>`;
 }
-// Два направления с погодой прямо сейчас
-const town = PLACES.filter(p => p.city).length, shore = PLACES.filter(p => p.lake).length;
-$('#two').innerHTML = [['city', 'manas', CITY, town, [74.6038, 42.8766], 770], ['lake', 'issykkul', LAKE, shore, byId('issykkul').at, GUIDE.issykkul.alt]].map(([h, img, name, n]) => `<a class="cap" href="places.html#${h}"><img src="img/${img}.webp" alt="" fetchpriority="high"><span><b>${tr(name)}</b><span>${places(n)}</span><em hidden></em></span></a>`).join('') + `<a class="btn" href="places.html#all">${icon('map', 22)}${tt`Все места на карте`}</a>`;
-[[[74.6038, 42.8766], 770], [byId('issykkul').at, GUIDE.issykkul.alt]].forEach(([at, alt], i) => weather(at, alt).then(w => { const e = $('#two').children[i].querySelector('em'); e.textContent = `${deg(w.now)}, ${w.sky}`; e.hidden = false; }).catch(() => { }));
-
-// Главный штамп: игра и отметки на месте в одном рисунке
-function game() { const w = way(), l = lake(); $('#round').innerHTML = `<a id="ring" class="lv-${l.level.key}" href="round.html">${grandSvg()}<span><b>${tt`Вокруг Иссык-Куля`}</b><span>${l.n ? `${tt`Собрано ${l.n} из ${LAKE_ALL}`}. ${lakeText()}` : roundText(w)}</span><em>${icon('fwd', 18)}${w.at ? tt`Играть дальше` : tt`Начать путь`}</em></span></a>`; }
-// Место дня: каждый день новое. Зимой не зовём туда, куда не проехать
-const list = PLACES.filter(p => !(isWinter() && GUIDE[p.id].summer)), d = list[Math.floor((Date.now() + 6 * 36e5) / 864e5) * 7 % list.length];
-$('#day').innerHTML = `<a class="big" href="place.html#${d.id}"><img src="img/${d.id}.webp" alt="" loading="lazy"><h2>${tt`Место дня: ${d.name}`}</h2><p>${d.text}</p></a>`;
-
-const all = () => { show(); go(); game(); }; all();
+const all = () => { show(); go(); }; all();
 addEventListener('pageshow', e => { if (e.persisted) all(); });

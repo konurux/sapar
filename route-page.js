@@ -10,6 +10,7 @@ import { HOME, START, byId, nameOf, full, best, title, draft, pack, unpack, days
 import { $, $$, icon, say, share, CALM, sum, suns } from './ui.js';
 import { get, set } from './store.js';
 import { schedule, cost, num } from './cost.js';
+import { stayIn } from './stay.js';
 
 let { ids, back } = location.hash.length > 1 ? unpack(location.hash.slice(1)) : draft(), map, pins = {};
 ids = ids.filter(byId); let seeking = false;
@@ -19,10 +20,11 @@ function seek() { seeking = true; locate().then(r => { if (r === 'new') { locati
 
 const small = id => id === HOME ? '' : `<img src="img/s/${id}.webp" alt="" style="width:52px;height:44px;object-fit:cover;border-radius:6px;flex:none;margin-right:8px">`;
 // Один день: что смотрим, сколько едем, где ночуем
+const inn = d => d.night[1] && !d.night[2] && d.at !== 'alakul' ? stayIn(byId(d.at)) : { town: '', price: '' };
 function dayHtml(d, li) {
   const start = d.day === 1 ? li(HOME, -1, START.approx ? tt`Старт, дорога посчитана примерно` : tt`Старт`, `<button type="button" class="link" data-start>${START.t ? tt`Изменить` : tt`Ехать от меня`}</button>`) : '';
   const rows = d.stops.map(s => { const i = s.i, way = s.km < 1 ? tt`Рядом` : tt`${kms(s.km)} км, ${hours(s.min)}`; return s.id === HOME ? li(HOME, i, `${tt`Дорога домой`}<br>${way}`) : li(s.id, i, `${way}<br>${GUIDE[s.id].stay > 8 ? tt`Весь день на месте` : tt`На месте около ${hours(GUIDE[s.id].stay * 60)}`}`, `<button type="button" class="ib" data-up="${i}" ${i ? '' : 'disabled'} aria-label="${tt`Раньше: ${nameOf(s.id)}`}">${icon('up')}</button><button type="button" class="ib" data-down="${i}" ${i < ids.length - 1 ? '' : 'disabled'} aria-label="${tt`Позже: ${nameOf(s.id)}`}">${icon('dn')}</button><button type="button" class="ib" data-del="${i}" aria-label="${tt`Убрать: ${nameOf(s.id)}`}">${icon('x')}</button>`); }).join('');
-  return `<div class="day"><h3>${tt`День ${d.day}`}<small>${d.km >= 1 ? tt`${kms(d.km)} км, ${hours(d.min)} за рулём` : d.same ? tt`остаётесь на месте` : ''}</small></h3>${start || rows ? `<ol class="way">${start}${rows}</ol>` : ''}${d.night ? `<p class="night">${icon('moon', 22)}<span>${tt`Ночёвка: ${d.night[0]}`}${d.night[1] ? `<small>${d.night[1]}</small>` : ''}</span></p>` : ''}</div>`;
+  return `<div class="day"><h3>${tt`День ${d.day}`}<small>${d.km >= 1 ? tt`${kms(d.km)} км, ${hours(d.min)} за рулём` : d.same ? tt`остаётесь на месте` : ''}</small></h3>${start || rows ? `<ol class="way">${start}${rows}</ol>` : ''}${d.night ? `<p class="night">${icon('moon', 22)}<span>${tt`Ночёвка: ${d.night[0]}`}${d.night[1] ? `<small>${inn(d).price || d.night[1]}</small>` : ''}</span>${inn(d).town ? `<a href="tools.html#stay=${inn(d).town}">${tt`Жильё`}</a>` : ''}</p>` : ''}</div>`;
 }
 function draw(fit = true) {
   set('route', { ids, back, one: true }); history.replaceState(null, '', ids.length ? '#' + pack(ids, back) : location.pathname); const p = schedule(ids), b = $('#rbody');

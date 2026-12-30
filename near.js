@@ -1,6 +1,8 @@
 // «Что рядом»: кафе, ночлег, банкоматы и другое из данных OpenStreetMap. Читаем те же плитки, из которых рисуется карта
+import { stayBy } from './stay.js';
 import { tt, LANG, dec } from './i18n.js';
 import { icon } from './icons.js';
+import { num } from './cost.js';
 import { between } from './stamps.js';
 
 const has = (...l) => p => l.includes(p.class) || l.includes(p.subclass);
@@ -58,14 +60,15 @@ export function nearby(app) {
     if (!res.length) { panel.innerHTML = head(K()[1]) + `<p class="mut">${tt`В ${Math.floor(r.reach)} км отсюда на карте ничего не отмечено. В сёлах так бывает: спросите местных или сдвиньте карту к посёлку побольше.`}</p>`; map.easeTo({ center: from, zoom: Math.max(12, map.getZoom()), duration: app.ms(800) }); return; }
     marks = res.map((p, i) => { const e = document.createElement('div'), b = document.createElement('button'); b.type = 'button'; b.className = 'spot'; b.setAttribute('aria-label', p.name || p.kind); b.innerHTML = icon(K()[2], 20); b.onclick = () => card(i); e.append(b); return new gl.Marker({ element: e, opacityWhenCovered: '1' }).setLngLat(p.at).addTo(map); }); rows(); fit(res.slice(0, 8));
   }
+  const own = p => kind === 'bed' ? stayBy(p.at) : null, som = p => { const s = own(p); return s?.som ? `, ${tt`от ${num(s.som)} сом`}` : ''; };
   function rows() {
     on = -1; paint(); app.line(null);
-    panel.innerHTML = head(K()[1]) + `<p class="mut">${mine ? tt`Расстояние от вас по прямой` : tt`Расстояние от центра карты по прямой`}</p><div class="spots">${res.map((p, i) => `<button type="button" data-i="${i}"><i>${icon(K()[2], 22)}</i><span><b>${esc(p.name || p.kind)}</b><small>${p.name ? p.kind : tt`без названия на карте`}</small></span><em>${far(p.km)}</em></button>`).join('')}</div><p class="credit">${tt`Данные: © участники OpenStreetMap. Что-то могло закрыться или переехать.`}</p>`; panel.parentNode.scrollTop = 0;
+    panel.innerHTML = head(K()[1]) + `<p class="mut">${mine ? tt`Расстояние от вас по прямой` : tt`Расстояние от центра карты по прямой`}</p><div class="spots">${res.map((p, i) => `<button type="button" data-i="${i}"><i>${icon(K()[2], 22)}</i><span><b>${esc(p.name || p.kind)}</b><small>${p.name ? p.kind : tt`без названия на карте`}${som(p)}</small></span><em>${far(p.km)}</em></button>`).join('')}</div><p class="credit">${tt`Данные: © участники OpenStreetMap. Что-то могло закрыться или переехать.`}</p>`; panel.parentNode.scrollTop = 0;
   }
   const paint = () => marks.forEach((m, i) => { const b = m.getElement().firstChild; b.classList.toggle('on', i === on); m.getElement().style.zIndex = i === on ? 60 : 5; });
   function card(i, w) {
     on = i; paint(); const p = res[i], [x, y] = p.at, ll = `${y.toFixed(5)},${x.toFixed(5)}`, q = encodeURIComponent(p.name || p.kind); if (!w) { app.line(null); map.easeTo({ center: p.at, zoom: Math.max(15.5, map.getZoom()), duration: app.ms(700) }); }
-    panel.innerHTML = `<div class="head"><h1>${esc(p.name || p.kind)}</h1><button type="button" class="soft" data-b>${tt`К списку`}</button></div><p class="mut" role="status">${w ? (w.foot ? tt`Пешком ${w.min} мин, ${far(w.km)}` : tt`На машине ${w.min} мин, ${far(w.km)}`) : `${p.name ? p.kind + ', ' : ''}${mine ? tt`${far(p.km)} от вас` : far(p.km)}`}</p>
+    panel.innerHTML = `<div class="head"><h1>${esc(p.name || p.kind)}</h1><button type="button" class="soft" data-b>${tt`К списку`}</button></div><p class="mut" role="status">${w ? (w.foot ? tt`Пешком ${w.min} мин, ${far(w.km)}` : tt`На машине ${w.min} мин, ${far(w.km)}`) : `${p.name ? p.kind + ', ' : ''}${mine ? tt`${far(p.km)} от вас` : far(p.km)}${som(p)}`}</p>${own(p)?.tel ? `<a class="soft phones" href="tel:+${own(p).tel}">${icon('phone', 20)}${tt`Позвонить хозяевам`}</a>` : ''}
     <div class="pair">${w ? `<a class="main" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${ll}&travelmode=${w.foot ? 'walking' : 'driving'}">${tt`Вести по шагам`}</a>` : mine ? `<button type="button" class="main" data-w>${tt`Построить путь`}</button>` : `<button type="button" class="main" data-me>${tt`Где я`}</button>`}<a class="soft" target="_blank" rel="noopener" href="https://2gis.kg/search/${q}?m=${x.toFixed(5)}%2C${y.toFixed(5)}%2F17">${tt`Открыть в 2ГИС`}</a></div>
     <p class="credit">${w ? tt`«Вести по шагам» откроет Google Карты. Дороги: © участники OpenStreetMap` : tt`Часы работы и телефон смотрите в 2ГИС. Чтобы построить путь, ваше место уйдёт сервису дорог OpenStreetMap.`}</p>`; panel.parentNode.scrollTop = 0;
   }

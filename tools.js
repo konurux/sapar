@@ -1,21 +1,23 @@
-// Полезное: разговорник, деньги, свет, помощь
-import { tt, tr, LANG, LOC, dayMonth } from './i18n.js';
-import { PLACES } from './places.js';
+// Полезное: разговорник, помощь, прилёт; деньги и жильё открываются из плана
+import { tt, tr, LANG, dayMonth } from './i18n.js';
+
 import { byId, pack, title, draft } from './trip.js';
-import { $, $$, icon, suns, say, esc, share, clearable } from './ui.js';
+import { $, $$, icon, suns, say, share, clearable, back } from './ui.js';
 import { get, set } from './store.js';
 import { cost, budget, num, val, NIGHT, FOOD, PRICES } from './cost.js';
 import { PHRASES } from './phrases.js';
-import { sunTimes, hm } from './sun.js';
+
 import { where } from './stamps.js';
 import { arrive } from './arrive.js';
+import { stay } from './stay.js';
 
-const TABS = [['arrive', tt`Прилёт`], ['talk', tt`Разговорник`], ['money', tt`Деньги`], ['light', tt`Свет`], ['help', tt`Помощь`]], CITY = { name: tt`Бишкек`, at: [74.6038, 42.8766] };
+const TABS = [['arrive', tt`Прилёт`], ['talk', tt`Разговорник`], ['help', tt`Помощь`]], ALONE = { stay: tt`Жильё`, money: tt`Деньги` }; // эти две открываются из плана поездки, без вкладок
 const ph = r => LANG === 'en' ? tr(r) : r; // кыргызам показываем русский перевод
 const big = (ru, ky) => { const seen = get('phrases', []); if (!seen.includes(ru)) set('phrases', [...seen, ru]); const d = $('#sheet'); d.innerHTML = `<form method="dialog"><p class="mut">${ph(ru)}</p><p class="huge" lang="ky">${ky}</p><button class="btn pri" style="width:100%">${tt`Закрыть`}</button></form>`; d.onclick = e => { if (e.target === d) d.close(); }; d.showModal(); };
 
 const V = {
   arrive,
+  stay,
   talk() {
     $('#body').innerHTML = `<section><p class="mut">${tt`Нажмите на фразу и покажите экран собеседнику.`}</p><label class="field"><span>${tt`Найти фразу`}</span><input id="pq" type="search" autocomplete="off" placeholder="${tt`Например, вода`}"></label><p class="mut small" style="margin-top:10px">${tt`ө читается похоже на «ё», ү похоже на «ю», ң это «н» в нос. Ударение обычно на последнем слоге.`}</p></section><div id="pl"></div>`;
     const paint = () => { const q = $('#pq').value.trim().toLowerCase().replace(/ё/g, 'е'), g = PHRASES.map(([n, l]) => [n, l.filter(x => !q || (x.join(' ') + ' ' + ph(x[0])).toLowerCase().replace(/ё/g, 'е').includes(q.length > 3 ? q.slice(0, -1) : q))]).filter(x => x[1].length); $('#pl').innerHTML = g.length ? g.map(([n, l]) => `<section><h2>${tr(n)}</h2>${l.map(([r, k]) => `<button type="button" class="phr" data-ru="${r}" data-ky="${k}"><b lang="ky">${k}</b><span>${ph(r)}</span></button>`).join('')}</section>`).join('') : `<section><p class="mut">${tt`Такой фразы пока нет. Попробуйте другое слово.`}</p></section>`; };
@@ -32,13 +34,6 @@ const V = {
     const sum = () => { const { rows, all, men } = cost(T[$('#tr').value].ids, b); $('[data-b=night]').placeholder = num(NIGHT * men); $('[data-b=food]').placeholder = num(FOOD * men); $('#sum').innerHTML = `<dl>${rows.map(([n, v, h]) => `<div><dt>${n}</dt><dd>${num(v)} ${tt`сом`} <span class="mut small">${h}</span></dd></div>`).join('')}</dl><p class="total"><span>${tt`Всего`}</span><b>${tt`${num(all)} сом`}</b></p><p class="mut">${tt`С человека ${num(all / men)} сом${R ? tt`, это ${num(all / men * R.r[$('#cu').value] / R.r.KGS)} ${$('#cu').value}` : ''}`}</p>`; };
     $('#tr').onchange = sum; $$('[data-b]').forEach(i => i.oninput = () => { b[i.dataset.b] = i.value; keep(); sum(); }); $('#cu').addEventListener('change', sum); sum();
   },
-  light() {
-    const L = [CITY, ...PLACES.filter(p => !p.city)], today = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Bishkek' }), pre = L.findIndex(p => p.id && p.id === (location.hash.split('=')[1] || get('lightAt', '')));
-    $('#body').innerHTML = `<section><p class="mut">${tt`Когда вставать на рассвет и когда свет самый мягкий для фото.`}</p><div class="pair"><label class="field"><span>${tt`Место`}</span><select id="lp">${L.map((p, i) => `<option value="${i}" ${i === pre ? 'selected' : ''}>${p.name}</option>`).join('')}</select></label><label class="field"><span>${tt`День`}</span><input type="date" id="ld" value="${today}"></label></div><div id="arc"></div></section>`;
-    const paint = () => { const p = L[$('#lp').value], d = $('#ld').value || today, S = sunTimes(p.at, new Date(d + 'T12:00:00+06:00')), f = Math.min(1, Math.max(0, (Date.now() - S.rise) / (S.set - S.rise))), now = d === today && Date.now() > S.rise && Date.now() < S.set, X = 20 + 320 * f, Y = 130 - 105 * Math.sin(Math.PI * f); if (p.id) set('lightAt', p.id);
-      $('#arc').innerHTML = `<div class="arc"><svg viewBox="0 0 360 150" aria-hidden="true"><path d="M0 130h360" stroke="var(--line)" stroke-width="2"/><path d="M${Array.from({ length: 41 }, (_, i) => `${20 + 8 * i} ${(130 - 105 * Math.sin(Math.PI * i / 40)).toFixed(1)}`).join('L')}" fill="none" stroke="var(--mut)" stroke-width="2" stroke-dasharray="2 7" stroke-linecap="round"/></svg><i data-sun="${now ? 'happy' : 'idle'}" style="left:${(now ? X : 180) / 3.6}%;top:${(now ? Y : 25) / 1.5}%"></i></div>
-      <dl><div><dt>${tt`Рассвет`}</dt><dd><b>${hm(S.rise)}</b></dd></div><div><dt>${tt`Мягкий свет утром`}</dt><dd>${tt`до ${hm(S.soft1)}`}</dd></div><div><dt>${tt`Мягкий свет вечером`}</dt><dd>${tt`с ${hm(S.soft2)}`}</dd></div><div><dt>${tt`Закат`}</dt><dd><b>${hm(S.set)}</b></dd></div><div><dt>${tt`Светлый день`}</dt><dd>${tt`${Math.floor(S.len / 60)} ч ${Math.round(S.len % 60)} мин`}</dd></div></dl><p class="mut small" style="margin:12px 0 24px">${tt`Время бишкекское, для ровного горизонта. В ущелье солнце появляется позже и уходит раньше.`}</p>`; suns(); }; $('#lp').onchange = $('#ld').onchange = paint; paint();
-  },
   help() {
     $('#body').innerHTML = `<section><a class="btn pri call" href="tel:112">${icon('phone')}${tt`Позвонить 112`}</a><p class="mut small" style="margin-top:8px">${tt`Единый номер, звонок бесплатный.`}</p><div class="btns" style="margin-top:12px"><a class="btn" href="tel:103">${tt`Скорая 103`}</a><a class="btn" href="tel:102">${tt`Милиция 102`}</a><a class="btn" href="tel:101">${tt`Пожарные 101`}</a></div></section>
     <section><h2>${tt`Где я`}</h2><p class="mut" id="co" role="status" style="margin:4px 0 12px">${tt`Назовите координаты спасателям или отправьте близким.`}</p><div class="btns" id="cb"><button type="button" class="btn" id="fx">${icon('loc', 22)}${tt`Узнать координаты`}</button></div></section>
@@ -48,5 +43,5 @@ const V = {
     $('#body').onchange = e => { if (e.target.dataset.c) set('ready', $$('[data-c]:checked').map(x => +x.dataset.c)); }; $$('#body .phr').forEach(b => b.onclick = () => big(b.dataset.ru, b.dataset.ky));
     $('#fx').onclick = async () => { const b = $('#fx'); b.disabled = true; $('#co').textContent = tt`Определяю`; try { const c = await where({ maximumAge: 0 }), s = `${c.latitude.toFixed(5)}, ${c.longitude.toFixed(5)}`, u = 'https://maps.google.com/?q=' + s.replace(' ', ''); $('#co').innerHTML = `<strong class="coord">${s}</strong><br>${tt`точность ${Math.round(c.accuracy)} м${c.altitude != null ? tt`, высота ${Math.round(c.altitude)} м` : ''}`}`; $('#cb').innerHTML = `<button type="button" class="btn pri" id="sd">${icon('share', 22)}${tt`Отправить`}</button><button type="button" class="btn" id="cp">${icon('copy', 22)}${tt`Скопировать`}</button>`; $('#sd').onclick = () => share((`${tt`Я здесь:`} `) + s, u); $('#cp').onclick = () => navigator.clipboard.writeText(s + ' ' + u).then(() => say(tt`Координаты скопированы`), () => say(tt`Не скопировалось. Продиктуйте цифры`)); } catch (e) { b.disabled = false; $('#co').textContent = e.code === 1 ? tt`Геолокация закрыта. Разрешите её в настройках браузера.` : tt`Сигнала нет. Выйдите на открытое место и попробуйте снова.`; } };
   } };
-function draw() { const k = location.hash.slice(1).split('=')[0], v = V[k] ? k : 'talk'; $('#tabs').innerHTML = TABS.map(([i, n]) => `<a href="#${i}" ${i === v ? 'aria-current="page"' : ''}>${n}</a>`).join(''); $('#body').onchange = null; document.title = TABS.find(x => x[0] === v)[1] + tt`, Сапар`; V[v](); suns(); scrollTo(0, 0); $('#tabs [aria-current]').scrollIntoView({ inline: 'center', block: 'nearest' }); }
+function draw() { const k = location.hash.slice(1).split('=')[0], v = V[k] ? k : 'talk'; $('#tabs').innerHTML = ALONE[v] ? `<button type="button" class="goback">${icon('back', 22)}${tt`Назад`}</button>` : TABS.map(([i, n]) => `<a href="#${i}" ${i === v ? 'aria-current="page"' : ''}>${n}</a>`).join(''); $('#body').onchange = null; if (ALONE[v]) $('.goback').onclick = back; document.title = (ALONE[v] || TABS.find(x => x[0] === v)[1]) + tt`, Сапар`; V[v](); suns(); scrollTo(0, 0); $('#tabs [aria-current]')?.scrollIntoView({ inline: 'center', block: 'nearest' }); }
 addEventListener('hashchange', draw); draw();
