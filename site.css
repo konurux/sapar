@@ -499,3 +499,5 @@ nav.tabs>[aria-current]{background:none;box-shadow:inset 0 -4px var(--hot)}
 .grow,.sugg button{border-radius:16px}.bot .btns .btn{border-radius:26px}#round h2{font-size:24px}.src a{display:inline-block;padding:10px 0}[data-season]{padding:12px 0;margin:-12px 0}
 @media(max-width:350px){.slide{height:clamp(326px,calc(100dvh - 264px - env(safe-area-inset-bottom)),440px)}.slide .cta{margin-top:12px}}
 #story #mine:has(.btn){margin:4px 0 8px;row-gap:10px}@media(max-width:350px){.slide .cta{font-size:15px;padding:0 12px 0 16px;gap:4px;max-width:100%}}
+#lands{padding-top:30px}.lands{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 12px;margin-top:14px}.lands .tile{text-align:left;align-self:start}.lands .tile img{height:112px}.lands .tile:first-child{grid-column:1/3}.lands .tile:first-child img{height:170px}
+@media(min-width:860px){.lands{grid-template-columns:repeat(4,minmax(0,1fr))}.lands .tile img,.lands .tile:first-child img{height:150px}}

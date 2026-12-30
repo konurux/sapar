@@ -1,6 +1,6 @@
 import { tt, LANG, VOICE } from './i18n.js';
 import { pageMap, maps } from './map-style.js';
-import { PLACES, makePin, foldCredits } from './places.js';
+import { PLACES, makePin, foldCredits, AREAS, areaOf } from './places.js';
 import { GUIDE } from './guide.js';
 import { road } from './roads.js';
 import { byId, hours, kms, HOME, START, best, draft, pack, places } from './trip.js';
@@ -16,6 +16,7 @@ import { sunTimes, hm } from './sun.js';
 import { party } from './party.js';
 import { CITY_GAMES, surprised, surprise, check } from './surprise.js';
 
+const land = p => { const a = AREAS.find(a => a.id === areaOf(p)); return a.id === 'city' ? '' : ', ' + a.full; }; // в какой области место
 const talk = window.speechSynthesis; let reading = 0;
 function open() {
   hush(); const p = byId(location.hash.slice(1)); if (!p) { location.replace('places.html'); return; }
@@ -23,7 +24,7 @@ function open() {
   document.title = p.name + tt`, Сапар`; seen(p.id); scrollTo(0, 0); 
   $('#page').innerHTML = `
   <div class="hero"><img src="img/${p.id}.webp" alt="${p.name}" style="object-position:${g.where}"><div class="bar"><button type="button" class="ib on-photo" id="back" aria-label="${tt`Назад`}">${icon('back')}</button><button type="button" class="ib on-photo" id="share" aria-label="${tt`Поделиться`}">${icon('share')}</button>${saveBtn(p).replace('class="save"', 'class="save ib on-photo"')}</div></div>
-  <div class="lead"><h1>${p.name}</h1>${r.km < 1 ? `<p class="mut">${p.cat}. ${HOME === 'bishkek' ? tt`В центре Бишкека` : tt`Совсем рядом с вами`}.</p>` : `${sum(kms(r.km))}<p class="mut">${p.cat}. ${tt`${START.from} по дороге, около ${hours(r.min)}`}</p>`}<button type="button" class="link from-me" data-start>${START.t ? tt`Другой старт` : tt`Посчитать от меня`}</button>
+  <div class="lead"><h1>${p.name}</h1>${r.km < 1 ? `<p class="mut">${p.cat}${land(p)}. ${HOME === 'bishkek' ? tt`В центре Бишкека` : tt`Совсем рядом с вами`}.</p>` : `${sum(kms(r.km))}<p class="mut">${p.cat}${land(p)}. ${tt`${START.from} по дороге, около ${hours(r.min)}`}</p>`}<button type="button" class="link from-me" data-start>${START.t ? tt`Другой старт` : tt`Посчитать от меня`}</button>
     <div class="calm"><a href="live.html#${p.id}">${icon('car', 24)}<span>${tt`Доехать`}</span></a><a href="map.html#${p.id}">${icon('map', 24)}<span>${tt`На карте`}</span></a>${talk ? `<button type="button" id="listen">${icon('play', 24, 'currentColor')}<span>${tt`Послушать`}</span></button>` : ''}</div></div>
   <div class="leaf"><div><section><h2>${tt`Погода`}</h2><div id="w" class="mut">${tt`Загружаю прогноз`}</div><p class="mut small dawn">${icon('sun', 20)}${tt`Рассвет ${hm(sunTimes(p.at).rise)}, закат ${hm(sunTimes(p.at).set)}`}</p></section>
   <section><button type="button" class="box win" id="been">${stampPic(p.id)}<span>${stampText(p.id)}</span>${icon('fwd', 18)}</button><button type="button" class="box" id="sur" hidden></button></section>

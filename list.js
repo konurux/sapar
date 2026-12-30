@@ -1,5 +1,5 @@
 import { tt, tr, lc } from './i18n.js';
-import { PLACES, reDist, fromMe, CATS, FAR, find, CITY, LAKE } from './places.js';
+import { PLACES, reDist, fromMe, CATS, FAR, find, CITY, LAKE, AREAS, areaOf } from './places.js';
 import { $, $$, CALM, say, suns, row, repaint, icon, esc, clearable } from './ui.js';
 import { places, hours, HOME, START, CITIES, kms, plan } from './trip.js';
 import { road } from './roads.js';
@@ -16,9 +16,9 @@ document.addEventListener('click', e => { if (e.target.closest('[data-reset]')) 
 addEventListener('saved', () => { if (state.saved) render(); });
 
 function render() {
-  const { q, cat, max, saved, all } = state, on = !!(q.trim() || cat || max < FAR || saved || all), list = find(state);
+  const { q, cat, max, saved, all } = state, on = !!(q.trim() || cat || max < FAR || saved || all), list = find(state), region = !q.trim() && AREAS.find(a => a.id === cat);
   $('#results').hidden = !on; $('#story').hidden = on;
-  if (on) { $('#count').textContent = all && list.length === PLACES.length ? tt`Все места` : list.length ? (`${tt`Нашлось`} `) + places(list.length) : tt`Ничего`; $('#count').classList.toggle('hidden', !list.length); $('#rows').innerHTML = list.map(p => row(p)).join(''); $('#none').hidden = !!list.length; }
+  if (on) { $('#count').textContent = all && list.length === PLACES.length ? tt`Все места` : region && list.length ? `${region.full}, ${places(list.length)}` : list.length ? (`${tt`Нашлось`} `) + places(list.length) : tt`Ничего`; $('#count').classList.toggle('hidden', !list.length); $('#rows').innerHTML = list.map(p => row(p)).join(''); $('#none').hidden = !!list.length; }
   $$('#chips button').forEach(b => b.setAttribute('aria-pressed', b.value === cat)); $('#open').classList.toggle('on', max < FAR || saved);
   $('#max').value = max; $('#only').checked = saved; $('#maxl').textContent = max < FAR ? tt`Не дальше ${max} км ${lc(START.from)} по дороге` : tt`Любое расстояние`;
   $('#apply').textContent = list.length ? tt`Показать ${places(list.length)}` : tt`Ничего не нашлось`;
@@ -52,8 +52,8 @@ function paintNear(busy) {
   const me = !!START.t; $('#max').max = FAR; $('#city span').textContent = START.name; $('#nearh').textContent = me ? tt`Рядом с вами` : HOME === 'bishkek' ? tt`Рядом с Бишкеком` : tt`Ближе всего`;
   $('#mine').innerHTML = busy ? `<i data-sun="think"></i><span>${ASK}</span>` : me ? `<span>${START.approx ? tt`Расстояния от вас, примерно: сервис дорог не ответил.` : tt`По дороге на машине.`}</span><button type="button" class="link" data-me>${tt`Обновить`}</button>` : `<span>${reason() || tt`Сейчас считаю: ${lc(START.from)}.`}</span><button type="button" class="btn pri" data-me>${icon('loc', 20)}${tt`Показать рядом со мной`}</button>`; suns($('#mine'));
   $('#near').innerHTML = find({}).filter(p => me || !p.city).slice(0, 4).map(p => row(p, me ? away(p) : '')).join('');
-  area('#town', CITY, 'manas', tt`Площади, парки, театры и базары. Почти всё в центре, пройти можно пешком.`, pickOf(p => p.city, ['oak', 'philharmonic', 'bazaar', 'opera', 'mosque', 'victory', 'erkindik', 'dordoy', 'museum', 'circus']), true);
-  area('#shore', LAKE, 'issykkul', tt`Пляжи севера, каньоны юга, ущелья и Каракол на востоке.`, pickOf(p => p.lake, ['skazka', 'cholpon', 'saltlake', 'alakul', 'bokonbaevo', 'jetioguz', 'ruhordo', 'karakolgorge', 'santash', 'trinity', 'barskoon', 'tamchy', 'petro', 'karakol']));
+  area('#town', CITY, 'manas', tt`Площади, парки, театры и базары. Почти всё в центре, пройти можно пешком.`, pickOf(p => areaOf(p) === 'city', ['oak', 'philharmonic', 'bazaar', 'opera', 'mosque', 'victory', 'erkindik', 'dordoy', 'museum', 'circus']), true);
+  area('#shore', LAKE, 'issykkul', tt`Пляжи севера, каньоны юга, ущелья и Каракол на востоке.`, pickOf(p => areaOf(p) === 'lake', ['skazka', 'cholpon', 'saltlake', 'alakul', 'bokonbaevo', 'jetioguz', 'ruhordo', 'karakolgorge', 'santash', 'trinity', 'barskoon', 'tamchy', 'petro', 'karakol']));
 }
 async function findMe(force) {
   if (force || unknown()) paintNear(true); let r = 'no'; try { r = await locate(force); } catch { }
@@ -65,8 +65,11 @@ const area = (box, cat, img, text, list, first) => {
   $(box).innerHTML = `<button type="button" class="cap"><img src="img/${img}.webp" alt="" ${first ? 'fetchpriority="high"' : 'loading="lazy"'}><span><b>${tr(cat)}</b><span>${text}</span><em>${tt`Все ${places(list.length)}`}${icon('fwd', 18)}</em></span></button>
   <div class="strip">${list.slice(0, 12).map(p => `<a class="tile" href="place.html#${p.id}"><img src="img/s/${p.id}.webp" alt="" loading="lazy"><b>${p.name}</b><span>${START.t ? fromMe(p) : p.cat}</span></a>`).join('')}</div>`; $(box + ' .cap').onclick = () => openArea(cat); };
 const pickOf = (on, ids) => { const l = PLACES.filter(on); return [...ids.map(id => l.find(p => p.id === id)), ...l.filter(p => !ids.includes(p.id))]; };
+// Остальные области страны, те же, что на карте
+$('#lands').innerHTML = `<h2>${tt`Другие области`}</h2><div class="lands">${AREAS.filter(a => !['city', 'lake'].includes(a.id)).map(a => `<button type="button" class="tile" value="${a.id}"><img src="img/${a.id === 'chuy' ? '' : 's/'}${a.img}.webp" alt="" loading="lazy"><b>${a.full}</b><span>${places(a.list.length)}</span></button>`).join('')}</div>`;
+$('#lands').onclick = e => { const b = e.target.closest('button'); if (b) openArea(b.value); };
 paintNear(); if (unknown() || stale()) findMe();
-function openArea(cat) { state = { ...EMPTY, cat }; q.value = ''; cross(); render(); $('#chips [aria-pressed=true]').scrollIntoView({ inline: 'center', block: 'nearest' }); scrollTo({ top: 0, behavior: CALM ? 'auto' : 'smooth' }); }
+function openArea(cat) { state = { ...EMPTY, cat }; q.value = ''; cross(); render(); $('#chips [aria-pressed=true]')?.scrollIntoView({ inline: 'center', block: 'nearest' }); scrollTo({ top: 0, behavior: CALM ? 'auto' : 'smooth' }); }
 { const h = location.hash; if (['#city', '#lake', '#search', '#all'].includes(h)) { history.replaceState(null, '', location.pathname); if (h === '#search') { state = { ...EMPTY }; q.value = ''; cross(); setTimeout(() => q.focus(), 60); } else { state = { ...EMPTY, cat: { '#city': CITY, '#lake': LAKE }[h] || '' }; q.value = ''; cross(); } } }
 addEventListener('pageshow', e => { if (e.persisted) { hints(false); repaint(); render(); } });
 render();

@@ -9,12 +9,12 @@ import { unknown, stale, locate, ASK } from './locate.js';
 import { where, between } from './stamps.js';
 import { hereDot } from './start.js';
 import { KINDS, nearby } from './near.js';
-import { PLACES, reDist, fromMe, boundsOf, makePin, declutter, foldCredits, cityPin, CITY_BOX } from './places.js';
+import { PLACES, reDist, fromMe, boundsOf, makePin, declutter, foldCredits, areaPin, AREAS, isOpen } from './places.js';
 
 { const b = document.createElement('button'); b.type = 'button'; b.id = 'orbit'; b.className = 'grow'; b.hidden = true; b.title = tt`Облететь место`; b.setAttribute('aria-label', tt`Облететь место`); b.innerHTML = icon('compass', 30); document.querySelector('#stage').append(b); }
 const $ = s => document.querySelector(s), wait = ms => new Promise(r => setTimeout(r, ms));
 const CALM = matchMedia('(prefers-reduced-motion: reduce)').matches, ms = n => CALM ? 0 : n;
-const ALL = boundsOf(PLACES), EAST = [[74.1, 41.45], [78.75, 43.1]], byId = id => PLACES.find(p => p.id === id);
+const ALL = boundsOf(AREAS), EAST = [[74.1, 41.45], [78.75, 43.1]], byId = id => PLACES.find(p => p.id === id);
 document.querySelectorAll('#splash i').forEach(e => e.innerHTML = SAPAR.intro); $('#logo i').innerHTML = SAPAR.small;
 const seen = sessionStorage.getItem('sapar.seen'); sessionStorage.setItem('sapar.seen', 1); if (seen) $('#splash').remove();
 
@@ -27,8 +27,8 @@ let full; // панель можно смахнуть вниз, карта за�
 function grip() { let y = null; const p = $('#panel'); p.addEventListener('touchstart', e => { y = p.scrollTop < 2 && !e.target.closest('#cards') ? e.touches[0].clientY : null; }, { passive: true }); p.addEventListener('touchend', e => { if (y !== null && e.changedTouches[0].clientY - y > 60 && innerWidth < 800) full.open(); y = null; }); }
 // На телефоне объёмный рельеф нужен только при наклоне: плоская карта без него легче
 let maplibregl; const PHONE = matchMedia('(pointer: coarse)').matches, lift = on => { if (PHONE && map && !!map.getTerrain() !== on) map.setTerrain(on ? { source: 'dem', exaggeration: 1.5 } : null); };
-let chosen; const tidy = () => map && declutter(map, PLACES, pins, chosen);
-function overview(d, area = ALL) { const c = map.cameraForBounds(area, { padding: { top: 100, bottom: 30, left: 30, right: 30 } }); map.easeTo({ center: c.center, zoom: c.zoom, bearing: 0, pitch: 0, duration: ms(d) }); }
+let chosen; const tidy = () => { if (!map) return; if (area && mode === 'list' && !map.isMoving() && !isOpen(map, area)) setArea(null); declutter(map, PLACES, pins, chosen, mode === 'trip' ? STOPS.map(s => s.id) : null, area); };
+function overview(d, area = ALL) { const far = area === ALL, phone = innerWidth < 800; const c = map.cameraForBounds(area, { padding: far && innerWidth < 360 ? { top: 104, bottom: 70, left: 46, right: 92 } : far ? { top: phone ? 130 : 190, bottom: phone ? 44 : 110, left: phone ? 50 : 70, right: phone ? 50 : 90 } : { top: 100, bottom: 30, left: 30, right: 30 } }); map.easeTo({ center: c.center, zoom: c.zoom, bearing: 0, pitch: 0, duration: ms(d) }); }
 
 // Маршрут одной линией: s — путь в проекции карты (по нему рисуется линия), km — по дорогам
 const merc = ([x, y]) => [x / 360, Math.log(Math.tan(Math.PI / 4 + y * Math.PI / 360)) / 2 / Math.PI];
@@ -45,8 +45,13 @@ function setTrip(ids, back = false) {
 setTrip(RING);
 
 // Где человек сейчас: карта начинается отсюда. Точные координаты остаются на устройстве
+// Открытая область: в панели только её места
+let area = null;
+let edge = () => { }; // обводка открытой области, появится вместе с границами
+function setArea(a) { area = a; edge(a?.id); $('#list h1').textContent = a ? a.full : tt`Куда поедем?`; $('#go').hidden = !!a && a.id !== 'lake'; $('#areas').hidden = !a; cards(); $('#cards').scrollLeft = 0; }
+function toArea(a, d = 1400) { run++; map.stop(); setArea(a); map.fitBounds(a.box, { padding: innerWidth < 800 ? { top: 136, bottom: 40, left: 45, right: 80 } : { top: 190, bottom: 60, left: 80, right: 130 }, maxZoom: 13, pitch: 0, bearing: 0, duration: ms(d) }); }
 let near, here, meAt = START.t ? START.at : null, moved = false;
-function cards() { $('#cards').innerHTML = ''; for (const p of START.t ? [...PLACES].sort((a, b) => a.km - b.km) : PLACES) { const c = document.createElement('button'); c.type = 'button'; c.className = 'card'; c.innerHTML = `<img src="img/s/${p.id}.webp" alt="">${p.name}<span>${START.t ? fromMe(p) : p.dist}</span>`; c.onclick = () => map && openPlace(p, c.firstChild); $('#cards').append(c); } }
+function cards() { const all = area?.list || PLACES; $('#cards').innerHTML = ''; for (const p of START.t || area ? [...all].sort((a, b) => a.km - b.km) : all) { const c = document.createElement('button'); c.type = 'button'; c.className = 'card'; c.innerHTML = `<img src="img/s/${p.id}.webp" alt="">${p.name}<span>${START.t ? fromMe(p) : p.dist}</span>`; c.onclick = () => map && openPlace(p, c.firstChild); $('#cards').append(c); } }
 function toMe(d = 1600) { const l = [...PLACES].map(p => p.at).sort((a, b) => between(meAt, a) - between(meAt, b)).slice(0, 3), x = [0, 1].map(k => Math.max(.004, ...l.map(a => Math.abs(a[k] - meAt[k])))), c = map.cameraForBounds([[meAt[0] - x[0], meAt[1] - x[1]], [meAt[0] + x[0], meAt[1] + x[1]]], { padding: { top: 120, bottom: 40, left: 40, right: 40 }, maxZoom: 14 }); map.easeTo({ center: meAt, zoom: c.zoom, bearing: 0, pitch: 0, duration: ms(d) }); }
 const dotMe = () => { here ? here.setLngLat(meAt) : here = hereDot(maplibregl, map, meAt); };
 let seeking; const seek = tap => seeking ||= (async () => {
@@ -69,15 +74,17 @@ async function start() {
   map.on('rotate', () => { $('#orbit svg').style.transform = `rotate(${-map.getBearing()}deg)`; });
   map.on('pitchstart', e => { if (e.originalEvent) lift(true); }); map.on('moveend', () => { if (map.getPitch() < 3) lift(false); });
   map.on('pitchend', () => $('#tilt').setAttribute('aria-pressed', map.getPitch() > 5));
-  for (const p of PLACES) pins[p.id] = makePin(maplibregl, map, p, () => openPlace(p), p.city);
-  pins.city = cityPin(maplibregl, map, () => { run++; map.fitBounds(CITY_BOX, { padding: 50, maxZoom: 13, pitch: 0, bearing: 0, duration: ms(1400) }); });
+  for (const p of PLACES) pins[p.id] = makePin(maplibregl, map, p, () => openPlace(p), true);
+  const regions = {}; for (const a of AREAS) regions[a.id] = areaPin(maplibregl, map, a, () => { if (mode !== 'list') { mark(); show('list'); } toArea(a); });
+  Object.defineProperty(pins, 'areas', { value: regions }); // не место: в перебор меток не попадает
+  import('./borders.js').then(b => { edge = b.addBorders(map, NIGHT); edge(area?.id); }).catch(e => console.warn('Границы не загрузились:', e)); // без границ карта работает
   near = nearby({ map, gl: maplibregl, show, say, ms, city: START.at, me: () => meAt, seek, leave: home, line: l => { if (l) map.getSource('route').setData({ type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: l } }); draw(l ? 1 : 0); } });
   $('#poi').innerHTML = KINDS.map(([k, n, i]) => `<button type="button" data-k="${k}" ${['eat', 'bed', 'cash', 'fuel'].includes(k) ? '' : 'hidden'}>${icon(i, 20)}${n}</button>`).join('') + `<button type="button" data-more>${tt`Ещё`}</button>`; if (meAt) dotMe();
-  map.on('move', tidy); tidy(); await minSplash; hide(); if (seen) $('#say').classList.remove('on'); else await wait(ms(300));
+  map.on('move', tidy); map.on('moveend', tidy); tidy(); await minSplash; hide(); if (seen) $('#say').classList.remove('on'); else await wait(ms(300));
   if (goal) openPlace(goal); else if (location.hash === '#ring') { history.replaceState(null, '', location.pathname); $('#go').click(); } else if (location.hash.startsWith('#trip')) { const t = unpack(location.hash.slice(6)); if (t.ids.length) { await needLines(t.ids, t.back); setTrip(t.ids, t.back); } startTrip(); } else { meAt ? toMe(1800) : overview(2200); $('#poi').hidden = false; seek().then(ok => { if (ok && mode === 'list' && !moved) toMe(); }); }
-  pins.city.classList.remove('wait'); for (const p of PLACES) { pins[p.id].classList.remove('wait'); if (!p.city) await wait(ms(35)); }
+  for (const p of PLACES) pins[p.id].classList.remove('wait'); for (const a of AREAS) { pins.areas[a.id].classList.remove('wait'); await wait(ms(70)); }
 }
-function home() { run++; history.replaceState(null, '', location.pathname); clearTrip(); mark(); show('list'); if (meAt) toMe(); else overview(1600); }
+function home() { run++; history.replaceState(null, '', location.pathname); clearTrip(); mark(); show('list'); if (area) toArea(area); else if (meAt) toMe(); else overview(1600); }
 
 // Фото перелетает из метки или карточки в панель
 function flyPhoto(from, to) {
@@ -143,8 +150,9 @@ async function build(ids, hash, b) {
     if (HOME !== 'bishkek') ids = best(ids); await needLines(ids, false); setTrip(ids); startTrip();
   } finally { b.disabled = false; }
 }
-$('#go').onclick = () => build(RING, 'ring', $('#go')); $('#stop').onclick = home; $('#home').onclick = () => { if (!map) return; home(); overview(1600); };
-$('#loc').innerHTML = icon('loc', 26); $('#loc').onclick = async () => { if (!map) return; run++; const at = map.getCenter().toArray(); if (mode === 'list' && meAt && map.getZoom() > 8 && between(at, meAt) < 1) { say(tt`Вся карта`, 1600); overview(1600); return; } if (await seek(true)) { if (mode === 'list') toMe(); else map.easeTo({ center: meAt, zoom: Math.max(14, map.getZoom()), duration: ms(1000) }); } else if (mode === 'list') overview(1200); };
+$('#go').onclick = () => build(RING, 'ring', $('#go')); $('#stop').onclick = home; $('#home').onclick = () => { if (!map) return; setArea(null); home(); overview(1600); };
+$('#areas').onclick = () => { if (!map) return; run++; setArea(null); overview(1400); };
+$('#loc').innerHTML = icon('loc', 26); $('#loc').onclick = async () => { if (!map) return; run++; const at = map.getCenter().toArray(); if (mode === 'list' && meAt && map.getZoom() > 8 && between(at, meAt) < 1) { say(tt`Вся карта`, 1600); setArea(null); overview(1600); return; } if (await seek(true)) { if (mode === 'list') { setArea(null); toMe(); } else map.easeTo({ center: meAt, zoom: Math.max(14, map.getZoom()), duration: ms(1000) }); } else if (mode === 'list') overview(1200); };
 $('#poi').onclick = e => { const b = e.target.closest('button'); if (!b || !near) return; if ('more' in b.dataset) { const h = [...$('#poi').children].filter(x => x.hidden); h.forEach(x => { x.hidden = false; }); b.remove(); h[0].focus({ preventScroll: true }); h[0].scrollIntoView({ inline: 'center', block: 'nearest', behavior: CALM ? 'auto' : 'smooth' }); return; } full?.close(); run++; clearTrip(); mark(); for (const x of $('#poi').children) x.setAttribute('aria-pressed', x === b); near.open(b.dataset.k); b.scrollIntoView({ inline: 'center', block: 'nearest', behavior: CALM ? 'auto' : 'smooth' }); };
 $('#play').onclick = () => trip?.end ? startTrip() : pause(!paused);
 $('#tilt').onclick = () => { if (!map) return; if (mode !== 'trip') run++; if (map.getPitch() <= 5) lift(true); map.easeTo({ pitch: map.getPitch() > 5 ? 0 : 60, duration: ms(900) }); };

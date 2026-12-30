@@ -1,6 +1,7 @@
 // Навигатор: дорога с поворотами от OSRM, где мы на ней, что и когда сказать
 import { LANG, dec } from './i18n.js';
 import { between } from './stamps.js';
+import { keepIn } from './roads.js';
 
 const OSRM = 'https://router.project-osrm.org/route/v1/driving/';
 function decode(s) { const out = []; let i = 0, y = 0, x = 0; const next = () => { let r = 0, k = 0, b; do { b = s.charCodeAt(i++) - 63; r |= (b & 31) << k; k += 5; } while (b >= 32); return r & 1 ? ~(r >> 1) : r >> 1; }; while (i < s.length) { y += next(); x += next(); out.push([x / 1e5, y / 1e5]); } return out; }
@@ -28,8 +29,10 @@ export function parse(route, ids) {
 }
 // Запасной вариант без сети: сохранённая линия маршрута, поворотов в ней нет
 export const rough = T => ({ pts: T.pts.map(p => [p[0], p[1], p[2], p[2] / (T.km || 1) * T.min * 60]), turns: T.stops.map((s, n) => ({ km: s.km, kind: 'arrive', id: s.id, n })), stops: T.stops.map(s => ({ id: s.id, km: s.km, sec: s.min * 60 })), km: T.km, sec: T.min * 60, rough: true });
-export async function ask(spots, ids, heading) {
-  const get = async tail => { const r = await fetch(OSRM + spots.map(p => p.map(v => v.toFixed(5)).join()).join(';') + '?overview=false&geometries=polyline&steps=true' + tail, { signal: AbortSignal.timeout(15000), referrerPolicy: 'no-referrer' }), j = await r.json(); if (j.code !== 'Ok') throw new Error('OSRM ' + j.code); return parse(j.routes[0], ids); };
+export async function ask(stops, ids, heading) {
+  const spots = [stops[0]], own = [0]; for (const p of stops.slice(1)) { spots.push(...keepIn(spots.at(-1), p), p); own.push(spots.length - 1); } // точки, через которые едем не останавливаясь
+  const pass = spots.length > stops.length ? '&waypoints=' + own.join(';') : '';
+  const get = async tail => { const r = await fetch(OSRM + spots.map(p => p.map(v => v.toFixed(5)).join()).join(';') + '?overview=false&geometries=polyline&steps=true' + pass + tail, { signal: AbortSignal.timeout(15000), referrerPolicy: 'no-referrer' }), j = await r.json(); if (j.code !== 'Ok') throw new Error('OSRM ' + j.code); return parse(j.routes[0], ids); };
   // едем: просим дорогу по ходу движения, а не с разворотом на месте
   if (heading != null) try { return await get('&bearings=' + [Math.round(heading) % 360 + ',60', ...spots.slice(1).map(() => '')].join(';')); } catch (e) { if (!/^OSRM/.test(e.message)) throw e; }
   return get('');

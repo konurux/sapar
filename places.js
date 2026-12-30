@@ -3,7 +3,7 @@ import { tt, tr, dec, pack } from './i18n.js';
 import { road, HOME } from './roads.js';
 // km и dist: по дороге от точки старта (Бишкек, другой город или место человека)
 const dist = id => { const km = road(HOME, id).km; return { km, dist: km < 1 ? (HOME === 'bishkek' ? tt`в центре` : tt`рядом`) : tt`${km < 10 ? dec(km) : Math.round(km)} км` }; };
-const P = (id, name, cat, at, zoom, look, text, words) => { const l = pack.places?.[id] || [name, text]; return { id, lake: SHORE.includes(id), city: Math.hypot((at[0] - 74.6038) * 82, (at[1] - 42.8766) * 111) < 20, name: l[0], kind: cat, cat: tr(cat), at, ...dist(id), zoom, look, text: l[1], words: [name, cat, words, l[2]].join(' ') }; };
+const P = (id, name, cat, at, zoom, look, text, words) => { const l = pack.places?.[id] || [name, text]; return { id, lake: SHORE.includes(id), city: Math.hypot((at[0] - 74.6038) * 82, (at[1] - 42.8766) * 111) < 15, name: l[0], kind: cat, cat: tr(cat), at, ...dist(id), zoom, look, text: l[1], words: [name, cat, words, l[2]].join(' ') }; };
 const SHORE = ['issykkul', 'jetioguz', 'skazka', 'karakol', 'altynarashan', 'semenov', 'barskoon', 'petro', 'boom', 'balykchy', 'tamchy', 'ruhordo', 'pristan', 'trinity', 'karakolgorge', 'alakul', 'santash', 'bokonbaevo', 'cholpon', 'saltlake'];
 export const PLACES = [
   P('issykkul', 'Иссык-Куль', 'Озёра', [77.08, 42.63], 9.9, 172, 'Большое озеро, которое не замерзает зимой.', 'озеро ысык кол иссыкуль пляж'),
@@ -55,7 +55,10 @@ export const PLACES = [
   P('santash', 'Сан-Таш', 'История', [78.993, 42.747], 12.4, 180, 'Огромный курган из камней и легенда о войске Тамерлана.', 'санташ сан таш курган камни тамерлан тимур саки каркыра каркара тюп граница иссык-куль'),
   P('bokonbaevo', 'Боконбаево', 'Города', [76.9939, 42.1139], 12, 180, 'Село беркутчи на южном берегу: здесь показывают охоту с орлом.', 'бөкөнбаев боконбаев беркут беркутчи орёл охота салбурун тайган юрты войлок южный берег иссык-куль'),
   P('cholpon', 'Чолпон-Ата', 'Пляжи', [77.082, 42.6475], 12.6, 180, 'Главный курорт озера: пляжи, катера и летняя жизнь у воды.', 'чолпон ата чолпоната курорт пляж купаться катер набережная ипподром санаторий северный берег иссык-куль'),
-  P('saltlake', 'Солёное озеро', 'Озёра', [76.7505, 42.2535], 12.2, 180, 'Вода держит на поверхности, как в Мёртвом море.', 'соленое озеро туз-коль тузколь туз кол кара-коль мертвое озеро грязь купаться южный берег иссык-куль')];
+  P('saltlake', 'Солёное озеро', 'Озёра', [76.7505, 42.2535], 12.2, 180, 'Вода держит на поверхности, как в Мёртвом море.', 'соленое озеро туз-коль тузколь туз кол кара-коль мертвое озеро грязь купаться южный берег иссык-куль'),
+  P('manasordo', 'Манас Ордо', 'История', [72.3824, 42.525], 13.2, 180, 'Мавзолей, где по преданию похоронен Манас, и музей эпоса.', 'манас ордо гумбез кумбоз мавзолей эпос музей талас герой'),
+  P('beshtash', 'Озеро Беш-Таш', 'Озёра', [72.4961, 42.2064], 12, 180, 'Бирюзовое озеро на высоте 3000 метров над Таласом.', 'беш таш бешташ озеро ущелье талас национальный парк горное'),
+  P('madygen', 'Мадыген', 'Каньоны', [70.409, 40.032], 11.6, 180, 'Полосатые цветные холмы, где находят древние окаменелости.', 'мадыген мадиген геопарк цветные горы радужные баткен самаркандек сары тоо каньон окаменелости динозавр')];
 export const CATS = ['Горы', 'Озёра', 'История', 'Музеи', 'Парки', 'Базары', 'Сцена', 'Каньоны', 'Пляжи', 'Города'];
 const edge = () => Math.ceil(Math.max(...PLACES.map(p => p.km)) / 10) * 10; export let FAR = edge();
 // Старт сменился: пересчитываем расстояния на месте, страницу открывать заново не нужно
@@ -76,11 +79,11 @@ function rate(q) { // чем меньше, тем точнее; -1 не подх
   if (PLACES.some(p => one(p) >= 0)) return one;
   return p => { const h = words.filter(w => w.length > 2).map(w => hit(w, INDEX.get(p.id))); return h.includes(0) ? 9 : -1; }; // целиком не нашлось: хватит слова из названия
 }
-// Бишкек: отдельный раздел поиска и одна общая метка, пока на карте видна вся страна
+// Бишкек: отдельный раздел поиска и область на карте
 export const LAKE = 'Иссык-Куль', LAKE_BOX = [[75.95, 41.98], [79.05, 42.88]], CITY = 'Бишкек', CITY_BOX = [[74.566, 42.868], [74.642, 42.891]];
 export function find({ q = '', cat = '', max = FAR, saved = false }) {
   const r = rate(q);
-  return PLACES.filter(p => (!cat || (cat === CITY ? p.city : cat === LAKE ? p.lake : p.kind === cat)) && (max >= FAR || p.km <= max) && (!saved || isSaved(p.id)) && r(p) >= 0).sort((a, b) => r(a) - r(b) || a.km - b.km);
+  return PLACES.filter(p => (!cat || (cat === CITY ? areaOf(p) === 'city' : cat === LAKE ? areaOf(p) === 'lake' : AREAS.some(a => a.id === cat) ? areaOf(p) === cat : p.kind === cat)) && (max >= FAR || p.km <= max) && (!saved || isSaved(p.id)) && r(p) >= 0).sort((a, b) => r(a) - r(b) || a.km - b.km);
 }
 export const boundsOf = list => { const x = list.map(p => p.at[0]), y = list.map(p => p.at[1]); return [[Math.min(...x), Math.min(...y)], [Math.max(...x), Math.max(...y)]]; };
 
@@ -95,19 +98,34 @@ export function makePin(gl, map, p, onClick, later) {
   el.type = 'button'; el.className = 'pin wait'; el.setAttribute('aria-label', p.name); el.innerHTML = `<span><img ${later ? 'data-src' : 'src'}="img/p/${p.id}.webp" alt=""></span><b>${p.name}</b>`; el.onclick = onClick; box.append(el);
   new gl.Marker({ element: box, anchor: 'bottom', opacityWhenCovered: '1' }).setLngLat(p.at).addTo(map); return el;
 }
-// Где меткам тесно, менее важные превращаются в точки
-export function declutter(map, list, pins, chosen) {
-  const inCity = list.filter(p => p.city), wide = !!pins.city && inCity.length > 2 && map.getZoom() < 9.4 && !inCity.some(p => p.id === chosen), shown = [];
-  pins.city?.classList.toggle('under', !wide); if (wide) { const { x, y } = map.project(CITY_AT); shown.push({ x, y }); pins.city.querySelector('i').textContent = inCity.length; }
+// Области: издалека у каждой одна метка с числом мест, вблизи она раскрывается. at — где метка стоит на карте страны
+// Первый уровень деления страны: 7 областей и 2 города, Бишкек и Ош в области не входят
+const AREA = { atabeyit: 'chuy', boom: 'chuy', alaarcha: 'chuy', burana: 'chuy', suusamyr: 'chuy', chonkemin: 'chuy', sonkul: 'naryn', tashrabat: 'naryn', kolsuu: 'naryn', sarychelek: 'jalal', arslanbob: 'jalal', toktogul: 'jalal', sulayman: 'oshcity', uzgen: 'osh', tulparkul: 'osh', manasordo: 'talas', beshtash: 'talas', madygen: 'batken' };
+export const areaOf = p => AREA[p.id] || (p.city ? 'city' : 'lake'); // Боом входит в игру про озеро, но лежит в Чуйской области
+export const AREAS = [['city', tr(CITY), 'manas', [74.6038, 42.8766], CITY_BOX], ['lake', tr(LAKE), 'issykkul', [77.35, 42.3], LAKE_BOX, tt`Иссык-Кульская область`], ['chuy', tt`Чуй`, 'burana', [75.22, 42.52], 0, tt`Чуйская область`], ['naryn', tt`Нарын`, 'tashrabat', [75.65, 41.3], 0, tt`Нарынская область`], ['jalal', tt`Джалал-Абад`, 'sarychelek', [72.75, 41.7], 0, tt`Джалал-Абадская область`], ['oshcity', tt`Ош`, 'sulayman', [72.79, 40.53]], ['osh', tt`Ошская обл.`, 'tulparkul', [73.68, 40.1], 0, tt`Ошская область`], ['talas', tt`Талас`, 'manasordo', [71.95, 42.46], 0, tt`Таласская область`], ['batken', tt`Баткен`, 'madygen', [70.75, 39.82], 0, tt`Баткенская область`]]
+  .map(([id, name, img, at, box, full = name]) => { const list = PLACES.filter(p => areaOf(p) === id); return { id, name, full, img, at, list, box: box || boundsOf(list) }; });
+// С какого масштаба область целиком помещается на экран: оттуда и раскрываем
+const mercY = y => Math.log(Math.tan(Math.PI / 4 + y * Math.PI / 360)) / 2 / Math.PI;
+function opens(map, { id, box: [[a, b], [c, d]] }) {
+  if (id === 'city') return 9.4; const { clientWidth: w, clientHeight: h } = map.getContainer();
+  return Math.min(9, Math.log2(Math.min(Math.max(120, w - 125) / ((c - a) / 360), Math.max(120, h - 150) / (mercY(d) - mercY(b))) / 512)) - .3;
+}
+export const isOpen = (map, area) => map.getZoom() >= opens(map, area);
+// Где меткам тесно, менее важные превращаются в точки. only: показать лишь эти места, например остановки поездки. focus: открытая область, соседние остаются собранными
+export function declutter(map, list, pins, chosen, only, focus) {
+  const shown = [], shut = new Set();
+  if (pins.areas) for (const a of AREAS) {
+    const one = !only && !a.list.some(p => p.id === chosen) && map.getZoom() < opens(map, a) + (focus && focus !== a ? 1 : 0); if (one) { shut.add(a.id); const { x, y } = map.project(a.at); shown.push({ x, y }); }
+    pins.areas[a.id].classList.toggle('under', !one);
+  }
   for (const p of [...list].sort((a, b) => (b.id === chosen) - (a.id === chosen))) {
-    pins[p.id].classList.toggle('under', wide && p.city); if (wide && p.city) continue; const i = pins[p.id].querySelector('[data-src]'); if (i) { i.src = i.dataset.src; i.removeAttribute('data-src'); }
+    const under = shut.has(areaOf(p)) || !!only && !only.includes(p.id); pins[p.id].classList.toggle('under', under); if (under) continue; const i = pins[p.id].querySelector('[data-src]'); if (i) { i.src = i.dataset.src; i.removeAttribute('data-src'); }
     const { x, y } = map.project(p.at), tight = shown.some(s => Math.abs(s.x - x) < 46 && Math.abs(s.y - y) < 50);
     pins[p.id].classList.toggle('dot', tight); if (!tight) shown.push({ x, y });
   }
 }
-const CITY_AT = [74.6038, 42.8766];
-export function cityPin(gl, map, onClick) {
-  const n = PLACES.filter(p => p.city).length, el = makePin(gl, map, { id: 'manas', name: tr(CITY), at: CITY_AT }, onClick); el.classList.add('capital'); el.setAttribute('aria-label', tt`Бишкек, мест: ${n}`); el.firstChild.insertAdjacentHTML('beforeend', `<i aria-hidden="true">${n}</i>`); return el;
+export function areaPin(gl, map, a, onClick) {
+  const n = a.list.length, el = makePin(gl, map, { id: a.img, name: a.name, at: a.at }, onClick); el.classList.add('capital', 'a-' + a.id); el.setAttribute('aria-label', tt`${a.full}, мест: ${n}`); el.firstChild.insertAdjacentHTML('beforeend', `<i aria-hidden="true">${n}</i>`); return el;
 }
 // Подпись источников видна первые секунды, потом сворачивается в значок (правила OpenStreetMap это разрешают)
 export const foldCredits = map => setTimeout(() => { const c = map.getContainer().querySelector('.maplibregl-ctrl-attrib'); if (c && innerWidth < 860) { c.classList.remove('maplibregl-compact-show'); c.removeAttribute('open'); } }, 6000);
