@@ -3,6 +3,8 @@ import { PLACES, reDist, fromMe, CATS, FAR, find, CITY, LAKE, AREAS, areaOf } fr
 import { $, $$, CALM, say, suns, row, repaint, icon, esc, clearable } from './ui.js';
 import { places, hours, HOME, START, CITIES, kms, plan, tours, days, pack } from './trip.js';
 import { road } from './roads.js';
+import { SWIM, WATER } from './swim.js';
+import { eatFold } from './eat.js';
 import { openStart } from './start.js';
 import { unknown, stale, locate, reason, ASK } from './locate.js';
 
@@ -16,9 +18,9 @@ document.addEventListener('click', e => { if (e.target.closest('[data-reset]')) 
 addEventListener('saved', () => { if (state.saved) render(); });
 
 // Озеро большое, и берега у него разные: список делим, чтобы было проще выбрать, куда ехать
-const COAST = [[tt`Северный берег`, tt`Пляжи, катера и летние курорты. Сюда едут купаться.`, ['balykchy', 'tamchy', 'issykkul', 'cholpon', 'ruhordo', 'petro', 'semenov']],
-  [tt`Восточный край`, tt`Горы, ущелья и горячие источники. Удобно жить в Караколе и выезжать на день.`, ['pristan', 'karakol', 'trinity', 'karakolgorge', 'alakul', 'altynarashan', 'jetioguz', 'santash']],
-  [tt`Южный берег`, tt`Каньоны, водопады и солёное озеро. Здесь тише, чем на севере.`, ['saltlake', 'bokonbaevo', 'kajisay', 'skazka', 'tamgatash', 'barskoon']]];
+const COAST = [[tt`Северный берег`, tt`Пляжи, катера и летние курорты. Сюда едут купаться.`, ['balykchy', 'tamchy', 'issykkul', 'cholpon', 'ruhordo', 'petro', 'bosteri', 'semenov']],
+  [tt`Восточный край`, tt`Горы, ущелья и горячие источники. Удобно жить в Караколе и выезжать на день.`, ['pristan', 'karakol', 'malbazaar', 'trinity', 'karakolgorge', 'alakul', 'altynarashan', 'jetioguz', 'santash']],
+  [tt`Южный берег`, tt`Каньоны, водопады и солёное озеро. Здесь тише, чем на севере.`, ['saltlake', 'bokonbaevo', 'kajisay', 'skazka', 'tamgatash', 'barskoon', 'juuku']]];
 const coasts = list => { const rest = list.filter(p => !COAST.some(c => c[2].includes(p.id))); return COAST.map(([n, t, ids]) => { const l = list.filter(p => ids.includes(p.id)); return l.length ? `<div class="coast"><h3>${n}</h3><p class="mut">${t}</p></div>${l.map(p => row(p)).join('')}` : ''; }).join('') + rest.map(p => row(p)).join(''); };
 
 // Что на озере сейчас. Вода и сезон: travelto.ru, kaktus.media, лыжи: kgnomad.com
@@ -28,7 +30,8 @@ function season(d = new Date()) {
 }
 // Готовые поездки, где почти все остановки у озера: сначала короткие, зимой первыми лыжи
 const lakeTrips = () => { const near = PLACES.filter(p => areaOf(p) === 'lake').map(p => p.id); return tours(99).filter(t => { const n = t.ids.filter(x => near.includes(x)).length; return n && n >= t.ids.length - 1; }).sort((a, b) => !!b.ski - !!a.ski || a.days - b.days); };
-const lakeTop = () => `<p class="mut">${season()}</p><h3 class="go">${tt`Готовые поездки`}</h3><div class="strip">${lakeTrips().map(t => `<a class="tile" href="route.html#${pack(t.ids, false)}"><img src="img/s/${t.img || t.ids[0]}.webp" alt="" loading="lazy"><b>${t.name}</b><span>${days(t.days)}, ${tt`${kms(t.km)} км`}</span></a>`).join('')}</div>`;
+const lakeTop = () => `<p class="mut">${season()}</p><h3 class="go">${tt`Готовые поездки`}</h3><div class="strip">${lakeTrips().map(t => `<a class="tile" href="route.html#${pack(t.ids, false)}"><img src="img/s/${t.img || t.ids[0]}.webp" alt="" loading="lazy"><b>${t.name}</b><span>${days(t.days)}, ${tt`${kms(t.km)} км`}</span></a>`).join('')}</div>
+  <details class="fold" id="swims"${[5, 6, 7, 8].includes(new Date().getMonth()) ? ' open' : ''}><summary>${tt`Где купаться`}</summary><p class="mut">${WATER}</p>${Object.keys(SWIM).map(id => row(PLACES.find(p => p.id === id), SWIM[id][0])).join('')}</details>${eatFold()}`;
 
 function render() {
   const { q, cat, max, saved, all } = state, on = !!(q.trim() || cat || max < FAR || saved || all), list = find(state), region = !q.trim() && AREAS.find(a => a.id === ({ [CITY]: 'city', [LAKE]: 'lake' }[cat] || cat));

@@ -1,0 +1,24 @@
+// Дополнительные фото главных мест Иссык-Куля: img/m/<место>-2.webp и дальше. Первое фото остаётся прежним
+import { tt } from './i18n.js';
+export const PHOTOS = { // [подпись, автор и лицензия]
+  jetioguz: [[tt`Скала «Разбитое сердце»`, 'Ada Awa, CC BY-SA 2.0'], [tt`Скалы «Семь быков»`, 'Kalpak Travel, CC BY 2.0'], [tt`Юрта у красных скал`, 'Bruno Rijsman, CC BY 2.0']],
+  skazka: [[tt`Глиняные башни`, 'ThomasG, CC BY-SA 3.0'], [tt`За холмами видно озеро`, 'ThomasG, CC BY-SA 3.0'], [tt`Скала, похожая на замок`, 'Richard Mortel, CC BY 2.0']],
+  karakol: [[tt`Дунганская мечеть`, 'Nikolai Bulykin, CC BY-SA 4.0'], [tt`Угол крыши мечети`, 'Adam Harangozó, CC BY-SA 4.0'], [tt`Резьба по дереву`, 'Nikolai Bulykin, CC BY-SA 4.0']],
+  altynarashan: [[tt`Юрты в долине`, 'Adam Harangozó, CC BY-SA 4.0'], [tt`Долина сверху`, 'Adam Harangozó, CC BY-SA 4.0'], [tt`Река Арашан`, 'Aidar Em, CC BY-SA 4.0']],
+  barskoon: [[tt`Водопад Барскоон`, 'Arina Pan, CC BY-SA 4.0'], [tt`Памятник Гагарину`, 'Nastasya Liliya, CC BY-SA 4.0'], [tt`Река ниже водопада`, 'Arina Pan, CC BY-SA 4.0']],
+  alakul: [[tt`Озеро в ясный день`, 'Doron, CC BY-SA 3.0'], [tt`Палатки на берегу`, 'Bruno Rijsman, CC BY-SA 2.0'], [tt`У самой воды`, 'Bruno Rijsman, CC BY-SA 2.0']],
+  petro: [[tt`Горный козёл на камне`, 'Bgag, CC0'], [tt`Каменные изваяния`, 'Bgag, CC0'], [tt`Лошадь среди валунов`, 'Bgag, CC0']],
+  issykkul: [[tt`Яхты у Чолпон-Аты`, 'Thomas Depenbusch, CC BY 2.0'], [tt`Пляж на южном берегу`, 'Ninara, CC BY 2.0'], [tt`Чайки у причала`, 'Jaya govinda, CC BY-SA 4.0']],
+  trinity: [[tt`Вход в собор`, 'Bruno Rijsman, CC BY 2.0'], [tt`Купола собора`, 'Bruno Rijsman, CC BY 2.0']] };
+export const authors = (id, by) => [...new Set([by, ...(PHOTOS[id] || []).map(x => x[1])])].join('; ');
+export const shots = (id, first) => { const L = PHOTOS[id]; return L ? `<div class="shots" tabindex="0" role="group" aria-label="${tt`Фото, листайте вбок`}">${first}${L.map(([t], i) => `<img data-src="img/m/${id}-${i + 2}.webp" alt="${t}">`).join('')}</div><button type="button" class="ib on-photo turn prev" aria-label="${tt`Предыдущее фото`}" hidden>‹</button><button type="button" class="ib on-photo turn next" aria-label="${tt`Следующее фото`}">›</button><p class="shot-n" aria-live="polite"></p>` : first; };
+// Следующее фото грузим, только когда человек начал листать: на телефоне это экономит трафик
+export function leaf(hero) {
+  const box = hero.querySelector('.shots'); if (!box) return;
+  const all = [...box.children], n = all.length, note = hero.querySelector('.shot-n'), [prev, next] = hero.querySelectorAll('.turn'); let at = -1;
+  const load = i => { const m = all[i]; if (m?.dataset.src) { m.src = m.dataset.src; delete m.dataset.src; } };
+  const go = i => { load(i); box.scrollTo({ left: i * box.clientWidth, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); };
+  const look = () => { const i = Math.min(n - 1, Math.round(box.scrollLeft / (box.clientWidth || 1))); if (box.scrollLeft > 4) { load(i); load(i + 1); } if (i === at) return; at = i; prev.hidden = !i; next.hidden = i === n - 1; note.innerHTML = `${i ? `<b>${all[i].alt}</b> ` : ''}${tt`${i + 1} из ${n}`}`; };
+  for (const e of ['touchstart', 'pointerenter', 'focus']) box.addEventListener(e, () => load(at + 1), { passive: true });
+  box.addEventListener('scroll', look, { passive: true }); prev.onclick = () => go(at - 1); next.onclick = () => go(at + 1); look();
+}

@@ -59,7 +59,10 @@ export const STAMP = {
   beshtash: ['M4 34l12-16 7 8 9-16 10 14 5-5 9 15M8 34h44M10 42q5-4 10 0t10 0 10 0 10 0M18 50q4-3 8 0t8 0 8 0', 'tri', 'b', 3],
   madygen: ['M4 22q10-10 20-4t18-4q8-2 14 4M4 31q10-9 20-3t18-4q8-2 14 4M4 40q10-8 20-2t18-4q8-2 14 4M4 50q10-8 20-2t18-4q8-2 14 4M46 6a4 4 0 100 .1', 'rect', 'r', 8],
   tamgatash: ['M10 49q-5-22 7-31 13-11 27-1 12 11 7 32zM19 27h22M24 27v9q4 5 8 0v-9M37 27v13M19 45q5-4 10 0t10 0', 'rect', 'r', 1.5],
-  kajisay: ['M42 8a7 7 0 100 .1M4 34l12-13 8 8 9-14 11 13 4-4 8 10M6 42q6-5 12 0t12 0 12 0 12 0M12 50q5-4 9 0t9 0 9 0 9 0', 'circle', 'b', 3.5] };
+  kajisay: ['M42 8a7 7 0 100 .1M4 34l12-13 8 8 9-14 11 13 4-4 8 10M6 42q6-5 12 0t12 0 12 0 12 0M12 50q5-4 9 0t9 0 9 0 9 0', 'circle', 'b', 3.5],
+  bosteri: ['M38 8a13 13 0 100 26 13 13 0 000-26zM38 8v26M25 21h26M29 12l18 18M47 12L29 30M38 21l-7 19M38 21l7 19M6 46q6-5 12 0t12 0 12 0 12 0M12 53q5-4 9 0t9 0 9 0 9 0', 'circle', 'r', 3],
+  malbazaar: ['M16 22q-9-1-9-11 5 5 13 6h20q8-1 13-6 0 10-9 11M18 18q-2 16 6 24h12q8-8 6-24M24 42q-2 9 6 9t6-9M24 28h1M35 28h1M27 46h1M32 46h1', 'oval', 'g', 1],
+  juuku: ['M4 46V34q4-14 14-18t18 2q10 4 12 14l8 6v8zM10 32l28-10M9 39l38-12M22 46l28-10M8 53q6-4 11 0t11 0 11 0 11 0', 'rect', 'r', 4] };
 export const INK = { light: { b: '#1A4CB5', r: '#C2304C', g: '#1F6B4A' }, dark: { b: '#8FB4FF', r: '#FF9DB0', g: '#7FD0A8' } };
 const SHORT = { beshtash: tt`Беш-Таш`, semenov: tt`Семёновка`, petro: tt`Петроглифы`, uzgen: tt`Узген`, manas: tt`Манас`, opera: tt`Опера и балет`, mosque: tt`Мечеть`, erkindik: tt`Эркиндик`, frunze: tt`Дом Фрунзе`, cathedral: tt`Собор`, alamedin: tt`Аламедин`, boom: tt`Боом`, pristan: tt`Пристань`, trinity: tt`Собор`, karakolgorge: tt`Каракольское` };
 const FORM = { circle: k => `<circle cx="80" cy="80" r="${74 - k}"/>`, oval: k => `<ellipse cx="80" cy="80" rx="${78 - k}" ry="${62 - k}"/>`, rect: k => `<rect x="${4 + k}" y="${16 + k}" width="${152 - 2 * k}" height="${128 - 2 * k}" rx="${10 - k}"/>`, arch: k => `<path d="M${14 + k} ${152 - k}V74Q${14 + k} ${8 + k} 80 ${8 + k}T${146 - k} 74V${152 - k}z"/>`, tri: k => `<path d="M80 ${4 + k * 1.5}L${156 - k} 62L${132 - k} ${152 - k}H${28 + k}L${4 + k} 62z"/>` };

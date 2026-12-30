@@ -1,0 +1,15 @@
+// Что попробовать на Иссык-Куле. Сверено 30.12.2026. Рыбу из озера не советуем: её лов и продажа запрещены до 21.07.2029
+import { tt } from './i18n.js';
+export const EAT = [ // [блюдо, что это и где, цена, ссылка: место или адрес, надпись ссылки]
+  ['ashlan', tt`Ашлян-фу`, tt`Холодный острый суп с лапшой и крахмальным желе, главное блюдо Каракола. Ищите ряд ашлян-фу у рынка Бугу, из кафе там чаще всего хвалят «У Саиды». Берите к нему жареный пирожок.`, tt`70–150 сомов`],
+  ['dinner', tt`Дунганский ужин`, tt`Восемь домашних блюд и рассказ хозяев в селе у Каракола. Ашлян-фу учат готовить самому. Нужна группа от четырёх человек и запись заранее.`, tt`от 1600 сомов с человека`, 'https://destinationkarakol.com/tours/cultural-tours/dungan-village-family-dinner/', tt`Записаться на ужин`],
+  ['lagman', tt`Лагман`, tt`Тянутая лапша с мясом и овощами. Бывает с бульоном, а босо лагман обжаривают. В Караколе его подают во многих кафе.`],
+  ['trout', tt`Форель с фермы`, tt`На северном берегу, восточнее Ананьево, есть форелевая ферма «Ала Балык» с кафе. Стол бронируйте заранее.`, tt`около 1800 сомов за килограмм на углях`, 'https://2gis.kg/bishkek/firm/70000001033302661', tt`Ферма в 2ГИС`],
+  ['kymyz', tt`Кумыс`, tt`Кислое кобылье молоко, немного хмельное. Свежий бывает с мая по сентябрь на горных пастбищах. Начните с половины пиалы.`],
+  ['tea', tt`Облепиховый чай`, tt`Облепиха растёт вокруг всего озера. Чай из неё подают в кафе Каракола.`, tt`около 350 сомов за большой чайник`]];
+export const FISH = tt`Рыбу, пойманную в самом озере, сейчас нельзя ни продавать, ни покупать: запрет действует до июля 2029 года. Спрашивайте форель с фермы.`;
+const SRC = [['Destination Karakol', 'https://destinationkarakol.com/food-drink/kyrgyz-food/'], [tt`Кабар`, 'https://ru.kabar.kg/news/turisticheskij-karakol-krasivo-atmosferno-nedorogo/'], ['Megan Starr', 'https://www.meganstarr.com/karakol-travel-guide/'], ['Kaktus.media', 'https://kaktus.media/doc/550007_v_issyk_kyle_i_son_kyle_vveden_moratoriy_na_promyslovyy_vylov_ryby_na_tri_goda.html']];
+export const eatFold = () => `<details class="fold" id="eats"><summary>${tt`Что попробовать`}</summary><dl>${EAT.map(([, n, t, som, u, b]) => `<div><dt>${n}</dt><dd>${t}${som ? ` <b>${som[0].toUpperCase() + som.slice(1)}.</b>` : ''}${u ? ` <a href="${u}" target="_blank" rel="noopener">${b}</a>` : ''}</dd></div>`).join('')}</dl><p class="mut small">${FISH}</p><p class="mut small">${tt`Источники:`} ${SRC.map(([n, u]) => `<a href="${u}" target="_blank" rel="noopener">${n}</a>`).join(', ')}</p></details>`;
+const say = id => { const [, n, t, som] = EAT.find(x => x[0] === id); return `${n}. ${t}${som ? ` ${som[0].toUpperCase() + som.slice(1)}.` : ''}`; };
+export const eatSay = s => /рыб|форел|чебак|чебач/.test(s) ? [say('trout'), FISH] : /ашл/.test(s) ? [say('ashlan')] : /дунган\S* (ужин|кухн|еда|блюд)/.test(s) ? [say('dinner'), say('ashlan')] : /кумыс|кымыз/.test(s) ? [say('kymyz')] : /облепих/.test(s) ? [say('tea')] : /лагман/.test(s) ? [say('lagman')] : null;
+export const eatLake = () => [say('ashlan'), say('trout')];

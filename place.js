@@ -13,6 +13,9 @@ import { lake, LAKE_ALL, RING } from './lake.js';
 import { bus, showBus } from './transit.js';
 import { stamps, STAMP, INK, stampSvg, putStamp, onSpot, blurry, where, between, dateOf } from './stamps.js';
 import { sunTimes, hm } from './sun.js';
+import { swimBox, SWIM_SRC } from './swim.js';
+import { priceBox, PRICE_SRC } from './price.js';
+import { shots, leaf, authors } from './photos.js';
 import { party } from './party.js';
 import { CITY_GAMES, surprised, surprise, check } from './surprise.js';
 
@@ -23,16 +26,16 @@ function open() {
   const g = GUIDE[p.id], r = road(HOME, p.id), near = PLACES.filter(x => x !== p).sort((a, b) => road(p.id, a.id).min - road(p.id, b.id).min).slice(0, 3);
   document.title = p.name + tt`, Сапар`; seen(p.id); scrollTo(0, 0); 
   $('#page').innerHTML = `
-  <div class="hero"><img src="img/${p.id}.webp" alt="${p.name}" style="object-position:${g.where}"><div class="bar"><button type="button" class="ib on-photo" id="back" aria-label="${tt`Назад`}">${icon('back')}</button><button type="button" class="ib on-photo" id="share" aria-label="${tt`Поделиться`}">${icon('share')}</button>${saveBtn(p).replace('class="save"', 'class="save ib on-photo"')}</div></div>
+  <div class="hero">${shots(p.id, `<img src="img/${p.id}.webp" alt="${p.name}" style="object-position:${g.where}">`)}<div class="bar"><button type="button" class="ib on-photo" id="back" aria-label="${tt`Назад`}">${icon('back')}</button><button type="button" class="ib on-photo" id="share" aria-label="${tt`Поделиться`}">${icon('share')}</button>${saveBtn(p).replace('class="save"', 'class="save ib on-photo"')}</div></div>
   <div class="lead"><h1>${p.name}</h1>${r.km < 1 ? `<p class="mut">${p.cat}${land(p)}. ${HOME === 'bishkek' ? tt`В центре Бишкека` : tt`Совсем рядом с вами`}.</p>` : `${sum(kms(r.km))}<p class="mut">${p.cat}${land(p)}. ${tt`${START.from} по дороге, около ${hours(r.min)}`}</p>`}<button type="button" class="link from-me" data-start>${START.t ? tt`Другой старт` : tt`Посчитать от меня`}</button>
     <div class="calm"><a href="live.html#${p.id}">${icon('car', 24)}<span>${tt`Доехать`}</span></a><a href="map.html#${p.id}">${icon('map', 24)}<span>${tt`На карте`}</span></a>${talk ? `<button type="button" id="listen">${icon('play', 24, 'currentColor')}<span>${tt`Послушать`}</span></button>` : ''}</div></div>
   <div class="leaf"><div><section><h2>${tt`Погода`}</h2><div id="w" class="mut">${tt`Загружаю прогноз`}</div><p class="mut small dawn">${icon('sun', 20)}${tt`Рассвет ${hm(sunTimes(p.at).rise)}, закат ${hm(sunTimes(p.at).set)}`}</p></section>
   <section><button type="button" class="box win" id="been">${stampPic(p.id)}<span>${stampText(p.id)}</span>${icon('fwd', 18)}</button><button type="button" class="box" id="sur" hidden></button></section>
-  <section><h2>${tt`Полезно знать`}</h2><dl>${g.facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}<div><dt>${tt`Что взять`}</dt><dd>${g.wear}</dd></div></dl></section>
-  <section class="folds"><details class="fold"><summary>${tt`Рассказ о месте`}</summary><div id="story">${g.story.map(t => `<p>${t}</p>`).join('')}</div></details>${bus(p.id) ? `<details class="fold"><summary>${tt`Как доехать без машины`}</summary><div id="bus"></div></details>` : ''}<details class="fold"><summary>${tt`Откуда сведения`}</summary><ul class="src">${g.src.map(([n, u]) => `<li><a href="${u}" target="_blank" rel="noopener">${n}</a></li>`).join('')}</ul><p class="mut small">${tt`Цены, часы работы и дороги меняются. Проверьте их перед выездом.`}</p><p class="mut small" style="margin-top:8px">${tt`Фото: ${g.by}, Wikimedia Commons`}</p></details></section></div>
+  ${priceBox(p.id)}${swimBox(p.id)}<section><h2>${tt`Полезно знать`}</h2><dl>${g.facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}<div><dt>${tt`Что взять`}</dt><dd>${g.wear}</dd></div></dl></section>
+  <section class="folds"><details class="fold"><summary>${tt`Рассказ о месте`}</summary><div id="story">${g.story.map(t => `<p>${t}</p>`).join('')}</div></details>${bus(p.id) ? `<details class="fold"><summary>${tt`Как доехать без машины`}</summary><div id="bus"></div></details>` : ''}<details class="fold"><summary>${tt`Откуда сведения`}</summary><ul class="src">${[...g.src, ...(PRICE_SRC[p.id] || []), ...(SWIM_SRC[p.id] || [])].map(([n, u]) => `<li><a href="${u}" target="_blank" rel="noopener">${n}</a></li>`).join('')}</ul><p class="mut small">${tt`Цены, часы работы и дороги меняются. Проверьте их перед выездом.`}</p><p class="mut small" style="margin-top:8px">${tt`Фото: ${authors(p.id, g.by)}, Wikimedia Commons`}</p></details></section></div>
   <div><section><h2>${tt`Где это`}</h2><div class="minimap"><div id="map"></div></div></section>
   <section><h2>${tt`Ближе всего по дороге`}</h2>${near.map(x => { const d = road(p.id, x.id); return row(x, tt`${kms(d.km)} км, ${hours(d.min)}`); }).join('')}</section></div></div><div id="trip-bar"></div>`;
-  bar(p); extra(p);
+  bar(p); extra(p); leaf($('.hero'));
   if (bus(p.id)) showBus($('#bus'), p.id);
   suns(); $('#been').onclick = () => been(p); $('#back').onclick = back; $('#share').onclick = () => share(p.name + tt`, гид Сапар`); if (talk) $('#listen').onclick = () => { if (reading) return hush(); $('#story').parentNode.open = true; read(p); };
   weather(p.at, g.alt).then(w => { if (location.hash.slice(1) !== p.id) return; $('#w').className = ''; $('#w').innerHTML = `<div id="sky"><strong>${deg(w.now)}</strong><span>${w.sky[0].toUpperCase() + w.sky.slice(1)}<br><span class="mut">${tt`ветер ${Math.round(w.wind)} м/с`}</span></span></div><ul class="fore">${w.days.map(d => `<li><b>${d.name}</b>${deg(d.max)} <span>${deg(d.min)}</span><span>${d.sky === tt`переменная облачность` ? tt`местами облака` : d.sky}</span></li>`).join('')}</ul><p class="mut small" style="margin-top:10px">${tt`Прогноз: MET Norway`}</p>`; }).catch(() => { $('#w').textContent = tt`Прогноз не загрузился. Проверьте интернет.`; });
