@@ -15,10 +15,16 @@ try { state = { ...EMPTY, ...JSON.parse(store.get('sapar.find')) }; } catch { }
 document.addEventListener('click', e => { if (e.target.closest('[data-reset]')) { state = { ...EMPTY }; $('#q').value = ''; cross(); hints(false); render(); } });
 addEventListener('saved', () => { if (state.saved) render(); });
 
+// Озеро большое, и берега у него разные: список делим, чтобы было проще выбрать, куда ехать
+const COAST = [[tt`Северный берег`, tt`Пляжи, катера и летние курорты. Сюда едут купаться.`, ['balykchy', 'tamchy', 'issykkul', 'cholpon', 'ruhordo', 'petro', 'semenov']],
+  [tt`Восточный край`, tt`Горы, ущелья и горячие источники. Удобно жить в Караколе и выезжать на день.`, ['pristan', 'karakol', 'trinity', 'karakolgorge', 'alakul', 'altynarashan', 'jetioguz', 'santash']],
+  [tt`Южный берег`, tt`Каньоны, водопады и солёное озеро. Здесь тише, чем на севере.`, ['saltlake', 'bokonbaevo', 'kajisay', 'skazka', 'tamgatash', 'barskoon']]];
+const coasts = list => { const rest = list.filter(p => !COAST.some(c => c[2].includes(p.id))); return COAST.map(([n, t, ids]) => { const l = list.filter(p => ids.includes(p.id)); return l.length ? `<div class="coast"><h3>${n}</h3><p class="mut">${t}</p></div>${l.map(p => row(p)).join('')}` : ''; }).join('') + rest.map(p => row(p)).join(''); };
+
 function render() {
-  const { q, cat, max, saved, all } = state, on = !!(q.trim() || cat || max < FAR || saved || all), list = find(state), region = !q.trim() && AREAS.find(a => a.id === cat);
+  const { q, cat, max, saved, all } = state, on = !!(q.trim() || cat || max < FAR || saved || all), list = find(state), region = !q.trim() && AREAS.find(a => a.id === ({ [CITY]: 'city', [LAKE]: 'lake' }[cat] || cat));
   $('#results').hidden = !on; $('#story').hidden = on;
-  if (on) { $('#count').textContent = all && list.length === PLACES.length ? tt`Все места` : region && list.length ? `${region.full}, ${places(list.length)}` : list.length ? (`${tt`Нашлось`} `) + places(list.length) : tt`Ничего`; $('#count').classList.toggle('hidden', !list.length); $('#rows').innerHTML = list.map(p => row(p)).join(''); $('#none').hidden = !!list.length; }
+  if (on) { $('#count').textContent = all && list.length === PLACES.length ? tt`Все места` : region && list.length ? `${cat === LAKE ? region.name : region.full}, ${places(list.length)}` : list.length ? (`${tt`Нашлось`} `) + places(list.length) : tt`Ничего`; $('#count').classList.toggle('hidden', !list.length); $('#rows').innerHTML = cat === LAKE && !q.trim() ? coasts(list) : list.map(p => row(p)).join(''); $('#none').hidden = !!list.length; }
   $$('#chips button').forEach(b => b.setAttribute('aria-pressed', b.value === cat)); $('#open').classList.toggle('on', max < FAR || saved);
   $('#max').value = max; $('#only').checked = saved; $('#maxl').textContent = max < FAR ? tt`Не дальше ${max} км ${lc(START.from)} по дороге` : tt`Любое расстояние`;
   $('#apply').textContent = list.length ? tt`Показать ${places(list.length)}` : tt`Ничего не нашлось`;

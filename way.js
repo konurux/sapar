@@ -11,7 +11,7 @@ export const STOPS = [
   ['balykchy', N, tt`Серебристый чебачок`, tt`Рыбалка`], ['tamchy', N, tt`Капля озера`, tt`Угадай высоту`], ['cholpon', N, tt`Камень с козлом`, tt`Найди пару`], ['semenov', N, tt`Подкова`, tt`Вопросы кочевника`], ['ananyevo', N, tt`Спелое яблоко`, tt`Правда или выдумка`],
   ['tyup', E, tt`Ветка облепихи`, tt`Угадай глубину`], ['pristan', E, tt`Компас`, tt`Вопросы путешественника`], ['karakol', E, tt`Пиала ашлян-фу`, tt`Собери суп`], ['jetioguz', E, tt`Красный бык`, tt`Запомни быков`],
   ['barskoon', S, tt`Фляга с водопада`, tt`Вопросы у водопада`], ['tamga', S, tt`Камень с письменами`, tt`Собери слово`], ['skazka', S, tt`Глиняная башня`, tt`Эхо каньона`], ['kajisay', S, tt`Кристалл соли`, tt`Правда или выдумка`], ['bokonbaevo', S, tt`Перо беркута`, tt`Вопросы беркутчи`]
-].map(([id, side, find, game], i) => { const s = SHORES.find(x => x.id === id), p = !s && byId(id); return { id, i, side, find, game, place: byId(id)?.id, name: (s || p)?.name || tt`Боконбаево`, at: (s || p)?.at || [76.9977, 42.1158], near: p ? STAMP[id][3] : 5, spot: SPOT[i], km: LEGS[i][1] }; });
+].map(([id, side, find, game], i) => { const s = SHORES.find(x => x.id === id), p = !s && byId(id); return { id, i, side, find, game, place: id === 'tamga' ? 'tamgatash' : byId(id)?.id, name: (s || p)?.name || tt`Боконбаево`, at: (s || p)?.at || [76.9977, 42.1158], near: p ? STAMP[id][3] : 5, spot: SPOT[i], km: LEGS[i][1] }; });
 export const MAX = STOPS.length * 3;
 
 export function way() {
