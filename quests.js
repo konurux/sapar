@@ -6,10 +6,11 @@ import { byId, plan } from './trip.js';
 import { stamps, between, TASKS } from './stamps.js';
 import { GUIDE } from './guide.js';
 import { lake, LAKE_ALL } from './lake.js';
+import { way, STOPS, MAX } from './way.js';
 import { icon } from './icons.js';
 
 // Шаг: s штамп места, t задание из паспорта, a дело в приложении [что считаем, сколько, что сделать, куда нажать]
-const R = '#B3202C', B = '#0B5E9E', G = '#1F6B4A', Y = '#FFC42E', W = '#fff';
+const R = '#C2304C', B = '#1A4CB5', G = '#1F6B4A', Y = '#FFC42E', W = '#fff';
 export const QUESTS = [
   { id: 'prep', name: tt`Сборы в дорогу`, text: tt`Весь квест можно пройти из дома.`, ink: [B, Y], steps: [['a', 'saved', 3, tt`Сохранить 3 места`, 'index.html'], ['a', 'asked', 1, tt`Задать вопрос Нуру`, 'ask.html'], ['a', 'trips', 1, tt`Собрать и сохранить маршрут`, 'pick.html'], ['a', 'talk', 5, tt`Открыть крупно 5 фраз в разговорнике`, 'tools.html#talk'], ['a', 'game', 8, tt`Угадать 8 мест из 10 по фото`, '#game']] },
   { id: 'city', name: tt`День в Бишкеке`, text: tt`Главная площадь, парк, базар и сытный обед.`, ink: [R, W], steps: [['s', 'manas'], ['s', 'museum'], ['s', 'oak'], ['s', 'victory'], ['s', 'finearts'], ['s', 'bazaar'], ['t', 'bargain'], ['t', 'besh']] },
@@ -30,6 +31,12 @@ export const AWARDS = [
   ['city', tt`Свой в Бишкеке`, tt`Штампы 10 мест столицы.`, 'home', R, 'city', 10],
   ['lakes', tt`Озёрная душа`, tt`Штампы всех ${LAKES} озёр.`, 'wave', B, 'lakes', LAKES],
   ['keeper', tt`Хранитель озера`, tt`Собрать золотой штамп Иссык-Куля: восемь берегов, рассвет и закат у воды.`, 'wave', R, 'lake', LAKE_ALL],
+  ['fish', tt`Рыбак из Балыкчы`, tt`Поймать 14 рыб за одну рыбалку в игре «Вокруг Иссык-Куля».`, 'fish', B, 'fish', 14],
+  ['north', tt`Северный берег`, tt`Пройти в игре пять станций от Балыкчы до Ананьева.`, 'wave', G, 'way', 5],
+  ['loop', tt`Круг замкнут`, tt`Пройти в игре все 14 станций вокруг Иссык-Куля.`, 'ring', R, 'way', STOPS.length],
+  ['bag', tt`Полный куржун`, tt`Собрать в игре все 42 звезды.`, 'bag', Y, 'waystars', MAX],
+  ['find', tt`Первое золото`, tt`Приехать на любую станцию игры и получить золотую находку.`, 'gem', Y, 'golds', 1],
+  ['shore', tt`Золотой берег`, tt`Получить на месте все 14 золотых находок вокруг Иссык-Куля.`, 'gem', R, 'golds', STOPS.length],
   ['high', tt`Выше 3000`, tt`Побывать во всех местах выше 3000 метров: ${HIGH.map(x => byId(x).name).join(', ')}.`, 'peak', G, 'high', HIGH.length],
   ['span', tt`От края до края`, tt`Штампы в двух местах, между которыми 450 км по прямой.`, 'route', R, 'span', 450, tt`км`],
   ['early', tt`Ранняя пташка`, tt`Получить штамп на месте до 7 утра.`, 'sun', R, 'early', 1],
@@ -53,7 +60,7 @@ function live() { // достигнутое не пропадает, если п
 const stepOn = (s, f) => s[0] === 's' ? !!f.st[s[1]] : s[0] === 't' ? !!f.tk[s[1]] || (s[1] === 'stone' && !!f.st.petro) : f[s[1]] >= s[2];
 export function facts() {
   const st = stamps(), ids = Object.keys(st).filter(byId), tk = get('tasks', {}), on = ids.filter(x => st[x].gps), when = x => new Date(st[x].t), f = { ...live(), st, tk };
-  f.stamps = ids.length; f.lake = lake().n; f.gps = on.length; f.city = ids.filter(x => byId(x).city).length; f.cats = new Set(ids.map(x => byId(x).kind)).size; f.lakes = ids.filter(x => byId(x).kind === 'Озёра').length; f.high = ids.filter(x => HIGH.includes(x)).length;
+  f.stamps = ids.length; f.lake = lake().n; { const w = way(); f.way = Object.keys(w.star).length; f.waystars = w.stars; f.golds = w.golds; f.fish = get('fish', 0); } f.gps = on.length; f.city = ids.filter(x => byId(x).city).length; f.cats = new Set(ids.map(x => byId(x).kind)).size; f.lakes = ids.filter(x => byId(x).kind === 'Озёра').length; f.high = ids.filter(x => HIGH.includes(x)).length;
   f.span = Math.round(top(ids.flatMap(a => ids.map(b => between(byId(a).at, byId(b).at))))); f.early = on.filter(x => { const h = when(x).getHours(); return h >= 3 && h < 7; }).length; f.winter = on.filter(x => [11, 0, 1].includes(when(x).getMonth())).length;
   f.tasks = TASKS.filter(t => stepOn(['t', t[0]], f)).length; f.q = Object.fromEntries(QUESTS.map(q => [q.id, q.steps.map(s => stepOn(s, f))])); f.quests = QUESTS.filter(q => f.q[q.id].every(Boolean)).length; return f;
 }
@@ -75,13 +82,13 @@ export function rug(f, fresh = []) {
   return `<svg viewBox="0 0 328 328" role="img" aria-label="${tt`Ваш шырдак, готово узоров: ${f.quests} из ${QUESTS.length}`}"><g fill="${edge}">${[0, 90, 180, 270].map(a => `<path d="${teeth}" transform="rotate(${a} 164 164)"/>`).join('')}</g>${QUESTS.map((q, i) => { const x = 14 + i % 3 * 100, y = 14 + Math.floor(i / 3) * 100; return `<g data-q="${q.id}" class="${fresh.includes(q.id) ? 'sewn' : ''}">${patch(q, share(q, f), x, y)}<path d="M${x} ${y}h100v100h-100z" fill="none" stroke="var(--bg)" stroke-width="3"/></g>`; }).join('')}</svg>`;
 }
 const RAYS = Array.from({ length: 40 }, (_, i) => `<path d="M-2.4 -37L0 ${i % 2 ? -50 : -57}L2.400 -37z" transform="rotate(${i * 9})"/>`).join('');
-const OWN = { wave: 'M3 9q3-3 6 0t6 0 6 0M3 15q3-3 6 0t6 0 6 0', peak: 'M3 19L10 6l4 7 2-3 5 9zM8 10l2 2 2-2', snow: 'M12 3v18M4.200 7.500l15.600 9M19.800 7.500l-15.600 9M9.500 4.500L12 7l2.500-2.500M9.500 19.500L12 17l2.500 2.500' };
-const COIN = { [B]: ['#1B6E96', '#0F4A68'], [R]: ['#C62631', '#8E1721'], [G]: ['#2C7F58', '#195539'], [Y]: ['#FFC93C', '#C98F0B'] };
+const OWN = { fish: 'M3 12q7-8 14 0-7 8-14 0zM17 12l4-4v8zM7.500 11.500v.1', ring: 'M12 4a8 8 0 108 8M20 4v5h-5M8.500 13q1.700-1.700 3.500 0t3.500 0', bag: 'M4 6h16v5H4zM5 11l1 9h4l1-9M13 11l1 9h4l1-9', gem: 'M7 5h10l4 5-9 10L3 10zM3 10h18M9 10l3 9 3-9', wave: 'M3 9q3-3 6 0t6 0 6 0M3 15q3-3 6 0t6 0 6 0', peak: 'M3 19L10 6l4 7 2-3 5 9zM8 10l2 2 2-2', snow: 'M12 3v18M4.200 7.500l15.600 9M19.800 7.500l-15.600 9M9.500 4.500L12 7l2.500-2.500M9.500 19.500L12 17l2.500 2.500' };
+const COIN = { [B]: ['#2B62CF', '#0F2F78'], [R]: ['#D04562', '#8F1F38'], [G]: ['#2C7F58', '#195539'], [Y]: ['#FFC93C', '#C98F0B'] };
 const STAR = Array.from({ length: 16 }, (_, i) => { const t = i * Math.PI / 8, l = i % 2 ? 43.5 : 56; return `${(l * Math.sin(t)).toFixed(1)} ${(-l * Math.cos(t)).toFixed(1)}`; }).join('L'), star = (y, c, k = 1) => `<path d="M${STAR}z" transform="translate(0 ${y}) scale(${k})" fill="${c}" stroke="${c}" stroke-width="3" stroke-linejoin="round"/>`;
 export function medal(a, on) { // восьмиконечный узор с лучами флага, закрытый с замком
   const [c, edge] = COIN[a.color], g = OWN[a.glyph] ? `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${OWN[a.glyph]}"/></svg>` : icon(a.glyph);
   if (!on) return `<svg class="medal" viewBox="-60 -60 120 120" aria-hidden="true">${star(-1, 'var(--rim)')}${star(-1, 'var(--coin)', .88)}<g transform="translate(0 -1)" fill="none" stroke="var(--key)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="-13" y="-4" width="26" height="20" rx="5"/><path d="M-7.500 -4v-5a7.500 7.500 0 0115 0v5M0 4v4"/></g></svg>`;
-  return `<svg class="medal on" viewBox="-60 -60 120 120" aria-hidden="true">${star(-1, edge)}${star(-1, c, .88)}<g transform="translate(0 -1) scale(.7)"><g class="rays" fill="#fff" opacity=".42">${RAYS}</g></g><circle r="27" cy="-1" fill="${c}"/><g transform="translate(-19 -20) scale(1.583)" style="color:${a.color === Y ? '#10263B' : '#fff'}">${g}</g></svg>`;
+  return `<svg class="medal on" viewBox="-60 -60 120 120" aria-hidden="true">${star(-1, edge)}${star(-1, c, .88)}<g transform="translate(0 -1) scale(.7)"><g class="rays" fill="#fff" opacity=".42">${RAYS}</g></g><circle r="27" cy="-1" fill="${c}"/><g transform="translate(-19 -20) scale(1.583)" style="color:${a.color === Y ? '#0D2049' : '#fff'}">${g}</g></svg>`;
 }
 
 /* Поздравления на любой странице */

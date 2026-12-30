@@ -10,12 +10,12 @@
 
 /* браузер подсвечивал каждое нажатие синим, отклик даём сами */
 html{-webkit-tap-highlight-color:transparent}:is(button,a.btn,a.main,a.soft,.dots>a,nav.quick>a,label.btn):active{filter:brightness(.92)}
-:root{color-scheme:light;--page:#E8EFF1;--bg:#fff;--ac:#C62631;--acink:#fff;--hot:#B71F2B;--ink:#10263B;--mut:#50616E;--line:#CBD7DD;--soft:#E8EFF1;--red:#B71F2B;--lake:#0F5468;--land:#E8EDDF;--tint:#D9EBF0;--out:cubic-bezier(.2,.8,.2,1);--head:'Fira Sans Condensed','Golos Text',sans-serif}
-:root[data-theme=dark]{color-scheme:dark;--page:#0B1F33;--bg:#122F49;--ac:#D2353F;--hot:#FFC93C;--ink:#F3F7FA;--mut:#A9BCCB;--line:#2C4D68;--soft:#1D4160;--red:#FF9A9E;--lake:#0F6077;--land:#1D2A2C;--tint:#184A60}
+:root{color-scheme:light;--page:#E1ECF9;--bg:#fff;--ac:#1A4CB5;--acink:#fff;--hot:#1A4CB5;--ink:#0D2049;--mut:#4A5B7F;--line:#CBD9EE;--soft:#EBF2FC;--red:#C2304C;--lake:#0F2F78;--land:#E2EDE4;--tint:#FFE4D5;--apr:#FFC4A3;--out:cubic-bezier(.2,.8,.2,1);--head:'Onest','Golos Text',sans-serif}
+:root[data-theme=dark]{color-scheme:dark;--page:#081733;--bg:#0F2450;--ac:#3767D9;--hot:#FFC4A3;--ink:#F1F5FD;--mut:#AABADB;--line:#2A437C;--soft:#1A3469;--red:#FF9DB0;--lake:#1D479F;--land:#1B2B3A;--tint:#24407F}
 /* метки */
 .pin{position:relative;display:block;padding:0}
 .pin>span{display:block;padding-bottom:7px;transform-origin:50% 100%;transition:transform .45s var(--out),opacity .3s}
-.pin img{display:block;width:50px;height:50px;object-fit:cover;border:3px solid #fff;border-radius:11px;box-shadow:0 1px 5px rgba(15,30,45,.45)}
+.pin img{display:block;width:50px;height:50px;object-fit:cover;border:3px solid #fff;border-radius:50%;box-shadow:0 1px 5px rgba(15,30,45,.45)}
 .pin>span::after{content:'';position:absolute;left:50%;bottom:0;margin-left:-7px;border:7px solid transparent;border-bottom:0;border-top-color:#fff}
 .pin.wait>span{transform:scale(0)}
 .pin.on>span{transform:scale(1.5)}.pin.dim>span{transform:scale(.72);opacity:.75}
@@ -29,7 +29,7 @@ html{-webkit-tap-highlight-color:transparent}:is(button,a.btn,a.main,a.soft,.dot
 .pin.capital b{opacity:1;background:var(--ac);color:#fff;font-size:14px}.pin.capital i{position:absolute;right:-6px;top:-6px;min-width:26px;height:26px;padding:0 6px;border-radius:13px;background:#FFC93C;color:#17212B;font:600 14px/26px 'Golos Text',system-ui,sans-serif;text-align:center}
 /* Нур: круглая кнопка помощника */
 #nur{position:fixed;z-index:3;right:calc(14px + env(safe-area-inset-right));bottom:calc(84px + env(safe-area-inset-bottom));width:60px;height:60px;padding:5px;border-radius:50%;background:var(--ac);box-shadow:0 0 0 3px var(--bg),0 4px 14px rgba(10,25,40,.35);transition:transform .3s var(--out),opacity .2s}
-#nur svg{display:block;width:100%;height:100%}#nur:active{transform:scale(.92)}#nur:focus-visible{outline:3px solid #3D8FD1;outline-offset:4px}
+#nur svg{display:block;width:100%;height:100%}#nur:active{transform:scale(.92)}#nur:focus-visible{outline:3px solid #6FA3FF;outline-offset:4px}
 #nurhi{position:fixed;z-index:3;right:calc(86px + env(safe-area-inset-right));bottom:calc(90px + env(safe-area-inset-bottom));max-width:220px;padding:10px 14px;border-radius:12px 12px 2px 12px;background:var(--ink);color:var(--bg);font-size:15px;line-height:1.3;text-align:left;animation:nurhi .4s var(--out)}@keyframes nurhi{from{opacity:0;transform:translateX(12px)}}
 body:is(.shooting,:has(.drive),:has(dialog[open]),:has(#splash:not(.off))) :is(#nur,#nurhi){opacity:0;visibility:hidden}
 @media(min-width:860px){#nur{right:24px;bottom:24px;width:68px;height:68px}#nurhi{right:104px;bottom:34px}}

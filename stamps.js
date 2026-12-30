@@ -43,7 +43,7 @@ export const STAMP = {
   alamedin: ['M10 30h40l-5 22H15zM16 30q0-9 7-9 4 0 5 4 2-6 8-5 7 1 7 10M23 21q-1-7 5-10M36 20q0-6 6-8M20 36l2 10M30 36v10M40 36l-2 10', 'oval', 'r', 0.5],
   dordoy: ['M6 52V38h24v14zM30 52V38h24v14zM10 38V24h24v14zM34 38V24h16v14zM18 24V12h24v12M12 42v6M18 42v6M24 42v6M36 42v6M42 42v6M48 42v6M16 28v6M22 28v6M28 28v6M24 15v6M30 15v6M36 15v6', 'rect', 'g', 0.9],
   atabeyit: ['M14 52V20q0-8 6-10v42M46 52V20q0-8-6-10v42M20 22h20M30 22v8M24 34a6 6 0 1012 0 6 6 0 10-12 0M30 28v12M24 34h12M4 52h52', 'arch', 'g', 0.6] };
-export const INK = { light: { b: '#0B5E9E', r: '#B3202C', g: '#1F6B4A' }, dark: { b: '#7CC0F2', r: '#FF8B8F', g: '#7FD0A8' } };
+export const INK = { light: { b: '#1A4CB5', r: '#C2304C', g: '#1F6B4A' }, dark: { b: '#8FB4FF', r: '#FF9DB0', g: '#7FD0A8' } };
 const SHORT = { semenov: tt`Семёновка`, petro: tt`Петроглифы`, uzgen: tt`Узген`, manas: tt`Манас`, opera: tt`Опера и балет`, mosque: tt`Мечеть`, erkindik: tt`Эркиндик`, frunze: tt`Дом Фрунзе`, cathedral: tt`Собор`, alamedin: tt`Аламедин` };
 const FORM = { circle: k => `<circle cx="80" cy="80" r="${74 - k}"/>`, oval: k => `<ellipse cx="80" cy="80" rx="${78 - k}" ry="${62 - k}"/>`, rect: k => `<rect x="${4 + k}" y="${16 + k}" width="${152 - 2 * k}" height="${128 - 2 * k}" rx="${10 - k}"/>`, arch: k => `<path d="M${14 + k} ${152 - k}V74Q${14 + k} ${8 + k} 80 ${8 + k}T${146 - k} 74V${152 - k}z"/>`, tri: k => `<path d="M80 ${4 + k * 1.5}L${156 - k} 62L${132 - k} ${152 - k}H${28 + k}L${4 + k} 62z"/>` };
 export const dateOf = t => new Date(t).toLocaleDateString(LANG === 'en' ? 'en-GB' : 'ru', { day: '2-digit', month: '2-digit', year: 'numeric' });

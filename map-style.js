@@ -7,14 +7,14 @@ export const RATIO = Math.min(devicePixelRatio || 1, 2); // на экранах 
 const DEM = { type: 'raster-dem', tiles: ['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'], tileSize: 256, maxzoom: 13, encoding: 'terrarium',
   attribution: tt`Рельеф:` + ' <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md" target="_blank" rel="noopener">Mapzen, USGS, NOAA</a>' };
 const PAINT = [ // какие слои красим: [шаблон имени, тип, свойство, цвет]
-  [/^background$/, 'background', 'background-color', '#F4F6EF'], [/^water$/, 'fill', 'fill-color', '#8FC3E2'], [/^waterway$/, 'line', 'line-color', '#9CC9E3'],
-  [/^park$/, 'fill', 'fill-color', '#E3EDD9'], [/^landcover_wood$/, 'fill', 'fill-color', '#CFE0C3'], [/^landcover_glacier$/, 'fill', 'fill-color', '#FFFFFF'],
-  [/^landuse_residential$/, 'fill', 'fill-color', '#E9E6DF'], [/^highway_(major|motorway)(_bridge)?_casing$/, 'line', 'line-color', '#D9A050'],
-  [/^highway_(major|motorway)(_bridge)?_inner$/, 'line', 'line-color', '#F6D08F'], [/^highway_(major|motorway)_subtle$/, 'line', 'line-color', '#E3A95A'],
+  [/^background$/, 'background', 'background-color', '#F4F6EF'], [/^water$/, 'fill', 'fill-color', '#7FB2F0'], [/^waterway$/, 'line', 'line-color', '#8FBBF0'],
+  [/^park$/, 'fill', 'fill-color', '#E3EDD9'], [/^landcover_wood$/, 'fill', 'fill-color', '#CFE3D2'], [/^landcover_glacier$/, 'fill', 'fill-color', '#FFFFFF'],
+  [/^landuse_residential$/, 'fill', 'fill-color', '#E9E6DF'], [/^highway_(major|motorway)(_bridge)?_casing$/, 'line', 'line-color', '#E08F66'],
+  [/^highway_(major|motorway)(_bridge)?_inner$/, 'line', 'line-color', '#FFD0B5'], [/^highway_(major|motorway)_subtle$/, 'line', 'line-color', '#EBA27E'],
   [/^boundary_2$/, 'line', 'line-color', '#7F8C96'], [/^boundary_3$/, 'line', 'line-color', '#BCC5CB']];
 
 const NIGHT = [
-  [/^background$/, 'background', 'background-color', '#1D2A2C'], [/^water$/, 'fill', 'fill-color', '#1F4C6B'], [/^waterway$/, 'line', 'line-color', '#2A5876'],
+  [/^background$/, 'background', 'background-color', '#17263A'], [/^water$/, 'fill', 'fill-color', '#23509F'], [/^waterway$/, 'line', 'line-color', '#2F5FB3'],
   [/^park$/, 'fill', 'fill-color', '#22332E'], [/^landcover_wood$/, 'fill', 'fill-color', '#243A30'], [/^landcover_glacier$/, 'fill', 'fill-color', '#5C6B75'],
   [/^landuse_residential$/, 'fill', 'fill-color', '#2A3439'], [/^highway_(major|motorway)(_bridge)?_casing$/, 'line', 'line-color', '#6B5130'],
   [/^highway_(major|motorway)(_bridge)?_inner$/, 'line', 'line-color', '#B8863F'], [/^highway_(major|motorway)_subtle$/, 'line', 'line-color', '#8F6A35'], [/^highway_(minor|path)/, 'line', 'line-color', '#3A474E'], [/^building/, 'fill', 'fill-color', '#303C42'], [/^tunnel_motorway/, 'line', 'line-color', '#6B5130'],

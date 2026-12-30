@@ -3,6 +3,7 @@ import { get, set } from './store.js';
 import { byId } from './trip.js';
 import { TASKS } from './stamps.js';
 import { SHORES } from './lake.js';
+import { STOPS } from './way.js';
 import { PHRASES } from './phrases.js';
 
 const obj = v => v && typeof v === 'object' && !Array.isArray(v) ? v : {}, arr = v => Array.isArray(v) ? v : [];
@@ -15,6 +16,9 @@ const CLEAN = {
   trips: a => arr(a).map(t => ({ ids: ids(t?.ids), back: t?.one === true && t.back === true, one: true, ...(time(t?.t) ? { t: t.t } : {}) })).filter(t => t.ids.length).slice(0, 100),
   stamps: o => Object.fromEntries(Object.entries(pick(o, (k, v) => byId(k) && k !== 'issykkul' && v?.gps === true && time(v.t))).map(([k, v]) => [k, { t: v.t, gps: true }])),
   lake: o => pick(o, (k, v) => LAKE.includes(k) && time(v)),
+  way: o => pick(o, (k, v) => STOPS.some(s => s.id === k) && [1, 2, 3].includes(v)),
+  finds: o => pick(o, (k, v) => STOPS.some(s => s.id === k) && time(v)),
+  fish: n => Number.isInteger(n) && n >= 0 && n < 100 ? n : 0,
   tasks: o => pick(o, (k, v) => TASKS.some(t => t[0] === k) && time(v)),
   won: o => pick(o, (k, v) => /^[\w.]{1,20}$/.test(k) && time(v)),
   did: o => pick(o, (k, v) => /^[a-z]{1,10}$/.test(k) && Number.isFinite(v) && v >= 0),
@@ -27,6 +31,7 @@ const early = (a, b) => { const r = { ...a }; for (const k in b) if (!r[k] || (b
 const JOIN = {
   trips: (a, b) => { const key = t => t.ids.join() + t.back, have = new Set(a.map(key)); return [...a, ...b.filter(t => !have.has(key(t)))]; },
   did: (a, b) => { const r = { ...a }; for (const k in b) r[k] = Math.max(r[k] || 0, b[k]); return r; },
+  way: (a, b) => { const r = { ...a }; for (const k in b) r[k] = Math.max(r[k] || 0, b[k]); return r; }, fish: Math.max, finds: early,
   game: Math.max, stamps: early, lake: early, tasks: early, won: early
 };
 const both = (a, b) => uniq([...a, ...b]);

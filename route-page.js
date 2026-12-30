@@ -68,6 +68,6 @@ draw(); if (stale()) locate().then(r => { if (r === 'new') location.reload(); })
 try {
   const maplibregl = await maps(), m = await pageMap(maplibregl, 'map', { bounds: [[74.1, 41.45], [78.75, 43.1]] }); foldCredits(m);
   const top = m.getStyle().layers.find(l => l.type === 'symbol').id, dark = document.documentElement.dataset.theme === 'dark'; m.addSource('way', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
-  for (const [id, w, c] of [['way-edge', 9, dark ? '#0B1F33' : '#fff'], ['way-line', 5, dark ? '#FF6B66' : '#C62631']]) m.addLayer({ id, type: 'line', source: 'way', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-width': w, 'line-color': c } }, top);
+  for (const [id, w, c] of [['way-edge', 9, dark ? '#081733' : '#fff'], ['way-line', 5, dark ? '#FF8FA8' : '#C2304C']]) m.addLayer({ id, type: 'line', source: 'way', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-width': w, 'line-color': c } }, top);
   for (const p of PLACES) { pins[p.id] = makePin(maplibregl, m, p, () => { location.href = 'place.html#' + p.id; }); pins[p.id].classList.remove('wait'); } startDot(maplibregl, m); map = m; map.on('move', tidy); line(true); fullMap(m, $('#rmap'), { onChange: () => line(true) });
 } catch (e) { console.error('Карта не загрузилась:', e); $('#map').innerHTML = `<p class="mut" style="padding:80px 16px">${tt`Карта не загрузилась. Проверьте интернет.`}</p>`; }

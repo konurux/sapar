@@ -8,6 +8,7 @@ import { $, $$, icon, say, suns, CALM } from './ui.js';
 import { get, set } from './store.js';
 import { sunTimes, hm } from './sun.js';
 import { SHORES, LEVELS, LAKE_ALL, lake, lakeSvg, lakeName, hitLake, byLake, nextShore } from './lake.js';
+import { way, lakeMap, roundText } from './way.js';
 import { STAMP, INK, stampSvg, stamps, putStamp, onSpot, blurry, dateOf, between, where, rank, nextRank, TASKS } from './stamps.js';
 
 const ink = id => INK[document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light'][STAMP[id][2]], tilt = i => [-7, 5, -3, 8, -5, 4, -8, 3, 6, -4][i % 10];
@@ -15,15 +16,16 @@ const TABS = [['quests', tt`Квесты`], ['stamps', tt`Штампы`], ['awar
 let open = '', sewn = [];
 const VIEW = {
   quests(s, f) {
-    const list = [...QUESTS].sort((a, b) => f.q[a.id].every(Boolean) - f.q[b.id].every(Boolean));
+    const w = way(), list = [...QUESTS].sort((a, b) => f.q[a.id].every(Boolean) - f.q[b.id].every(Boolean));
     return `<section class="carpet"><div>${rug(f, CALM ? [] : sewn)}</div><div><h2>${f.quests === QUESTS.length ? tt`Ваш шырдак готов` : tt`Соберите свой шырдак`}</h2><p class="mut">${f.quests === QUESTS.length ? tt`Все девять узоров на месте.` : f.quests ? tt`Готово узоров: ${f.quests} из ${QUESTS.length}. Каждый квест добавляет один.` : tt`За каждый квест на ковре появляется новый узор.`}</p></div></section>
+    <section><a id="ring" href="round.html">${lakeMap(w)}<span><b>${tt`Вокруг Иссык-Куля`}</b><span>${roundText(w)}</span></span></a></section>
     <section class="quests">${list.map(q => { const d = f.q[q.id], n = d.filter(Boolean).length, left = q.steps.filter((x, i) => x[0] === 's' && !d[i]).map(x => x[1]);
       return `<details id="q-${q.id}" ${open === q.id ? 'open' : ''}><summary><i class="patch">${patchSvg(q, f)}</i><span><b>${q.name}</b><span>${n === d.length ? tt`Пройден` : tt`${n} из ${d.length}`}</span></span>${icon('dn', 20)}</summary><p class="mut">${q.text}</p><ul>${q.steps.map((x, i) => `<li>${step(x, d[i], f, s)}</li>`).join('')}</ul>${left.length ? `<a class="btn" href="route.html#${pack(best(left), false)}">${icon('route', 22)}${left.length > 1 ? tt`Маршрут по этим местам` : tt`Построить маршрут`}</a>` : ''}</details>`; }).join('')}</section>`;
   },
   stamps: (s, f, fresh) => `<section><button type="button" id="lake" data-st="issykkul" class="lv-${lake().level.key}">${lakeSvg()}<span><b>${tt`Главный штамп`}</b><span>${lakeText()}</span></span></button><p class="mut">${tt`${f.stamps} из ${PLACES.length}. Штамп можно получить только на самом месте: приезжайте и нажмите «Я на месте».`}</p><div id="grid">${PLACES.filter(p => p.id !== 'issykkul').map((p, i) => `<button type="button" data-st="${p.id}" class="${s[p.id] ? 'got' : ''} ${fresh === p.id && !CALM ? 'hit' : ''}" style="--t:${tilt(i)}deg" aria-label="${p.name}: ${s[p.id] ? (`${tt`штамп от`} `) + dateOf(s[p.id].t) : tt`штампа нет`}">${stampSvg(p.id, s[p.id], s[p.id] ? ink(p.id) : 'var(--mut)')}</button>`).join('')}</div></section>`,
   awards(s, f) {
-    const on = AWARDS.filter(a => has(a, f)), HOME = ['talk', 'guess', 'own', 'far'], HARD = ['keeper', 'high', 'tasks', 'rug'], coin = a => { const ok = on.includes(a), v = Math.min(f[a.key], a.max); return `<button type="button" data-aw="${a.id}" class="${ok ? 'got' : ''}">${medal(a, ok)}<b>${a.name}</b><small>${ok ? tt`Получена` : a.max > 1 ? tt`${v} из ${a.max}${a.unit ? ' ' + a.unit : ''}` : tt`Ещё нет`}</small></button>`; };
-    return `<section><p class="mut count">${tt`Открыто ${on.length} из ${AWARDS.length}`}</p>${[[tt`Можно из дома`, a => HOME.includes(a.id)], [tt`В дороге`, a => !HOME.includes(a.id) && !HARD.includes(a.id)], [tt`Для упорных`, a => HARD.includes(a.id)]].map(([t, ok]) => `<h2>${t}</h2><div class="medals">${AWARDS.filter(ok).map(coin).join('')}</div>`).join('')}</section>`;
+    const on = AWARDS.filter(a => has(a, f)), HOME = ['talk', 'guess', 'own', 'far'], LAKE = ['fish', 'north', 'loop', 'bag', 'find', 'shore', 'keeper'], HARD = ['high', 'tasks', 'rug'], coin = a => { const ok = on.includes(a), v = Math.min(f[a.key], a.max); return `<button type="button" data-aw="${a.id}" class="${ok ? 'got' : ''}">${medal(a, ok)}<b>${a.name}</b><small>${ok ? tt`Получена` : a.max > 1 ? tt`${v} из ${a.max}${a.unit ? ' ' + a.unit : ''}` : tt`Ещё нет`}</small></button>`; };
+    return `<section><p class="mut count">${tt`Открыто ${on.length} из ${AWARDS.length}`}</p>${[[tt`Можно из дома`, a => HOME.includes(a.id)], [tt`Вокруг Иссык-Куля`, a => LAKE.includes(a.id)], [tt`В дороге`, a => !HOME.includes(a.id) && !LAKE.includes(a.id) && !HARD.includes(a.id)], [tt`Для упорных`, a => HARD.includes(a.id)]].map(([t, ok]) => `<h2>${t}</h2><div class="medals">${AWARDS.filter(ok).map(coin).join('')}</div>`).join('')}</section>`;
   }
 };
 const lakeText = () => { const l = lake(); return l.full ? l.level.name : l.n ? tt`${l.level.n ? l.level.name + '. ' : ''}До ${l.next.to} ещё ${l.next.n - l.n}` : tt`Самый ценный в паспорте. Его собирают вокруг всего озера`; };
@@ -101,7 +103,7 @@ $('#pass').addEventListener('change', e => { const t = get('tasks', {}); e.targe
 const load = svg => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = 'data:image/svg+xml,' + encodeURIComponent(svg); });
 export async function picture() {
   const s = stamps(), ids = PLACES.map(p => p.id).filter(x => s[x]), c = document.createElement('canvas'); c.width = 1080; c.height = 1350; const x = c.getContext('2d'); await document.fonts.load('700 60px "Golos Text"', 'ЯӨ').catch(() => { });
-  x.fillStyle = '#fff'; x.fillRect(0, 0, 1080, 1350); x.fillStyle = '#C62631'; x.fillRect(0, 0, 1080, 250); x.fillStyle = '#fff'; x.font = '700 68px "Golos Text",Arial'; x.fillText(tt`Мой Кыргызстан`, 60, 122); x.font = '500 38px "Golos Text",Arial'; x.fillText(tt`${places(ids.length)} из ${PLACES.length}, звание «${rank(ids.length)}»`, 60, 188);
+  x.fillStyle = '#fff'; x.fillRect(0, 0, 1080, 1350); x.fillStyle = '#1A4CB5'; x.fillRect(0, 0, 1080, 250); x.fillStyle = '#fff'; x.font = '700 68px "Golos Text",Arial'; x.fillText(tt`Мой Кыргызстан`, 60, 122); x.font = '500 38px "Golos Text",Arial'; x.fillText(tt`${places(ids.length)} из ${PLACES.length}, звание «${rank(ids.length)}»`, 60, 188);
   const sun = await fetch('icon.svg').then(r => r.text()).then(t => load(t.replace('<svg ', '<svg width="300" height="300" '))); x.drawImage(sun, 850, 35, 180, 180);
   const cols = ids.length < 3 ? ids.length : ids.length < 5 ? 2 : ids.length < 10 ? 3 : ids.length < 17 ? 4 : 5, rows = Math.ceil(ids.length / cols), w = Math.min(960 / cols, 960 / rows), y0 = 290 + (960 - w * rows) / 2;
   for (const [i, id] of ids.entries()) { const r = Math.floor(i / cols), k = Math.min(cols, ids.length - r * cols), im = await load(stampSvg(id, s[id], INK.light[STAMP[id][2]], 'width="480" height="480"')); x.save(); x.translate(540 + (i % cols - (k - 1) / 2) * w, y0 + (r + .5) * w); x.rotate(tilt(PLACES.findIndex(p => p.id === id)) * Math.PI / 180); x.drawImage(im, -w * .44, -w * .44, w * .88, w * .88); x.restore(); }

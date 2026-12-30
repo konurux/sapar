@@ -2,6 +2,7 @@ import { tt, tr, lc } from './i18n.js';
 import { pageMap, maps } from './map-style.js';
 import { PLACES, CATS, FAR, find, boundsOf, makePin, declutter, foldCredits, cityPin, CITY, CITY_BOX } from './places.js';
 import { $, $$, wait, CALM, row, repaint, icon, esc, clearable } from './ui.js';
+import { way, lakeMap, roundText } from './way.js';
 import { facts, nextQuest, patchSvg, stepName } from './quests.js';
 import { places, HOME, START, kms, plan } from './trip.js';
 import { TRIPS } from './guide.js';
@@ -71,7 +72,8 @@ $('#town').innerHTML = `<button type="button" class="cap" data-town><img src="im
   <div class="ways">${days1.map(t => `<a href="route.html#${t.ids}">${icon('route', 22)}<span><b>${t.name}</b><span>${places(t.ids.length)}, ${tt`${kms(plan(t.ids).km)} км`}</span></span>${icon('fwd', 18)}</a>`).join('')}</div>`;
 function openTown() { state = { ...EMPTY, cat: CITY }; q.value = ''; cross(); render(); $('#chips [aria-pressed=true]').scrollIntoView({ inline: 'center', block: 'nearest' }); scrollTo({ top: 0, behavior: CALM ? 'auto' : 'smooth' }); }
 $('[data-town]').onclick = openTown;
-addEventListener('pageshow', e => { if (e.persisted) { hints(false); repaint(); render(); } });
+const ring = () => { const w = way(); $('#round').innerHTML = `<a id="ring" href="round.html">${lakeMap(w)}<span><b>${tt`Вокруг Иссык-Куля`}</b><span>${roundText(w)}</span><em>${icon('fwd', 18)}${w.at ? tt`Играть дальше` : tt`Начать путь`}</em></span></a>`; }; ring();
+addEventListener('pageshow', e => { if (e.persisted) { hints(false); repaint(); render(); ring(); } });
 render();
 
 try { // сначала содержимое и главное фото, потом карта

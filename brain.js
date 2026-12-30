@@ -1,6 +1,7 @@
 // Нур отвечает по данным гида: места, дороги, сезоны, погода. Чего не знает, о том честно говорит.
 // Чтобы подключить настоящую языковую модель, достаточно заменить функцию answer.
 import { tt, tr, LANG, pack as langPack } from './i18n.js';
+import { way, roundText } from './way.js';
 import { facts, nextQuest, stepName, QUESTS } from './quests.js';
 import { PLACES, CATS } from './places.js';
 import { GUIDE, TRIPS } from './guide.js';
@@ -48,6 +49,7 @@ export async function answer(text, ctx = {}) {
   }
   if (has(/рассвет|закат|восход|темнеет|светает|золот\S+ час/)) { const q = p || { name: tt`Бишкек`, at: [74.6038, 42.8766] }, s = sunTimes(q.at); return out([tt`${q.name}, сегодня: рассвет в ${hm(s.rise)}, закат в ${hm(s.set)}.`, tt`Самый мягкий свет до ${hm(s.soft1)} и после ${hm(s.soft2)}. В ущельях солнце уходит раньше.`], { link: [tt`Другой день`, 'tools.html#light' + (p ? '=' + id : '')] }); }
   if (has(/курс |доллар|евро |рубл|тенге|обмен|валют|бюджет|сколько денег|сколько стоит поездка/)) return out(tt`Курс и расходы на поездку посчитает раздел «Деньги»: бензин, ночёвки, еда и вход.`, { link: [tt`Открыть «Деньги»`, 'tools.html#money'] });
+  if (has(/ игр[аыуе] |игра(ть|ем)|куржун|вокруг иссык|вокруг озера|балыкч/)) { const w = way(); return out([tt`Поехали вокруг Иссык-Куля! 14 станций, на каждой мини-игра и находка в куржун.`, roundText(w)], { mood: 'happy', link: [w.at ? tt`Играть дальше` : tt`Начать путь`, 'round.html'] }); }
   if (has(/квест|ачивк|достижен|наград|шырдак(а|е)? собра/)) { const f = facts(), x = nextQuest(f); return out(x ? [tt`Пройдено квестов: ${f.quests} из ${QUESTS.length}. За каждый я вышиваю узор на вашем шырдаке.`, tt`Ближе всего «${x.q.name}», готово ${x.n} из ${x.d.length}. Дальше: ${stepName(x.q.steps[x.d.indexOf(false)])}.`] : tt`Все квесты пройдены, шырдак готов!`, { mood: 'happy', link: [tt`Открыть квесты`, 'pass.html#quests'] }); }
   if (has(/штамп|паспорт (путеш|тур)|мой паспорт|где я был/)) { const n = Object.keys(stamps()).length; return out([n ? tt`У вас ${n} из ${PLACES.length} штампов, звание «${rank(n)}».` : tt`Паспорт пока пустой. Приезжайте на место и нажмите «Я на месте», поставлю штамп.`, tt`Самый ценный штамп, Иссык-Куль, собирают по частям: восемь берегов, рассвет и закат у воды. У вас ${lake().n} из ${LAKE_ALL}.`], { mood: 'happy', link: [tt`Открыть паспорт`, 'pass.html#stamps'] }); }
   if (has(/удиви|не могу выбрать|подбери|выбери за меня/)) return out(tt`Полистайте фотографии, а я уложу понравившиеся места в ваши дни.`, { mood: 'happy', link: [tt`Листать места`, 'pick.html'] });
