@@ -9,6 +9,8 @@ import { openStart, startDot } from './start.js';
 import { fullMap } from './full.js';
 
 const EAST = [[71.8, 39.6], [78.7, 42.9]], EMPTY = { q: '', cat: '', max: 1e9, saved: false, all: false };
+// Без поиска карта показывает страну, а если выбран другой старт, окрестности старта
+const near = PLACES.map(p => ({ p, d: Math.hypot((p.at[0] - START.at[0]) * .74, p.at[1] - START.at[1]) })).sort((a, b) => a.d - b.d).slice(0, 6), BASE = HOME === 'bishkek' || near[2].d > 3 ? EAST : boundsOf([START, ...near.map(x => x.p)]);
 const store = { get: k => { try { return sessionStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { sessionStorage.setItem(k, v); } catch { } } };
 let state = { ...EMPTY }, map, pins = {}, shown = PLACES;
 try { state = { ...EMPTY, ...JSON.parse(store.get('sapar.find')) }; } catch { }
@@ -35,7 +37,7 @@ function render() {
 }
 function focus(on) {
   if (!map) return; for (const p of PLACES) pins[p.id].classList.toggle('gone', !shown.includes(p)); if (!shown.length) return;
-  const c = map.cameraForBounds(on ? boundsOf(shown) : EAST, { padding: { top: 84, bottom: 44, left: 44, right: 44 }, maxZoom: 10 }); map.easeTo({ ...c, bearing: 0, pitch: 0, duration: CALM ? 0 : 900 });
+  const c = map.cameraForBounds(on ? boundsOf(shown) : BASE, { padding: { top: 84, bottom: 44, left: 44, right: 44 }, maxZoom: 10 }); map.easeTo({ ...c, bearing: 0, pitch: 0, duration: CALM ? 0 : 900 });
 }
 
 $('#chips').innerHTML = ['', ...CATS].map(c => `<button type="button" value="${c}">${c ? tr(c) : tt`Все`}</button>`).join('');
@@ -66,7 +68,7 @@ addEventListener('pageshow', e => { if (e.persisted) { hints(false); repaint(); 
 render();
 
 try {
-  const m = await pageMap(maplibregl, 'map', { bounds: EAST, fitBoundsOptions: { padding: { top: 84, bottom: 44, left: 44, right: 44 } } }); map = m; foldCredits(map); fullMap(m, $('#mapbox'));
+  const m = await pageMap(maplibregl, 'map', { bounds: BASE, fitBoundsOptions: { padding: { top: 84, bottom: 44, left: 44, right: 44 } } }); map = m; foldCredits(map); fullMap(m, $('#mapbox'));
   for (const p of PLACES) pins[p.id] = makePin(maplibregl, map, p, () => { location.href = 'place.html#' + p.id; });
   startDot(maplibregl, map); const tidy = () => declutter(map, shown, pins); map.on('move', tidy); tidy(); focus(shown !== PLACES);
   while ($('#splash') && !$('#splash').classList.contains('off')) await wait(100);

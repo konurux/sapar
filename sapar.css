@@ -8,6 +8,8 @@
 .sun .e{transform-box:fill-box;transform-origin:center}
 @media (prefers-reduced-motion:reduce){.sun *{animation:none!important}}
 
+/* браузер подсвечивал каждое нажатие синим, отклик даём сами */
+html{-webkit-tap-highlight-color:transparent}:is(button,a.btn,a.main,a.soft,.dots>a,nav.quick>a,label.btn):active{filter:brightness(.92)}
 :root{color-scheme:light;--page:#E8EFF1;--bg:#fff;--ac:#C62631;--acink:#fff;--hot:#B71F2B;--ink:#10263B;--mut:#50616E;--line:#CBD7DD;--soft:#E8EFF1;--red:#B71F2B;--lake:#0F5468;--land:#E8EDDF;--tint:#D9EBF0;--out:cubic-bezier(.2,.8,.2,1);--head:'Fira Sans Condensed','Golos Text',sans-serif}
 :root[data-theme=dark]{color-scheme:dark;--page:#0B1F33;--bg:#122F49;--ac:#D2353F;--hot:#FFC93C;--ink:#F3F7FA;--mut:#A9BCCB;--line:#2C4D68;--soft:#1D4160;--red:#FF9A9E;--lake:#0F6077;--land:#1D2A2C;--tint:#184A60}
 /* метки */

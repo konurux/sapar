@@ -10,7 +10,7 @@ export const CITIES = { bishkek: { name: tt`Бишкек`, from: tt`От Биш�
   osh: { name: tt`Ош`, from: tt`От Оша`, out: tt`Из Оша`, back: tt`Вернуться в Ош`, home: tt`Вернулись в Ош`, at: [72.783, 40.531], as: 'sulayman' }, karakolcity: { name: tt`Каракол`, from: tt`От Каракола`, out: tt`Из Каракола`, back: tt`Вернуться в Каракол`, home: tt`Вернулись в Каракол`, at: [78.3907, 42.4973], as: 'karakol' } };
 const mine = s => s?.t && Array.isArray(s.at) && Object.keys(R).every(k => k.split('_').every(id => id === 'bishkek' || s.t[id])) ? { name: tt`Моё место`, from: tt`От вас`, out: tt`От вас`, back: tt`Вернуться обратно`, home: tt`Вернулись к началу`, ...s } : null, saved = mem('start', null);
 export const START = CITIES[saved] || mine(saved) || CITIES.bishkek, HOME = START === CITIES.bishkek ? 'bishkek' : 'me';
-export const setStart = v => { keep('startlines', {}); return keep('start', v); };
+export const setStart = v => { try { sessionStorage.removeItem('sapar.find'); } catch { } keep('startlines', {}); return keep('start', v); };
 
 const known = (a, b) => { const d = R[a + '_' + b], r = d || R[b + '_' + a]; return { km: r[0], min: r[1], line: () => d ? decode(r[2]) : decode(r[2]).reverse() }; };
 export function road(a, b) {
