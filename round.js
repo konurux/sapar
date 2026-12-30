@@ -6,10 +6,8 @@ import { where, between, putStamp, dateOf } from './stamps.js';
 import { hitLake, lake, lakeName, lakeText, LEVELS, LAKE_ALL } from './lake.js';
 import { sunTimes, hm } from './sun.js';
 import { STOPS, MAX, LEGS, way, win, around, findSvg, lakeMap, grandSvg } from './way.js';
-import { games } from './play.js';
+import { games, stars } from './play.js';
 
-const STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.500l2.300 5.600 5.700-2-2 5.700 5.500 2.200-5.500 2.300 2 5.600-5.700-2L12 23.500l-2.300-3.600-5.700 2 2-5.600L.5 14 6 11.800l-2-5.700 5.700 2z"/></svg>';
-const stars = n => `<span class="stars" role="img" aria-label="${tt`Звёзд: ${n} из 3`}">${[1, 2, 3].map(i => `<i class="${i <= n ? 'on' : ''}">${STAR}</i>`).join('')}</span>`;
 const main = $('#round'), box = document.createElement('dialog'); box.id = 'play'; document.body.append(box);
 const TOLD = {
   balykchy: [tt`Отсюда начинается круг. «Балыкчы» значит «рыбак», раньше город так и звался: Рыбачье. Когда-то здесь стоял рыболовный флот озера.`, tt`По дороге из Бишкека, в Боомском ущелье, можно свернуть к красным каньонам Конорчек. Идти туда пешком около часа по узкому ущелью. В дождь не ходите: бывает сель.`],

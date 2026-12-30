@@ -32,6 +32,7 @@ export const AWARDS = [
   ['own', tt`Свой путь`, tt`Сохранить маршрут из 5 мест.`, 'map', B, 'stops', 5],
   ['far', tt`Тысяча км`, tt`Сохранить маршрут длиной от 1000 км.`, 'car', R, 'km', 1000, tt`км`],
   ['talk', tt`Салам!`, tt`Открыть крупно 10 фраз в разговорнике.`, 'chat', G, 'talk', 10],
+  ['secret', tt`Секреты Бишкека`, tt`Открыть все пять сюрпризов столицы.`, 'home', Y, 'sur', 5],
   ['guess', tt`Знаток с дивана`, tt`Угадать 10 мест из 10 по фото.`, 'img', B, 'game', 10]
 ].map(([id, name, how, glyph, color, key, max, unit]) => ({ id, name, how, glyph, color, key, max, unit }));
 
@@ -43,7 +44,7 @@ function live() { // достигнутое не пропадает, если п
 }
 export function facts() {
   const st = stamps(), ids = Object.keys(st).filter(byId), on = ids.filter(x => st[x].gps), when = x => new Date(st[x].t), f = { ...live(), st };
-  f.stamps = ids.length; f.lake = lake().n; { const w = way(); f.way = Object.keys(w.star).length; f.waystars = w.stars; f.golds = w.golds; f.fish = get('fish', 0); } f.gps = on.length; f.city = ids.filter(x => byId(x).city).length; f.cats = new Set(ids.map(x => byId(x).kind)).size; f.lakes = ids.filter(x => byId(x).kind === 'Озёра').length; f.high = ids.filter(x => HIGH.includes(x)).length;
+  f.stamps = ids.length; f.lake = lake().n; { const w = way(); f.way = Object.keys(w.star).length; f.waystars = w.stars; f.golds = w.golds; f.fish = get('fish', 0); f.sur = Object.keys(get('sur', {})).length; } f.gps = on.length; f.city = ids.filter(x => byId(x).city).length; f.cats = new Set(ids.map(x => byId(x).kind)).size; f.lakes = ids.filter(x => byId(x).kind === 'Озёра').length; f.high = ids.filter(x => HIGH.includes(x)).length;
   f.span = Math.round(top(ids.flatMap(a => ids.map(b => between(byId(a).at, byId(b).at))))); f.early = on.filter(x => { const h = when(x).getHours(); return h >= 3 && h < 7; }).length; f.winter = on.filter(x => [11, 0, 1].includes(when(x).getMonth())).length;
   return f;
 }

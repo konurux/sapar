@@ -43,7 +43,7 @@ function sheet(k) {
   const [h, b] = SHEET[k](); box.dataset.k = k; box.innerHTML = `<h2 id="opth">${h}</h2>${b}<form method="dialog"><button class="btn">${k === 'wipe' ? tt`Оставить` : tt`Закрыть`}</button></form>`; if (!box.open) box.showModal();
   box.querySelectorAll('[data-lang]').forEach(x => { x.onclick = () => x.dataset.lang === LANG ? box.close() : setLang(x.dataset.lang); }); box.querySelectorAll('[data-look]').forEach(x => { x.onclick = () => { setTheme(x.dataset.look); box.close(); draw(false); }; });
   if (k === 'offline') $('#load').onclick = load; if (k === 'move') { $('#out').onclick = save; $('#in').onclick = () => $('#file').click(); $('#file').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) { box.close(); restore(f); } }; }
-  if (k === 'wipe') $('#wipe').onclick = () => { for (const x of ['saved', 'trips', 'history', 'chat', 'shots', 'route', 'stamps', 'lake', 'way', 'finds', 'fish', 'tasks', 'budget', 'pick', 'did', 'won', 'party', 'game', 'phrases', 'ready', 'lightAt']) localStorage.removeItem('sapar.' + x); box.close(); say(tt`Данные удалены`); draw(); };
+  if (k === 'wipe') $('#wipe').onclick = () => { for (const x of ['saved', 'trips', 'history', 'chat', 'shots', 'route', 'stamps', 'lake', 'way', 'finds', 'fish', 'tasks', 'budget', 'pick', 'did', 'won', 'party', 'sur', 'game', 'phrases', 'ready', 'lightAt']) localStorage.removeItem('sapar.' + x); box.close(); say(tt`Данные удалены`); draw(); };
 }
 function draw(up = true) {
   const k = location.hash.slice(1), v = VIEW[k] ? k : ''; $('#me').innerHTML = VIEW[v](); if (v) { const l = document.createElement('div'), t = $('#me>.top'); l.className = 'leaf'; while (t.nextSibling) l.append(t.nextSibling); t.after(l); } suns(); if (up) scrollTo(0, 0);

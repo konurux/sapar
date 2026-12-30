@@ -5,6 +5,8 @@ import { icon, CALM } from './ui.js';
 
 const mix = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const grade = miss => miss === 0 ? 3 : miss <= 2 ? 2 : 1;
+const STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.500l2.300 5.600 5.700-2-2 5.700 5.500 2.200-5.500 2.300 2 5.600-5.700-2L12 23.500l-2.300-3.600-5.700 2 2-5.600L.5 14 6 11.800l-2-5.700 5.700 2z"/></svg>';
+export const stars = n => `<span class="stars" role="img" aria-label="${tt`Звёзд: ${n} из 3`}">${[1, 2, 3].map(i => `<i class="${i <= n ? 'on' : ''}">${STAR}</i>`).join('')}</span>`;
 export const FISH = c => `<svg viewBox="0 0 64 34" aria-hidden="true"><path d="M3 17Q20 0 44 16L60 5q-5 12 0 24L44 18Q20 34 3 17z" fill="${c}"/><circle cx="14" cy="15" r="2.600" fill="#0D2049"/><path d="M25 9q5 8 0 16" fill="none" stroke="#0D2049" stroke-opacity=".35" stroke-width="2.400" stroke-linecap="round"/></svg>`;
 
 /* Рыбалка: 25 секунд, рыбы плывут, коряга отнимает рыбу */
@@ -68,10 +70,19 @@ const bulls = { how: tt`Запомните номера быков. Когда �
 } };
 
 /* Собери слово */
-const word = { how: tt`Так называли родовой знак, которым метили скот. Соберите слово из пяти букв.`, start(f, x) {
-  const W = tt`ТАМГА`, more = tt`КОШ`; let got = '', miss = 0, t; f.className = 'word'; f.innerHTML = `<div class="slots" aria-live="polite">${[...W].map(() => '<i></i>').join('')}</div><div class="keys">${mix([...W, ...more]).map(c => `<button type="button">${c}</button>`).join('')}</div>`;
-  const S = f.querySelectorAll('.slots i'); f.onclick = e => { const b = e.target.closest('button'); if (!b || b.disabled || got.length === W.length) return; const ok = b.textContent === W[got.length]; x.buzz(ok); if (!ok) { miss++; x.note(tt`Эта буква не сюда`); b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); return; } b.disabled = true; S[got.length].textContent = b.textContent; got += b.textContent; x.note(''); if (got === W) t = setTimeout(() => x.end(grade(miss), tt`Тамга! Такое же имя носит и село.`), 800); };
+const word = (how, W, more, line) => ({ how, start(f, x) {
+  let got = '', miss = 0, t; f.className = 'word'; f.innerHTML = `<div class="slots" aria-live="polite">${[...W].map(() => '<i></i>').join('')}</div><div class="keys">${mix([...W, ...more]).map(c => `<button type="button">${c}</button>`).join('')}</div>`;
+  const S = f.querySelectorAll('.slots i'); f.onclick = e => { const b = e.target.closest('button'); if (!b || b.disabled || got.length === W.length) return; const ok = b.textContent === W[got.length]; x.buzz(ok); if (!ok) { miss++; x.note(tt`Эта буква не сюда`); b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); return; } b.disabled = true; S[got.length].textContent = b.textContent; got += b.textContent; x.note(''); if (got === W) t = setTimeout(() => x.end(grade(miss), line), 800); };
   return () => clearTimeout(t);
+} });
+
+/* Список покупок: запомнить пять вещей и найти их на прилавке */
+const shop = { how: tt`Нур просит купить пять вещей. Запомните список, потом соберите сумку.`, start(f, x) {
+  const all = mix([tt`Курт`, tt`Лепёшка`, tt`Курага`, tt`Мёд`, tt`Орехи`, tt`Специи`, tt`Изюм`, tt`Чай`, tt`Войлок`, tt`Калпак`]), list = all.slice(0, 5); let n = 0, miss = 0, t; f.className = 'shop';
+  f.innerHTML = `<ol>${list.map(a => `<li>${a}</li>`).join('')}</ol><button type="button" class="btn pri">${tt`Запомнил, к прилавку`}</button>`;
+  const go = () => { clearTimeout(t); f.innerHTML = `<div>${mix(all).map(a => `<button type="button">${a}</button>`).join('')}</div>`; x.note(tt`Что было в списке?`);
+    f.onclick = e => { const b = e.target.closest('button'); if (!b || b.disabled || n === 5) return; const ok = list.includes(b.textContent); b.disabled = true; b.classList.add(ok ? 'yes' : 'no'); x.buzz(ok); if (!ok) { miss++; x.note(tt`Этого в списке не было`); return; } x.note(tt`${++n} из 5`); if (n === 5) t = setTimeout(() => x.end(grade(miss), miss ? tt`Сумка собрана. Ошибок: ${miss}. А курт попробуйте по-настоящему: это солёные шарики из кислого молока.` : tt`Сумка собрана без ошибок. А курт попробуйте по-настоящему: это солёные шарики из кислого молока.`), 800); }; };
+  f.querySelector('.btn').onclick = e => { e.stopPropagation(); go(); }; t = setTimeout(go, 9000); return () => clearTimeout(t);
 } };
 
 /* Эхо каньона */
@@ -95,7 +106,17 @@ export const games = {
   pristan: quiz([tt`Какое животное назвали в честь Пржевальского?`, tt`Дикую лошадь`, tt`Снежного барса`, tt`Горного козла`], [tt`Как раньше назывался Каракол?`, tt`Пржевальск`, tt`Рыбачье`, tt`Фрунзе`]),
   karakol: soup, jetioguz: bulls,
   barskoon: quiz([tt`Кто такой Манас?`, tt`Богатырь из эпоса`, tt`Первый космонавт`, tt`Хозяин водопада`], [tt`Высоко в горах заболела голова. Что делать?`, tt`Спуститься ниже`, tt`Быстрее подняться`, tt`Лечь спать на перевале`]),
-  tamga: word, skazka: echo,
+  tamga: word(tt`Так называли родовой знак, которым метили скот. Соберите слово из пяти букв.`, tt`ТАМГА`, tt`КОШ`, tt`Тамга! Такое же имя носит и село.`), skazka: echo,
   kajisay: truth([tt`Вода в Иссык-Куле солонее, чем в океане.`, false, tt`Она солоноватая, но примерно в шесть раз преснее океанской.`], [tt`Вокруг озера можно проехать на машине.`, true, tt`Так мы и едем. С заездами в ущелья выходит около 560 км.`], [tt`Летом на южном берегу людей больше, чем на северном.`, false, tt`Большие пансионаты стоят на севере, а на юге тише.`], [tt`Название озера переводят как «горячее».`, true, tt`«Ысык» по-кыргызски «горячий», «көл» значит «озеро».`]),
   bokonbaevo: quiz([tt`Кто такой беркутчи?`, tt`Охотник с беркутом`, tt`Сказитель эпоса`, tt`Мастер по юртам`], [tt`Что такое салбуурун?`, tt`Состязания охотников`, tt`Молочный напиток`, tt`Войлочный ковёр`])
 };
+
+/* Бишкек: факты те же, что на страницах мест в guide.js */
+export const city = {
+  manas: guess(tt`Посмотрите на памятник. Сколько в нём метров вместе с постаментом?`, tt`м`, 5, 80, 1, 33, 4, 11, tt`Примерно 33 метра. Нового Манаса поставили летом 2025 года.`),
+  bazaar: shop,
+  philharmonic: word(tt`Перед входом Манас верхом побеждает дракона. Соберите имя его коня из шести букв.`, tt`АККУЛА`, tt`ТОР`, tt`Ак-Кула! Рядом с ним стоят бюсты манасчи, сказителей эпоса.`),
+  oak: truth([tt`Первые дубы посадили здесь больше ста лет назад.`, true, tt`Это было в 1890 году.`], [tt`Все скульптуры в парке сделал один мастер.`, false, tt`Мастера разные, получился музей под открытым небом.`], [tt`Парк носит имя писателя Чингиза Айтматова.`, true, tt`Но в городе его по-прежнему зовут Дубовым.`], [tt`За скульптуры нужно купить билет.`, false, tt`Гуляйте сколько хотите, вход свободный.`]),
+  victory: quiz([tt`Сколько изогнутых рёбер поднимается над площадью?`, tt`Три`, tt`Четыре`, tt`Шесть`], [tt`На что они похожи все вместе?`, tt`На юрту`, tt`На корабль`, tt`На гору`], [tt`Кто стоит под сводом?`, tt`Женщина у очага`, tt`Всадник`, tt`Солдат`])
+};
+city.victory.how = tt`Оглянитесь вокруг и ответьте на три вопроса.`;

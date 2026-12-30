@@ -14,6 +14,7 @@ import { bus, showBus } from './transit.js';
 import { stamps, STAMP, INK, stampSvg, putStamp, onSpot, blurry, where, between, dateOf } from './stamps.js';
 import { sunTimes, hm } from './sun.js';
 import { party } from './party.js';
+import { CITY_GAMES, surprised, surprise, check } from './surprise.js';
 
 const talk = window.speechSynthesis; let reading = 0;
 function open() {
@@ -25,18 +26,26 @@ function open() {
   <div class="lead"><h1>${p.name}</h1>${r.km < 1 ? `<p class="mut">${p.cat}. ${HOME === 'bishkek' ? tt`В центре Бишкека` : tt`Совсем рядом с вами`}.</p>` : `${sum(kms(r.km))}<p class="mut">${p.cat}. ${tt`${START.from} по дороге, около ${hours(r.min)}`}</p>`}<button type="button" class="link from-me" data-start>${START.t ? tt`Другой старт` : tt`Посчитать от меня`}</button>
     <div class="calm"><a href="live.html#${p.id}">${icon('car', 24)}<span>${tt`Доехать`}</span></a><a href="map.html#${p.id}">${icon('map', 24)}<span>${tt`На карте`}</span></a>${talk ? `<button type="button" id="listen">${icon('play', 24, 'currentColor')}<span>${tt`Послушать`}</span></button>` : ''}</div></div>
   <div class="leaf"><div><section><h2>${tt`Погода`}</h2><div id="w" class="mut">${tt`Загружаю прогноз`}</div><p class="mut small dawn">${icon('sun', 20)}${tt`Рассвет ${hm(sunTimes(p.at).rise)}, закат ${hm(sunTimes(p.at).set)}`}</p></section>
-  <section><button type="button" class="box win" id="been">${stampPic(p.id)}<span>${stampText(p.id)}</span>${icon('fwd', 18)}</button></section>
+  <section><button type="button" class="box win" id="been">${stampPic(p.id)}<span>${stampText(p.id)}</span>${icon('fwd', 18)}</button><button type="button" class="box" id="sur" hidden></button></section>
   <section><h2>${tt`Полезно знать`}</h2><dl>${g.facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}<div><dt>${tt`Что взять`}</dt><dd>${g.wear}</dd></div></dl></section>
   <section class="folds"><details class="fold"><summary>${tt`Рассказ о месте`}</summary><div id="story">${g.story.map(t => `<p>${t}</p>`).join('')}</div></details>${bus(p.id) ? `<details class="fold"><summary>${tt`Как доехать без машины`}</summary><div id="bus"></div></details>` : ''}<details class="fold"><summary>${tt`Откуда сведения`}</summary><ul class="src">${g.src.map(([n, u]) => `<li><a href="${u}" target="_blank" rel="noopener">${n}</a></li>`).join('')}</ul><p class="mut small">${tt`Цены, часы работы и дороги меняются. Проверьте их перед выездом.`}</p><p class="mut small" style="margin-top:8px">${tt`Фото: ${g.by}, Wikimedia Commons`}</p></details></section></div>
   <div><section><h2>${tt`Где это`}</h2><div class="minimap"><div id="map"></div></div></section>
   <section><h2>${tt`Ближе всего по дороге`}</h2>${near.map(x => { const d = road(p.id, x.id); return row(x, tt`${kms(d.km)} км, ${hours(d.min)}`); }).join('')}</section></div></div><div id="trip-bar"></div>`;
-  bar(p);
+  bar(p); extra(p);
   if (bus(p.id)) showBus($('#bus'), p.id);
   suns(); $('#been').onclick = () => been(p); $('#back').onclick = back; $('#share').onclick = () => share(p.name + tt`, гид Сапар`); if (talk) $('#listen').onclick = () => { if (reading) return hush(); $('#story').parentNode.open = true; read(p); };
   weather(p.at, g.alt).then(w => { if (location.hash.slice(1) !== p.id) return; $('#w').className = ''; $('#w').innerHTML = `<div id="sky"><strong>${deg(w.now)}</strong><span>${w.sky[0].toUpperCase() + w.sky.slice(1)}<br><span class="mut">${tt`ветер ${Math.round(w.wind)} м/с`}</span></span></div><ul class="fore">${w.days.map(d => `<li><b>${d.name}</b>${deg(d.max)} <span>${deg(d.min)}</span><span>${d.sky === tt`переменная облачность` ? tt`местами облака` : d.sky}</span></li>`).join('')}</ul><p class="mut small" style="margin-top:10px">${tt`Прогноз: MET Norway`}</p>`; }).catch(() => { $('#w').textContent = tt`Прогноз не загрузился. Проверьте интернет.`; });
   const box = $('.minimap'); new IntersectionObserver((e, o) => { if (!e.some(x => x.isIntersecting)) return; o.disconnect(); let maplibregl; maps().then(g => pageMap(maplibregl = g, $('#map'), { center: p.at, zoom: Math.min(p.zoom, 13) - 2.2 })).then(m => { foldCredits(m); fullMap(m, box); makePin(maplibregl, m, p, () => { location.href = 'map.html#' + p.id; }).classList.remove('wait'); }).catch(() => { box.innerHTML = `<p class="mut" style="padding:16px">${tt`Карта не загрузилась. Проверьте интернет.`}</p>`; }); }, { rootMargin: '200px' }).observe(box);
 }
-const stampText = id => { if (id === 'issykkul') return `<b>${tt`Главный штамп`}</b><small>${tt`${lake().n} из ${LAKE_ALL}`}</small>`; const s = stamps()[id], part = RING.includes(id); return s ? `<b>${tt`Штамп ваш`}</b><small>${tt`В дневнике с ${dateOf(s.t)}`}</small>` : `<b>${tt`Получить штамп на месте`}</b>${part ? `<small>${tt`И часть главного штампа Иссык-Куля`}</small>` : ''}`; };
+const stampText = id => { if (id === 'issykkul') return `<b>${tt`Главный штамп`}</b><small>${tt`${lake().n} из ${LAKE_ALL}`}</small>`; const s = stamps()[id], part = RING.includes(id); return s ? `<b>${tt`Штамп ваш`}</b><small>${tt`В дневнике с ${dateOf(s.t)}`}</small>` : `<b>${tt`Получить штамп на месте`}</b>${part ? `<small>${tt`И часть главного штампа Иссык-Куля`}</small>` : CITY_GAMES[id] ? `<small>${tt`И сюрприз, он откроется только здесь`}</small>` : ''}`; };
+// Сюрприз видит тот, кто уже получил здесь штамп. Играть можно, только стоя на месте
+let here = '';
+function extra(p) {
+  const b = $('#sur'), n = surprised(p.id); if (!b || !CITY_GAMES[p.id] || !stamps()[p.id]) return; b.hidden = false;
+  b.innerHTML = `<i class="sun-s" data-sun="small"></i><span>${tt`Сюрприз этого места`}${n && p.id !== 'victory' ? `<small class="mut" style="display:block">${tt`Ваш результат: ${n} из 3`}</small>` : ''}</span>${icon('fwd', 18)}`; suns(b);
+  b.onclick = async () => { b.disabled = true; here === p.id ? await surprise(p.id) : await check(p.id); b.disabled = false; };
+}
+addEventListener('sur', () => { const p = byId(location.hash.slice(1)); if (p) extra(p); });
 const stampPic = id => stampSvg(id, stamps()[id], stamps()[id] && STAMP[id] ? INK[document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light'][STAMP[id][2]] : 'var(--mut)');
 // Главная кнопка: место в поездку, а потом сразу в план
 function bar(p) {
@@ -48,7 +57,7 @@ async function been(p) {
   if (p.id === 'issykkul') { location.href = 'round.html#stamp'; return; }
   if (stamps()[p.id]) { location.href = 'pass.html#stamps'; return; } const b = $('#been'), t = b.children[1]; b.disabled = true; t.textContent = tt`Проверяю, где вы`; let won = false;
   try { const c = await where({ maximumAge: 0 }), at = [c.longitude, c.latitude]; if (!onSpot(p.id, at)) say(tt`До места ещё ${kms(between(at, p.at))} км по прямой. Штамп ставится только на месте`, 5000); else if (blurry(p.id, c.accuracy)) say(tt`Сигнал слишком неточный. Выйдите под открытое небо и попробуйте ещё раз`, 5000); else won = putStamp(p.id, at, c.accuracy); }
-  catch (e) { say(e.code === 1 ? tt`Без геолокации штамп не поставить. Разрешите её в настройках браузера` : tt`Нет сигнала. Выйдите под открытое небо и попробуйте ещё раз`, 5000); } b.disabled = false; t.innerHTML = stampText(p.id); if (won) { b.firstElementChild.outerHTML = stampPic(p.id); party([p.id]); }
+  catch (e) { say(e.code === 1 ? tt`Без геолокации штамп не поставить. Разрешите её в настройках браузера` : tt`Нет сигнала. Выйдите под открытое небо и попробуйте ещё раз`, 5000); } b.disabled = false; t.innerHTML = stampText(p.id); if (won) { b.firstElementChild.outerHTML = stampPic(p.id); here = p.id; extra(p); party([p.id]); }
 }
 // Чтение вслух голосом телефона, по предложениям: длинные куски браузеры обрывают
 function hush() { reading = 0; talk?.cancel(); $$('#story .now').forEach(x => x.classList.remove('now')); const b = $('#listen'); if (b) { b.firstElementChild.outerHTML = icon('play', 24, 'currentColor'); b.children[1].textContent = tt`Послушать`; } }
