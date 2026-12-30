@@ -7,7 +7,7 @@ import { TRIPS } from './guide.js';
 import { HOME, START, nameOf, plan, title, unpack, days, best, pack } from './trip.js';
 import { fullMap } from './full.js';
 import { unknown, locate, ASK } from './locate.js';
-import { PLACES, boundsOf, makePin, declutter, foldCredits } from './places.js';
+import { PLACES, boundsOf, makePin, declutter, foldCredits, cityPin, CITY_BOX } from './places.js';
 
 { const b = document.createElement('button'); b.type = 'button'; b.id = 'orbit'; b.className = 'grow'; b.hidden = true; b.title = tt`Облететь место`; b.setAttribute('aria-label', tt`Облететь место`); b.innerHTML = icon('compass', 30); document.querySelector('#stage').append(b); }
 const $ = s => document.querySelector(s), wait = ms => new Promise(r => setTimeout(r, ms));
@@ -52,9 +52,10 @@ async function start() {
   map.on('rotate', () => { $('#orbit svg').style.transform = `rotate(${-map.getBearing()}deg)`; });
   map.on('pitchend', () => $('#tilt').setAttribute('aria-pressed', map.getPitch() > 5));
   for (const p of PLACES) pins[p.id] = makePin(maplibregl, map, p, () => openPlace(p));
+  pins.city = cityPin(maplibregl, map, () => { run++; map.fitBounds(CITY_BOX, { padding: 50, maxZoom: 13, pitch: 0, bearing: 0, duration: ms(1400) }); });
   map.on('move', tidy); tidy(); await minSplash; hide(); if (seen) $('#say').classList.remove('on'); else await wait(ms(300));
   if (goal) openPlace(goal); else if (location.hash === '#ring') { history.replaceState(null, '', location.pathname); $('#go').click(); } else if (location.hash.startsWith('#trip')) { const t = unpack(location.hash.slice(6)); if (t.ids.length) { await needLines(t.ids, t.back); setTrip(t.ids, t.back); } startTrip(); } else overview(2200);
-  for (const p of PLACES) { pins[p.id].classList.remove('wait'); await wait(ms(120)); }
+  pins.city.classList.remove('wait'); for (const p of PLACES) { pins[p.id].classList.remove('wait'); if (!p.city) await wait(ms(120)); }
 }
 function home() { run++; history.replaceState(null, '', location.pathname); clearTrip(); mark(); show('list'); overview(1600); }
 

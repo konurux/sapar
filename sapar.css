@@ -22,3 +22,17 @@ html{-webkit-tap-highlight-color:transparent}:is(button,a.btn,a.main,a.soft,.dot
 .pin b{position:absolute;left:50%;top:100%;transform:translate(-50%,2px);white-space:nowrap;font-size:13px;font-weight:600;color:#17212B;background:#fff;padding:1px 7px;border-radius:6px;box-shadow:0 1px 3px rgba(15,30,45,.3);opacity:0;transition:opacity .3s}
 .pin.on b{opacity:1}
 .pin.dot>span{transform:scale(.3)}.pin.dot img{border-width:9px;border-radius:50%}.pin.dot>span::after{display:none}
+
+/* метка столицы на карте страны */
+.pin.under{visibility:hidden;pointer-events:none}
+.pin.capital img{width:66px;height:66px;border-color:var(--ac);border-radius:50%}.pin.capital>span::after{border-top-color:var(--ac)}
+.pin.capital b{opacity:1;background:var(--ac);color:#fff;font-size:14px}.pin.capital i{position:absolute;right:-6px;top:-6px;min-width:26px;height:26px;padding:0 6px;border-radius:13px;background:#FFC93C;color:#17212B;font:600 14px/26px 'Golos Text',system-ui,sans-serif;text-align:center}
+/* Нур: круглая кнопка помощника */
+#nur{position:fixed;z-index:3;right:calc(14px + env(safe-area-inset-right));bottom:calc(84px + env(safe-area-inset-bottom));width:60px;height:60px;padding:5px;border-radius:50%;background:var(--ac);box-shadow:0 0 0 3px var(--bg),0 4px 14px rgba(10,25,40,.35);transition:transform .3s var(--out),opacity .2s}
+#nur svg{display:block;width:100%;height:100%}#nur:active{transform:scale(.92)}#nur:focus-visible{outline:3px solid #3D8FD1;outline-offset:4px}
+#nurhi{position:fixed;z-index:3;right:calc(86px + env(safe-area-inset-right));bottom:calc(90px + env(safe-area-inset-bottom));max-width:220px;padding:10px 14px;border-radius:12px 12px 2px 12px;background:var(--ink);color:var(--bg);font-size:15px;line-height:1.3;text-align:left;animation:nurhi .4s var(--out)}@keyframes nurhi{from{opacity:0;transform:translateX(12px)}}
+body:is(.shooting,:has(.drive),:has(dialog[open]),:has(#splash:not(.off))) :is(#nur,#nurhi){opacity:0;visibility:hidden}
+@media(min-width:860px){#nur{right:24px;bottom:24px;width:68px;height:68px}#nurhi{right:104px;bottom:34px}}
+@media(max-width:799px){main:has(>#stage)~#nur{right:auto;left:14px;bottom:calc(284px + env(safe-area-inset-bottom))}}
+@media(max-width:859px){body:has(>#nur){padding-bottom:calc(152px + env(safe-area-inset-bottom))}body:has(>#nur):has(#stage){padding-bottom:0}}
+@media(min-width:860px){body:has(#mapbox,#rmap,#stage)>#nur{bottom:124px}body:has(#mapbox)>#nurhi{bottom:134px}}

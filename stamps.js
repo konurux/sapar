@@ -28,9 +28,23 @@ export const STAMP = {
   barskoon: ['M6 12h16l3 8v24M54 12H38l-3 8v24M28 14v28M32 14v28M12 50q6-5 12 0t12 0 12 0M20 44q10-6 20 0', 'arch', 'b', 4],
   chonkemin: ['M12 50V38q-4-3-3-9l3-9 5-5 2-6 5 6 9 5 3 5-3 4-7-2-2 5 5 6v12M36 50q3-14 12-18l8 3M20 22h1', 'circle', 'r', 9],
   petro: ['M6 48q-3-20 12-30 16-9 30 3 10 12 6 27zM18 40v-8h16v8M18 32l-4-4M34 32l4-5M38 27q-1-9-9-9M38 27q3-6-2-11', 'rect', 'r', 1],
-  finearts: ['M8 12h44v32H8zM13 17h34v22H13zM15 37l9-12 6 7 5-5 10 10M38 23h1M24 44l-5 8M36 44l5 8', 'rect', 'r', 0.4] };
+  finearts: ['M8 12h44v32H8zM13 17h34v22H13zM15 37l9-12 6 7 5-5 10 10M38 23h1M24 44l-5 8M36 44l5 8', 'rect', 'r', 0.4],
+  manas: ['M10 52h40M16 52V44h28v8M20 44l3-10-7-6 6-6 6 4 8-2 6-8 4 3-3 5-4 1-1 8 5 11M29 24l1-9M30 8a3 3 0 100 6 3 3 0 000-6M34 16l9-8', 'arch', 'b', 0.3],
+  philharmonic: ['M4 50h52M8 50V24h44v26M4 24h52v-8H4zM16 24v26M24 24v26M36 24v26M44 24v26M30 50V8M26 12l4-5 5 3', 'rect', 'r', 0.4],
+  oak: ['M30 54V30M30 42l-8-7M30 38l8-7M30 8c-6 0-8 4-8 7-6-1-10 3-9 8-5 2-6 9-1 12 3 3 8 2 10 0M30 8c6 0 8 4 8 7 6-1 10 3 9 8 5 2 6 9 1 12-3 3-8 2-10 0M18 54h24', 'circle', 'g', 0.4],
+  victory: ['M8 52Q10 16 28 12M52 52Q50 16 32 12M30 14v12M24 12a6 4 0 1012 0 6 4 0 10-12 0M30 52q-7-5-3-11 1 3 3 3 0-6 4-9 5 9 1 15-2 2-5 2zM4 52h52', 'arch', 'r', 0.4],
+  opera: ['M6 24L30 10l24 14zM8 24v4h44v-4M12 28v20M20 28v20M27 28v20M33 28v20M40 28v20M48 28v20M6 48h48M4 53h52', 'rect', 'g', 0.3],
+  mosque: ['M18 52V34q0-12 12-16 12 4 12 16v18M30 18v-7M8 52V16l3-7 3 7v36M46 52V16l3-7 3 7v36M26 52V42q4-6 8 0v10M4 52h52', 'arch', 'b', 0.3],
+  panfilov: ['M30 8a18 18 0 100 36 18 18 0 000-36zM30 26L14 54M30 26l16 28M30 8v36M12 26h36M17.300 13.300l25.400 25.400M42.700 13.300L17.300 38.700M10 54h40', 'circle', 'b', 0.4],
+  erkindik: ['M22 54L28 24M38 54L32 24M30 54v-6M30 42v-5M30 32v-4M14 54V34M14 34q-9-3-6-13 3-9 6-9 3 0 6 9 3 10-6 13zM46 54V34M46 34q-9-3-6-13 3-9 6-9 3 0 6 9 3 10-6 13z', 'oval', 'g', 0.8],
+  frunze: ['M6 52V12h48v40zM12 34l18-12 18 12zM16 34v14h28V34M26 48v-9h8v9M20 38h3v4h-3zM38 38h3v4h-3z', 'rect', 'b', 0.3],
+  cathedral: ['M10 52V32h26v20M36 52V24h12v28M36 24l6-10 6 10M42 14V6M39 9h6M23 32q-8-4-4-10 3-4 4-6 1 2 4 6 4 6-4 10zM23 16v-7M20 12h6M20 52V42q3-5 6 0v10M4 52h52', 'tri', 'b', 0.3],
+  circus: ['M4 32q26-22 52 0-26 10-52 0zM12 36v14h36V36M20 38v12M30 38v12M40 38v12M22 22v-8h16v8M8 50h44', 'oval', 'r', 0.3],
+  alamedin: ['M10 30h40l-5 22H15zM16 30q0-9 7-9 4 0 5 4 2-6 8-5 7 1 7 10M23 21q-1-7 5-10M36 20q0-6 6-8M20 36l2 10M30 36v10M40 36l-2 10', 'oval', 'r', 0.5],
+  dordoy: ['M6 52V38h24v14zM30 52V38h24v14zM10 38V24h24v14zM34 38V24h16v14zM18 24V12h24v12M12 42v6M18 42v6M24 42v6M36 42v6M42 42v6M48 42v6M16 28v6M22 28v6M28 28v6M24 15v6M30 15v6M36 15v6', 'rect', 'g', 0.9],
+  atabeyit: ['M14 52V20q0-8 6-10v42M46 52V20q0-8-6-10v42M20 22h20M30 22v8M24 34a6 6 0 1012 0 6 6 0 10-12 0M30 28v12M24 34h12M4 52h52', 'arch', 'g', 0.6] };
 export const INK = { light: { b: '#0B5E9E', r: '#B3202C', g: '#1F6B4A' }, dark: { b: '#7CC0F2', r: '#FF8B8F', g: '#7FD0A8' } };
-const SHORT = { semenov: tt`Семёновка`, petro: tt`Петроглифы`, uzgen: tt`Узген` };
+const SHORT = { semenov: tt`Семёновка`, petro: tt`Петроглифы`, uzgen: tt`Узген`, manas: tt`Манас`, opera: tt`Опера и балет`, mosque: tt`Мечеть`, erkindik: tt`Эркиндик`, frunze: tt`Дом Фрунзе`, cathedral: tt`Собор`, alamedin: tt`Аламедин` };
 const FORM = { circle: k => `<circle cx="80" cy="80" r="${74 - k}"/>`, oval: k => `<ellipse cx="80" cy="80" rx="${78 - k}" ry="${62 - k}"/>`, rect: k => `<rect x="${4 + k}" y="${16 + k}" width="${152 - 2 * k}" height="${128 - 2 * k}" rx="${10 - k}"/>`, arch: k => `<path d="M${14 + k} ${152 - k}V74Q${14 + k} ${8 + k} 80 ${8 + k}T${146 - k} 74V${152 - k}z"/>`, tri: k => `<path d="M80 ${4 + k * 1.5}L${156 - k} 62L${132 - k} ${152 - k}H${28 + k}L${4 + k} 62z"/>` };
 export const dateOf = t => new Date(t).toLocaleDateString(LANG === 'en' ? 'en-GB' : 'ru', { day: '2-digit', month: '2-digit', year: 'numeric' });
 export function stampSvg(id, s, c, extra = '') {
@@ -47,7 +61,7 @@ export const blurry = (id, acc) => acc / 1000 > Math.min(1, Math.max(.3, STAMP[i
 export function putStamp(id, at, acc) { const a = stamps(); if (a[id] || !(acc >= 0) || blurry(id, acc) || !onSpot(id, at)) return false; a[id] = { t: Date.now(), gps: true }; set('stamps', a); return true; }
 export const between = ([a, b], [c, d]) => { const r = Math.PI / 180, x = Math.sin((d - b) * r / 2) ** 2 + Math.cos(b * r) * Math.cos(d * r) * Math.sin((c - a) * r / 2) ** 2; return 12742 * Math.asin(Math.sqrt(x)); };
 export const where = opt => new Promise((ok, no) => navigator.geolocation ? navigator.geolocation.getCurrentPosition(p => ok(p.coords), no, { enableHighAccuracy: true, timeout: 12000, maximumAge: 30000, ...opt }) : no(new Error('нет геолокации')));
-export const RANK = [[0, tt`Гость`], [1, tt`Путник`], [4, tt`Кочевник`], [10, tt`Проводник`], [18, tt`Знаток страны`], [24, tt`Легенда дорог`]];
+export const RANK = [[0, tt`Гость`], [1, tt`Путник`], [4, tt`Кочевник`], [12, tt`Проводник`], [24, tt`Знаток страны`], [38, tt`Легенда дорог`]];
 export const rank = n => RANK.findLast(r => n >= r[0])[1], nextRank = n => RANK.find(r => n < r[0]);
 export const TASKS = [
   ['hello', tt`Поздороваться по-кыргызски`, tt`Саламатсызбы! Остальные слова есть в разговорнике.`], ['tea', tt`Выпить чаю в гостях`, tt`Чай наливают понемногу, чтобы гость подольше оставался.`], ['ashlyan', tt`Попробовать ашлян-фу`, tt`Холодный острый суп с лапшой. За ним едут в Каракол.`], ['kymyz', tt`Попробовать кымыз`, tt`Напиток из кобыльего молока, кислый и слегка хмельной.`],

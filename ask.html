@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Сапар, помощник</title>
+<title>Нур, помощник</title>
 <meta name="description" content="Спросите, куда поехать, как добраться и что взять с собой.">
 <meta name="theme-color" content="#E8EFF1">
 <link rel="manifest" href="manifest.webmanifest">
@@ -22,17 +22,16 @@
     <a href="index.html"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.79" stroke-linecap="round" stroke-linejoin="round"><path d="M3.500 20v-7.500h17V20zM3.500 12.500c1.500-4 4-6 6.500-7h4c2.500 1 5 3 6.500 7M9.800 20v-4.500h4.400V20"/></svg>Места</a>
     <a href="map.html"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.79" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4.500l-5.500 2v13l5.500-2 6 2 5.500-2v-13l-5.500 2zM9 4.500v13M15 6.500v13"/></svg>Карта</a>
     <a href="photo.html"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.79" stroke-linecap="round" stroke-linejoin="round"><path d="M4.500 7.500h3L9 5h6l1.500 2.500h3a1 1 0 011 1V18a1 1 0 01-1 1h-15a1 1 0 01-1-1V8.500a1 1 0 011-1z"/><circle cx="12" cy="13" r="3.5"/></svg>Фото</a>
-    <a href="ask.html" aria-current=page><i data-sun="tab"></i>Сапар</a>
     <a href="me.html"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.79" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4.500 20.500c.5-3.700 3.500-5.500 7.500-5.500s7 1.800 7.500 5.500"/></svg>Моё</a>
   </nav>
 </header>
 <main class="page" id="ask">
-  <div id="hello"><i class="sun-l" data-sun="idle"></i><h1>Салам! Я Сапар</h1><p class="mut">Подскажу, куда поехать, как добраться и что взять с собой.</p></div>
+  <div id="hello"><i class="sun-l" data-sun="idle"></i><h1>Салам! Я Нур</h1><p class="mut">Подскажу, куда поехать, как добраться и что взять с собой.</p></div>
   <div class="talk" id="talk" aria-live="polite"></div>
   <div class="dock"><div class="sugg first" id="sugg"></div>
-    <form id="say-it"><label><input id="t" type="text" aria-label="Ваш вопрос" placeholder="Спросите Сапара" autocomplete="off" enterkeyhint="send" maxlength="300"><button type="button" class="ib" id="mic" aria-label="Сказать голосом"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.79" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.500 11.500a6.500 6.500 0 0013 0M12 18v3"/></svg></button></label><button class="ib send" aria-label="Отправить вопрос"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.79" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19.500v-15M5.500 11L12 4.500l6.500 6.500"/></svg></button></form></div>
+    <form id="say-it"><label><input id="t" type="text" aria-label="Ваш вопрос" placeholder="Спросите Нура" autocomplete="off" enterkeyhint="send" maxlength="300"><button type="button" class="ib" id="mic" aria-label="Сказать голосом"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.79" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.500 11.500a6.500 6.500 0 0013 0M12 18v3"/></svg></button></label><button class="ib send" aria-label="Отправить вопрос"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.79" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19.500v-15M5.500 11L12 4.500l6.500 6.500"/></svg></button></form></div>
 </main>
-<div id="ear" role="dialog" aria-modal="true" aria-label="Сапар слушает" hidden><i data-sun="listen"></i><b>Слушаю</b><p id="heard"></p><button type="button" class="btn" id="stop">Готово</button></div>
+<div id="ear" role="dialog" aria-modal="true" aria-label="Нур слушает" hidden><i data-sun="listen"></i><b>Слушаю</b><p id="heard"></p><button type="button" class="btn" id="stop">Готово</button></div>
 <p id="say" role="status"></p>
 <script src="sapar.js"></script>
 <script type="module" src="ask.js"></script>

@@ -11,8 +11,8 @@ import { icon } from './icons.js';
 // Шаг: s штамп места, t задание из паспорта, a дело в приложении [что считаем, сколько, что сделать, куда нажать]
 const R = '#B3202C', B = '#0B5E9E', G = '#1F6B4A', Y = '#FFC42E', W = '#fff';
 export const QUESTS = [
-  { id: 'prep', name: tt`Сборы в дорогу`, text: tt`Весь квест можно пройти из дома.`, ink: [B, Y], steps: [['a', 'saved', 3, tt`Сохранить 3 места`, 'index.html'], ['a', 'asked', 1, tt`Задать вопрос Сапару`, 'ask.html'], ['a', 'trips', 1, tt`Собрать и сохранить маршрут`, 'pick.html'], ['a', 'talk', 5, tt`Открыть крупно 5 фраз в разговорнике`, 'tools.html#talk'], ['a', 'game', 8, tt`Угадать 8 мест из 10 по фото`, '#game']] },
-  { id: 'city', name: tt`День в Бишкеке`, text: tt`Базар, два музея и сытный обед.`, ink: [R, W], steps: [['s', 'bazaar'], ['t', 'bargain'], ['s', 'museum'], ['s', 'finearts'], ['t', 'besh']] },
+  { id: 'prep', name: tt`Сборы в дорогу`, text: tt`Весь квест можно пройти из дома.`, ink: [B, Y], steps: [['a', 'saved', 3, tt`Сохранить 3 места`, 'index.html'], ['a', 'asked', 1, tt`Задать вопрос Нуру`, 'ask.html'], ['a', 'trips', 1, tt`Собрать и сохранить маршрут`, 'pick.html'], ['a', 'talk', 5, tt`Открыть крупно 5 фраз в разговорнике`, 'tools.html#talk'], ['a', 'game', 8, tt`Угадать 8 мест из 10 по фото`, '#game']] },
+  { id: 'city', name: tt`День в Бишкеке`, text: tt`Главная площадь, парк, базар и сытный обед.`, ink: [R, W], steps: [['s', 'manas'], ['s', 'museum'], ['s', 'oak'], ['s', 'victory'], ['s', 'finearts'], ['s', 'bazaar'], ['t', 'bargain'], ['t', 'besh']] },
   { id: 'lake', name: tt`Вокруг Иссык-Куля`, text: tt`Полный круг: северный берег, Каракол и красные скалы юга.`, ink: [G, Y], steps: [['s', 'issykkul'], ['t', 'swim'], ['t', 'stone'], ['s', 'karakol'], ['s', 'jetioguz'], ['s', 'skazka'], ['s', 'barskoon']] },
   { id: 'silk', name: tt`Дорога караванов`, text: tt`Минареты, священная гора и каменный приют купцов.`, ink: [Y, R], steps: [['s', 'burana'], ['s', 'tashrabat'], ['s', 'uzgen'], ['s', 'sulayman']] },
   { id: 'nomad', name: tt`Как кочевник`, text: tt`Летние пастбища, лошади и ночь в юрте.`, ink: [B, W], steps: [['s', 'suusamyr'], ['s', 'sonkul'], ['t', 'yurt'], ['t', 'horse'], ['t', 'kymyz'], ['t', 'komuz']] },
@@ -27,13 +27,14 @@ export const AWARDS = [
   ['first', tt`Первый шаг`, tt`Поставить первый штамп в паспорт.`, 'stamp', B, 'stamps', 1],
   ['gps', tt`Был на месте`, tt`Получить 5 штампов.`, 'loc', R, 'gps', 5],
   ['kinds', tt`Всего понемногу`, tt`Штамп в каждой категории: ${CATS.map(c => tr(c).toLowerCase()).join(', ')}.`, 'swap', G, 'cats', CATS.length],
+  ['city', tt`Свой в Бишкеке`, tt`Штампы 10 мест столицы.`, 'home', R, 'city', 10],
   ['lakes', tt`Озёрная душа`, tt`Штампы всех ${LAKES} озёр.`, 'wave', B, 'lakes', LAKES],
   ['keeper', tt`Хранитель озера`, tt`Собрать золотой штамп Иссык-Куля: восемь берегов, рассвет и закат у воды.`, 'wave', R, 'lake', LAKE_ALL],
   ['high', tt`Выше 3000`, tt`Побывать во всех местах выше 3000 метров: ${HIGH.map(x => byId(x).name).join(', ')}.`, 'peak', G, 'high', HIGH.length],
   ['span', tt`От края до края`, tt`Штампы в двух местах, между которыми 450 км по прямой.`, 'route', R, 'span', 450, tt`км`],
   ['early', tt`Ранняя пташка`, tt`Получить штамп на месте до 7 утра.`, 'sun', R, 'early', 1],
   ['winter', tt`Зимний гость`, tt`Получить штамп на месте с декабря по февраль. Начать проще с Бишкека и Каракола: высокие перевалы зимой закрыты.`, 'snow', B, 'winter', 1],
-  ['eye', tt`Зоркий глаз`, tt`Сапар узнал по вашим фото 3 разных места.`, 'cam', G, 'photos', 3],
+  ['eye', tt`Зоркий глаз`, tt`Нур узнал по вашим фото 3 разных места.`, 'cam', G, 'photos', 3],
   ['own', tt`Свой путь`, tt`Сохранить маршрут из 5 мест.`, 'map', B, 'stops', 5],
   ['far', tt`Тысяча км`, tt`Сохранить маршрут длиной от 1000 км.`, 'car', R, 'km', 1000, tt`км`],
   ['talk', tt`Салам!`, tt`Открыть крупно 10 фраз в разговорнике.`, 'chat', G, 'talk', 10],
@@ -52,7 +53,7 @@ function live() { // достигнутое не пропадает, если п
 const stepOn = (s, f) => s[0] === 's' ? !!f.st[s[1]] : s[0] === 't' ? !!f.tk[s[1]] || (s[1] === 'stone' && !!f.st.petro) : f[s[1]] >= s[2];
 export function facts() {
   const st = stamps(), ids = Object.keys(st).filter(byId), tk = get('tasks', {}), on = ids.filter(x => st[x].gps), when = x => new Date(st[x].t), f = { ...live(), st, tk };
-  f.stamps = ids.length; f.lake = lake().n; f.gps = on.length; f.cats = new Set(ids.map(x => byId(x).kind)).size; f.lakes = ids.filter(x => byId(x).kind === 'Озёра').length; f.high = ids.filter(x => HIGH.includes(x)).length;
+  f.stamps = ids.length; f.lake = lake().n; f.gps = on.length; f.city = ids.filter(x => byId(x).city).length; f.cats = new Set(ids.map(x => byId(x).kind)).size; f.lakes = ids.filter(x => byId(x).kind === 'Озёра').length; f.high = ids.filter(x => HIGH.includes(x)).length;
   f.span = Math.round(top(ids.flatMap(a => ids.map(b => between(byId(a).at, byId(b).at))))); f.early = on.filter(x => { const h = when(x).getHours(); return h >= 3 && h < 7; }).length; f.winter = on.filter(x => [11, 0, 1].includes(when(x).getMonth())).length;
   f.tasks = TASKS.filter(t => stepOn(['t', t[0]], f)).length; f.q = Object.fromEntries(QUESTS.map(q => [q.id, q.steps.map(s => stepOn(s, f))])); f.quests = QUESTS.filter(q => f.q[q.id].every(Boolean)).length; return f;
 }

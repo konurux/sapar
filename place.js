@@ -25,7 +25,7 @@ function open() {
   <div class="lead"><h1>${p.name}</h1>${r.km < 1 ? `<p class="mut">${p.cat}. ${HOME === 'bishkek' ? tt`В центре Бишкека` : tt`Совсем рядом с вами`}.</p>` : `${sum(kms(r.km))}<p class="mut">${p.cat}. ${tt`${START.from} по дороге, около ${hours(r.min)}`}</p>`}<button type="button" class="pill" data-start>${icon('loc', 18)}${START.t ? tt`Другой старт` : tt`Посчитать от меня`}${icon('fwd', 16)}</button>
     <div class="dots"><a href="route.html#${p.id}">${icon('route', 26)}<span>${tt`Маршрут`}</span></a><a href="map.html#${p.id}">${icon('map', 26)}<span>${tt`На карте`}</span></a>${talk ? `<button type="button" id="listen">${icon('play', 26, 'currentColor')}<span>${tt`Послушать рассказ`}</span><small>${tt`${mins} мин`}</small></button>` : ''}</div></div>
   <div class="leaf"><div><section>
-    <a class="box" href="ask.html#${p.id}"><i class="sun-s" data-sun="small"></i><span>${tt`Спросить Сапара об этом месте`}</span>${icon('fwd', 18)}</a>
+    <a class="box" href="ask.html#${p.id}"><i class="sun-s" data-sun="small"></i><span>${tt`Спросить Нура об этом месте`}</span>${icon('fwd', 18)}</a>
     <button type="button" class="box" id="been">${icon('stamp')}<span>${stampText(p.id)}</span>${icon('fwd', 18)}</button>
     ${q ? `<a class="box" href="pass.html#q=${q.id}"><i class="patch">${patchSvg(q, f)}</i><span>${tt`Место из квеста «${q.name}»`}</span>${icon('fwd', 18)}</a>` : ''}
     <div id="story" style="margin-top:18px">${g.story.map(t => `<p>${t}</p>`).join('')}</div></section>
