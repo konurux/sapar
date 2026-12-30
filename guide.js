@@ -346,7 +346,8 @@ for (const id in pack.guide) Object.assign(GUIDE[id], pack.guide[id]);
 export const TRIPS = [
   { name: tr('Вокруг Иссык-Куля'), img: 'jetioguz', ids: ['burana', 'issykkul', 'jetioguz', 'skazka'] },
   { name: tr('Северный берег озера'), ids: ['boom', 'balykchy', 'tamchy', 'cholpon', 'ruhordo', 'petro'] },
-  { name: tr('Южный берег: орлы и каньоны'), img: 'bokonbaevo', ids: ['saltlake', 'bokonbaevo', 'skazka', 'barskoon'] },
+  { name: tr('Южный берег: орлы и каньоны'), img: 'bokonbaevo', ids: ['saltlake', 'bokonbaevo', 'kajisay', 'skazka', 'tamgatash', 'barskoon'] },
+  { name: tr('Каракол и лыжи'), img: 'karakolgorge', ids: ['karakol', 'karakolgorge'], ski: true },
   { name: tr('Каракол и два ущелья'), img: 'trinity', ids: ['trinity', 'pristan', 'karakolgorge', 'jetioguz'] },
   { name: tr('Центр Бишкека за день'), img: 'opera', ids: ['philharmonic', 'panfilov', 'museum', 'manas', 'oak', 'opera', 'victory'] },
   { name: tr('Три базара Бишкека'), ids: ['bazaar', 'alamedin', 'dordoy'] },

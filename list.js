@@ -1,7 +1,7 @@
 import { tt, tr, lc } from './i18n.js';
 import { PLACES, reDist, fromMe, CATS, FAR, find, CITY, LAKE, AREAS, areaOf } from './places.js';
 import { $, $$, CALM, say, suns, row, repaint, icon, esc, clearable } from './ui.js';
-import { places, hours, HOME, START, CITIES, kms, plan } from './trip.js';
+import { places, hours, HOME, START, CITIES, kms, plan, tours, days, pack } from './trip.js';
 import { road } from './roads.js';
 import { openStart } from './start.js';
 import { unknown, stale, locate, reason, ASK } from './locate.js';
@@ -21,10 +21,19 @@ const COAST = [[tt`Северный берег`, tt`Пляжи, катера и 
   [tt`Южный берег`, tt`Каньоны, водопады и солёное озеро. Здесь тише, чем на севере.`, ['saltlake', 'bokonbaevo', 'kajisay', 'skazka', 'tamgatash', 'barskoon']]];
 const coasts = list => { const rest = list.filter(p => !COAST.some(c => c[2].includes(p.id))); return COAST.map(([n, t, ids]) => { const l = list.filter(p => ids.includes(p.id)); return l.length ? `<div class="coast"><h3>${n}</h3><p class="mut">${t}</p></div>${l.map(p => row(p)).join('')}` : ''; }).join('') + rest.map(p => row(p)).join(''); };
 
+// Что на озере сейчас. Вода и сезон: travelto.ru, kaktus.media, лыжи: kgnomad.com
+function season(d = new Date()) {
+  const m = d.getMonth() + 1, t = m * 100 + d.getDate();
+  return m === 12 || m < 4 ? tt`Сейчас зима. Купаться холодно, но озеро не замерзает, а у Каракола катаются на лыжах.` : t < 615 ? tt`Пляжный сезон ещё не начался. Вода холодная, зато на берегу тихо и свободно.` : m < 9 ? tt`Сейчас пляжный сезон. Теплее всего вода с конца июля по август, жильё бронируйте заранее.` : m < 10 ? tt`Бархатный сезон. В начале сентября ещё купаются, к концу месяца вода остывает.` : tt`Купаться уже холодно. Зато людей мало, и в каньонах не жарко.`;
+}
+// Готовые поездки, где почти все остановки у озера: сначала короткие, зимой первыми лыжи
+const lakeTrips = () => { const near = PLACES.filter(p => areaOf(p) === 'lake').map(p => p.id); return tours(99).filter(t => { const n = t.ids.filter(x => near.includes(x)).length; return n && n >= t.ids.length - 1; }).sort((a, b) => !!b.ski - !!a.ski || a.days - b.days); };
+const lakeTop = () => `<p class="mut">${season()}</p><h3 class="go">${tt`Готовые поездки`}</h3><div class="strip">${lakeTrips().map(t => `<a class="tile" href="route.html#${pack(t.ids, false)}"><img src="img/s/${t.img || t.ids[0]}.webp" alt="" loading="lazy"><b>${t.name}</b><span>${days(t.days)}, ${tt`${kms(t.km)} км`}</span></a>`).join('')}</div>`;
+
 function render() {
   const { q, cat, max, saved, all } = state, on = !!(q.trim() || cat || max < FAR || saved || all), list = find(state), region = !q.trim() && AREAS.find(a => a.id === ({ [CITY]: 'city', [LAKE]: 'lake' }[cat] || cat));
   $('#results').hidden = !on; $('#story').hidden = on;
-  if (on) { $('#count').textContent = all && list.length === PLACES.length ? tt`Все места` : region && list.length ? `${cat === LAKE ? region.name : region.full}, ${places(list.length)}` : list.length ? (`${tt`Нашлось`} `) + places(list.length) : tt`Ничего`; $('#count').classList.toggle('hidden', !list.length); $('#rows').innerHTML = cat === LAKE && !q.trim() ? coasts(list) : list.map(p => row(p)).join(''); $('#none').hidden = !!list.length; }
+  if (on) { $('#count').textContent = all && list.length === PLACES.length ? tt`Все места` : region && list.length ? `${cat === LAKE ? region.name : region.full}, ${places(list.length)}` : list.length ? (`${tt`Нашлось`} `) + places(list.length) : tt`Ничего`; $('#count').classList.toggle('hidden', !list.length); $('#rows').innerHTML = cat === LAKE && !q.trim() ? (max >= FAR && !saved ? lakeTop() : '') + coasts(list) : list.map(p => row(p)).join(''); $('#none').hidden = !!list.length; }
   $$('#chips button').forEach(b => b.setAttribute('aria-pressed', b.value === cat)); $('#open').classList.toggle('on', max < FAR || saved);
   $('#max').value = max; $('#only').checked = saved; $('#maxl').textContent = max < FAR ? tt`Не дальше ${max} км ${lc(START.from)} по дороге` : tt`Любое расстояние`;
   $('#apply').textContent = list.length ? tt`Показать ${places(list.length)}` : tt`Ничего не нашлось`;

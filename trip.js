@@ -25,7 +25,7 @@ export function plan(ids, back = false) {
 // Люди считают отпуск с дорогой домой, поэтому дни и километры везде показываем с ней. Навигатор ведёт в один конец
 export const full = ids => plan(ids, true);
 // Готовые поездки на n дней: сначала те, что займут их целиком
-export const tours = (n, summer = !isWinter()) => TRIPS.map(t => { const ids = HOME === 'bishkek' ? t.ids : best(t.ids, true), p = full(ids); return { ...t, ids, p, days: p.days, km: p.km }; }).filter(t => t.days <= n && (summer || !t.ids.some(x => GUIDE[x].summer))).sort((a, b) => b.days - a.days);
+export const tours = (n, summer = !isWinter()) => TRIPS.map(t => { const ids = HOME === 'bishkek' ? t.ids : best(t.ids, true), p = full(ids); return { ...t, ids, p, days: p.days, km: p.km }; }).filter(t => t.days <= n && (summer ? !t.ski : !t.ids.some(x => GUIDE[x].summer) && (!t.ski || isSki()))).sort((a, b) => b.days - a.days);
 // Самый короткий порядок объезда (точный перебор до одиннадцати мест, дальше ближайший сосед и развороты)
 export function best(ids, back = false) {
   const n = ids.length; if (n < 2) return [...ids]; if (n > 11) return rough(ids, back); const d = (a, b) => road(a, b).min, full = (1 << n) - 1, C = Array.from({ length: 1 << n }, () => Array(n).fill(Infinity)), F = C.map(() => Array(n).fill(-1));
@@ -46,4 +46,5 @@ export function unpack(s) { const a = decodeURIComponent(s || '').split(','); re
 export const draft = () => { const r = get('route', null); return { ids: (r?.ids || []).filter(byId), back: !!(r?.one && r.back) }; };
 // Старые сохранённые поездки шли с дорогой домой, хотя о ней никто не просил
 { const l = get('trips', []); if (Array.isArray(l) && l.some(t => t && !t.one)) set('trips', l.map(t => t && !t.one ? { ...t, back: false, one: true } : t)); }
+export const isSki = (d = new Date()) => [11, 0, 1, 2].includes(d.getMonth()); // подъёмники у Каракола: обычно с декабря по март
 export const isWinter = (d = new Date()) => { const t = (d.getMonth() + 1) * 100 + d.getDate(); return t < 615 || t > 915; };
