@@ -1,6 +1,6 @@
 import { tt, dayMonth, LANG, LANGS, setLang } from './i18n.js';
 import { PLACES } from './places.js';
-import { byId, best, pack, plan, title, days, kms, nameOf, START } from './trip.js';
+import { byId, best, pack, full, title, days, kms, nameOf, START } from './trip.js';
 import './start.js';
 import { $, $$, icon, row, say, suns } from './ui.js';
 import { get, set } from './store.js';
@@ -11,7 +11,7 @@ import { toFile, fromFile } from './progress.js';
 
 const top = (t, act = '') => `<div class="top"><a class="ib" href="#" aria-label="${tt`Назад`}">${icon('back')}</a><h1>${t}</h1>${act}</div>`, saved = () => get('saved', []).filter(byId);
 const empty = (mood, t, p, a = '') => `<div class="empty"><i class="sun-l" data-sun="${mood}" style="width:140px;height:140px"></i><h2>${t}</h2><p class="mut" style="max-width:320px">${p}</p>${a}</div>`;
-const trips = (l, cut) => l.map((t, i) => { const p = plan(t.ids, t.back); return `<div class="trip"><a href="route.html#${pack(t.ids, t.back)}"><span class="fan">${t.ids.slice(0, 2).map(x => `<img src="img/s/${x}.webp" alt="">`).join('')}</span><span><b>${title(t.ids)}</b><small>${tt`${days(p.days)}, ${kms(p.km)} км`}</small></span></a>${cut ? `<button type="button" class="ib mut" data-trip="${i}" aria-label="${tt`Удалить поездку: ${title(t.ids)}`}">${icon('trash', 22)}</button>` : ''}</div>`; }).join('');
+const trips = (l, cut) => l.map((t, i) => { const p = full(t.ids); return `<div class="trip"><a href="route.html#${pack(t.ids, t.back)}"><span class="fan">${t.ids.slice(0, 2).map(x => `<img src="img/s/${x}.webp" alt="">`).join('')}</span><span><b>${title(t.ids)}</b><small>${tt`${days(p.days)}, ${kms(p.km)} км`}</small></span></a>${cut ? `<button type="button" class="ib mut" data-trip="${i}" aria-label="${tt`Удалить поездку: ${title(t.ids)}`}">${icon('trash', 22)}</button>` : ''}</div>`; }).join('');
 const VIEW = {
   '': () => { const t = get('trips', []), s = saved().length, h = get('history', []).length;
     return `<div class="lead"><h1>${tt`Моё`}</h1><p class="mut">${tt`Всё хранится на этом устройстве, регистрация не нужна.`}</p>

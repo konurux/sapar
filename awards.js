@@ -2,7 +2,7 @@
 import { tt, tr } from './i18n.js';
 import { get, set } from './store.js';
 import { PLACES, CATS } from './places.js';
-import { byId, plan } from './trip.js';
+import { byId, full } from './trip.js';
 import { stamps, between } from './stamps.js';
 import { GUIDE } from './guide.js';
 import { lake, LAKE_ALL, GOLD } from './lake.js';
@@ -38,7 +38,7 @@ export const AWARDS = [
 /* Подсчёт */
 const top = l => l.length ? Math.max(...l) : 0;
 function live() { // достигнутое не пропадает, если потом удалить поездку или очистить переписку
-  const trips = get('trips', []).map(t => ({ ...t, ids: t.ids.filter(byId) })).filter(t => t.ids.length), old = get('did', {}), now = { saved: get('saved', []).filter(byId).length, asked: get('chat', []).filter(m => m.me).length, trips: trips.length, talk: get('phrases', []).length, game: get('game', 0), photos: new Set(get('shots', []).map(s => s.id)).size, stops: top(trips.map(t => t.ids.length)), km: top(trips.map(t => Math.round(plan(t.ids, t.back).km))) };
+  const trips = get('trips', []).map(t => ({ ...t, ids: t.ids.filter(byId) })).filter(t => t.ids.length), old = get('did', {}), now = { saved: get('saved', []).filter(byId).length, asked: get('chat', []).filter(m => m.me).length, trips: trips.length, talk: get('phrases', []).length, game: get('game', 0), photos: new Set(get('shots', []).map(s => s.id)).size, stops: top(trips.map(t => t.ids.length)), km: top(trips.map(t => Math.round(full(t.ids).km))) };
   let more = false; for (const k in now) { if (now[k] > (old[k] || 0)) more = true; else now[k] = old[k] || 0; } if (more) set('did', now); return now;
 }
 export function facts() {

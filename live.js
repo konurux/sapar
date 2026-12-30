@@ -3,7 +3,7 @@ import { tt, LANG, VOICE } from './i18n.js';
 import { pageMap, isDark, maps } from './map-style.js';
 import { PLACES, makePin, foldCredits, boundsOf } from './places.js';
 import { GUIDE } from './guide.js';
-import { HOME, START, byId, nameOf, title, draft, unpack, pack, plan, days, kms, best } from './trip.js';
+import { HOME, START, byId, nameOf, title, draft, unpack, pack, plan, hours, kms, best } from './trip.js';
 import { $, icon, suns, say, CALM } from './ui.js';
 import { get, set } from './store.js';
 import { sunTimes, hm } from './sun.js';
@@ -25,7 +25,7 @@ const mins = s => { const m = Math.max(1, Math.round(s / 60)), h = Math.floor(m 
 
 function idle(msg) {
   const p = free ? null : plan(t.ids, t.back);
-  $('#panel').innerHTML = `<div class="hi"><i data-sun="ride"></i><div><h1>${free ? tt`Поеду с вами` : title(t.ids)}</h1><p class="mut">${free ? tt`Расскажу о местах, мимо которых проезжаете.` : tt`${days(p.days)}, ${kms(p.km)} км`}</p></div></div>
+  $('#panel').innerHTML = `<div class="hi"><i data-sun="ride"></i><div><h1>${free ? tt`Поеду с вами` : title(t.ids)}</h1><p class="mut">${free ? tt`Расскажу о местах, мимо которых проезжаете.` : tt`${kms(p.km)} км, за рулём около ${hours(p.min)}`}</p></div></div>
   <section style="padding-top:6px">${msg ? `<p class="warn" style="margin:0 0 14px">${msg}</p>` : ''}<div class="btns"><button type="button" class="btn pri" id="go">${icon('loc', 22)}${tt`Поехали`}</button><button type="button" class="btn" id="show">${icon('play', 20, 'currentColor')}${tt`На примере`}</button></div>
   <p class="mut small" style="margin-top:14px">${free ? tt`Нужна геолокация. В дороге ваше место никуда не отправляется.` : tt`Нужна геолокация. Чтобы подсказывать повороты, отправлю ваши точные координаты сервису дорог OSRM: в начале пути и когда вы свернёте с маршрута.`} ${tt`Держите страницу открытой: в фоне браузер перестаёт следить за дорогой.`}</p><p class="mut small" style="margin-top:8px">${tt`За рулём не смотрите в экран, достаточно слушать. Знаки и правила важнее моих подсказок.`}</p>
   ${free ? `<a class="link" href="route.html" style="display:inline-block;margin-top:4px">${tt`Выбрать маршрут`}</a>` : ''}</section>`; suns(); $('#go').onclick = go; $('#show').onclick = example;

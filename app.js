@@ -3,7 +3,7 @@ import { sapStyle, progress, maps, RATIO } from './map-style.js';
 import { icon } from './icons.js';
 import { road, needLines } from './roads.js';
 import { TRIPS } from './guide.js';
-import { HOME, START, nameOf, plan, title, unpack, days, best, pack } from './trip.js';
+import { HOME, START, nameOf, plan, title, unpack, best, pack } from './trip.js';
 import { fullMap } from './full.js';
 import { unknown, locate, ASK } from './locate.js';
 import { PLACES, boundsOf, makePin, declutter, foldCredits, cityPin, CITY_BOX } from './places.js';
@@ -36,7 +36,7 @@ function setTrip(ids, back = false) {
   const legs = ring ? ROUTE.legs : path.slice(1).map((id, i) => { const l = road(path[i], id).line(); return l.length > 1 ? l : [byId(path[i])?.at || START.at, byId(id)?.at || START.at]; });
   for (const leg of legs) { for (const p of leg) { const q = pts.at(-1); if (q && q[0] === p[0] && q[1] === p[1]) continue; const a = q && merc(q), b = merc(p); S.push(q ? S.at(-1) + Math.hypot(b[0] - a[0], b[1] - a[1]) : 0); pts.push(p); } ends.push(S.at(-1)); }
   LEN = S.at(-1); TOTAL = KM.reduce((a, b) => a + b, 0); AREA = boundsOf(pts.map(at => ({ at })));
-  $('#ride').href = 'live.html#' + pack(ids, back) + ',go'; $('#name').textContent = title(ids); $('#days').textContent = days(p.days); $('#all').textContent = Math.round(TOTAL); $('#stops').innerHTML = STOPS.map(s => `<li>${s.name}</li>`).join(''); $('#stops').classList.toggle('many', STOPS.length > 6);
+  $('#ride').href = 'live.html#' + pack(ids, back) + ',go'; $('#name').textContent = title(ids); $('#all').textContent = Math.round(TOTAL); $('#stops').innerHTML = STOPS.map(s => `<li>${s.name}</li>`).join(''); $('#stops').classList.toggle('many', STOPS.length > 6);
   map?.getSource('route').setData({ type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: pts } });
 }
 setTrip(RING);

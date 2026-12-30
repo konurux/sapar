@@ -11,6 +11,7 @@ import { fullMap } from './full.js';
 import { seen } from './store.js';
 import { lake, LAKE_ALL, RING } from './lake.js';
 import { findSvg } from './way.js';
+import { bus, showBus } from './transit.js';
 import { stamps, putStamp, onSpot, blurry, where, between, dateOf } from './stamps.js';
 import { sunTimes, hm } from './sun.js';
 
@@ -28,11 +29,12 @@ function open() {
     <button type="button" class="box" id="been">${icon('stamp')}<span>${stampText(p.id)}</span>${icon('fwd', 18)}</button>
     ${part ? `<a class="box" href="round.html#stamp"><i class="patch">${findSvg(p.id, lake().got[p.id] ? 2 : 1)}</i><span>${lake().got[p.id] ? tt`Эта часть главного штампа уже ваша` : tt`Здесь можно получить часть главного штампа`}</span>${icon('fwd', 18)}</a>` : ''}
     <div id="story" style="margin-top:18px">${g.story.map(t => `<p>${t}</p>`).join('')}</div></section>
-  <section><h2>${tt`Полезно знать`}</h2><dl>${g.facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}<div><dt>${tt`Что взять`}</dt><dd>${g.wear}</dd></div></dl></section></div>
+  <section><h2>${tt`Полезно знать`}</h2><dl>${g.facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}<div><dt>${tt`Что взять`}</dt><dd>${g.wear}</dd></div></dl></section>${bus(p.id) ? '<section id="bus"></section>' : ''}</div>
   <div><section><h2>${tt`Погода`}</h2><div id="w" class="mut">${tt`Загружаю прогноз`}</div><a class="li" href="tools.html#light=${p.id}" style="margin-top:8px">${icon('sun')}<span>${tt`Рассвет ${hm(sunTimes(p.at).rise)}, закат ${hm(sunTimes(p.at).set)}`}</span>${icon('fwd', 18)}</a></section>
   <section><h2>${tt`Где это`}</h2><div class="minimap"><div id="map"></div></div></section>
   <section><h2>${tt`Ближе всего по дороге`}</h2>${near.map(x => { const d = road(p.id, x.id); return row(x, tt`${kms(d.km)} км, ${hours(d.min)}`); }).join('')}</section>
   <section><h2 style="font-size:16px">${tt`Откуда сведения`}</h2><ul class="src">${g.src.map(([n, u]) => `<li><a href="${u}" target="_blank" rel="noopener">${n}</a></li>`).join('')}</ul><p class="mut small">${tt`Цены, часы работы и дороги меняются. Проверьте их перед выездом.`}</p><p class="mut small" style="margin-top:8px">${tt`Фото: ${g.by}, Wikimedia Commons`}</p></section></div></div>`;
+  if (bus(p.id)) showBus($('#bus'), p.id);
   suns(); $('#been').onclick = () => been(p); $('#back').onclick = back; $('#share').onclick = () => share(p.name + tt`, гид Сапар`); if (talk) $('#listen').onclick = () => reading ? hush() : read(p);
   weather(p.at, g.alt).then(w => { if (location.hash.slice(1) !== p.id) return; $('#w').className = ''; $('#w').innerHTML = `<div id="sky"><strong>${deg(w.now)}</strong><span>${w.sky[0].toUpperCase() + w.sky.slice(1)}<br><span class="mut">${tt`ветер ${Math.round(w.wind)} м/с`}</span></span></div><ul class="fore">${w.days.map(d => `<li><b>${d.name}</b>${deg(d.max)} <span>${deg(d.min)}</span><span>${d.sky === tt`переменная облачность` ? tt`местами облака` : d.sky}</span></li>`).join('')}</ul><p class="mut small" style="margin-top:10px">${tt`Прогноз: MET Norway`}</p>`; }).catch(() => { $('#w').textContent = tt`Прогноз не загрузился. Проверьте интернет.`; });
   const box = $('.minimap'); new IntersectionObserver((e, o) => { if (!e.some(x => x.isIntersecting)) return; o.disconnect(); let maplibregl; maps().then(g => pageMap(maplibregl = g, $('#map'), { center: p.at, zoom: Math.min(p.zoom, 13) - 2.2 })).then(m => { foldCredits(m); fullMap(m, box); makePin(maplibregl, m, p, () => { location.href = 'map.html#' + p.id; }).classList.remove('wait'); }).catch(() => { box.innerHTML = `<p class="mut" style="padding:16px">${tt`Карта не загрузилась. Проверьте интернет.`}</p>`; }); }, { rootMargin: '200px' }).observe(box);

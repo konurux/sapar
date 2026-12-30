@@ -22,6 +22,10 @@ export function plan(ids, back = false) {
   }
   return { stops, km, min, days: day };
 }
+// Люди считают отпуск с дорогой домой, поэтому дни и километры везде показываем с ней. Навигатор ведёт в один конец
+export const full = ids => plan(ids, true);
+// Готовые поездки на n дней: сначала те, что займут их целиком
+export const tours = (n, summer = !isWinter()) => TRIPS.map(t => { const ids = HOME === 'bishkek' ? t.ids : best(t.ids, true), p = full(ids); return { ...t, ids, p, days: p.days, km: p.km }; }).filter(t => t.days <= n && (summer || !t.ids.some(x => GUIDE[x].summer))).sort((a, b) => b.days - a.days);
 // Самый короткий порядок объезда (точный перебор до одиннадцати мест, дальше ближайший сосед и развороты)
 export function best(ids, back = false) {
   const n = ids.length; if (n < 2) return [...ids]; if (n > 11) return rough(ids, back); const d = (a, b) => road(a, b).min, full = (1 << n) - 1, C = Array.from({ length: 1 << n }, () => Array(n).fill(Infinity)), F = C.map(() => Array(n).fill(-1));

@@ -6,13 +6,15 @@ import { facts, has as won, AWARDS } from './awards.js';
 import { PLACES, CATS } from './places.js';
 import { GUIDE, TRIPS } from './guide.js';
 import { road } from './roads.js';
-import { byId, nameOf, plan, best, pack, title, days, hours, kms, isWinter, HOME, START } from './trip.js';
+import { byId, nameOf, full, tours, best, pack, title, days, hours, kms, isWinter, HOME, START } from './trip.js';
+import { cost } from './cost.js';
 import { weather, deg } from './weather.js';
 import { get } from './store.js';
 import { PHRASES } from './phrases.js';
 import { sunTimes, hm } from './sun.js';
 import { stamps, rank } from './stamps.js';
 import { lake, LAKE_ALL } from './lake.js';
+import { TRAIN, bus, side, som, fromKarakol, CHECKED } from './transit.js';
 
 export const plain = s => ' ' + s.toLowerCase().replace(/ё/g, 'е').replace(/ө/g, 'о').replace(/[үұ]/g, 'у').replace(/ң/g, 'н').replace(/[^a-zа-я0-9]+/g, ' ').trim() + ' ';
 const WHO = [['trinity', /троиц|собор\S* (в )?каракол|каракол\S* (собор|церк)/], ['pristan', /пристан|пржевальск/], ['karakolgorge', /каракольск\S* (ущел|долин|парк|баз)|ущель\S* каракол|лыж|сноуборд/], ['alakul', /ала ?к[уо]л/], ['santash', /сан ?таш|тамерлан/], ['bokonbaevo', /боконба|беркут/], ['boom', /боом|конорч/], ['balykchy', /балыкч|рыбачь/], ['tamchy', /тамч/], ['ruhordo', /рух ?ордо/],
@@ -35,10 +37,8 @@ const near = (id, n = 3) => PLACES.filter(p => p.id !== id).sort((a, b) => road(
 const drive = (a, b) => { const r = road(a, b); return r.km < 1 ? tt`Это совсем рядом, пройти можно пешком.` : tt`${a === HOME ? START.out : tt`От «${nameOf(a)}»`} до «${nameOf(b)}» ${kms(r.km)} км по дороге, на машине около ${hours(r.min)} без остановок.`; };
 const seasonNote = ids => isWinter() && ids.some(id => GUIDE[id].summer) ? tt`Сейчас туда дорога может быть закрыта снегом, такая поездка для лета.` : '';
 
-export function tripFor(n, winter = isWinter()) {
-  const V = [['burana'], ['alaarcha', 'museum'], ['burana', 'issykkul'], ['burana', 'issykkul', 'skazka'], TRIPS[0].ids, ['burana', 'issykkul', 'jetioguz', 'skazka', 'alaarcha'], ['toktogul', 'arslanbob', 'uzgen', 'sulayman'], ...(winter ? [] : [['sonkul', 'burana'], ['burana', 'issykkul', 'jetioguz', 'skazka', 'sonkul'], ['burana', 'issykkul', 'jetioguz', 'skazka', 'sonkul', 'tashrabat']])];
-  return V.map(ids => ({ ids, p: plan(ids) })).filter(x => x.p.days <= n).sort((a, b) => b.p.days - a.p.days || b.ids.length - a.ids.length)[0];
-}
+// То же, что показывает главная: первая из готовых поездок на столько дней
+export const tripFor = (n, winter = isWinter()) => tours(n, !winter)[0] || tours(99, !winter).at(-1);
 
 export async function answer(text, ctx = {}) {
   text = toRu(text); const s = plain(text), has = r => r.test(s), ids = findPlaces(text), far = / (до|в|во|на|из|от) (?!бишкек|сам|машин|автобус|такси|маршрутк|одн|дв[аеу]|три|день|выходн|недел|конец|горы|как|эт|юрт|гост|поездк|дорог|случа|час)[а-я]{4,} /.test(s) || / нарын| токмок| балыкч/.test(s), id = ids[0] || (ctx.place && !far && /( там| туда|а что|а как|а когда|а погод| это| ее| его| место|этой|этом|добрат|доехать|сколько|взять|надеть|одеть|погод|открыт|рядом)/.test(s) ? ctx.place : null), p = id && byId(id);
@@ -48,6 +48,11 @@ export async function answer(text, ctx = {}) {
   if (has(/по ?к[иы]р?гы[зс]|кыргызск\S+ (слов|фраз|язык)|разговорник|как (сказать|будет|спросить|поздороваться|поблагодарить)/)) {
     const skip = /^(как|сказать|будет|спросить|мне|можно|это|по|на|кыргызски|киргизски|что|слово|фраза|пожалуйста|how|do|does|you|say|in|kyrgyz|is|the|to|for|what|can|ask|phrase|word|please|it)$/, w = s.trim().replace(/поздороваться/, 'здравствуйте').replace(/поблагодарить/, 'спасибо').split(' ').filter(x => x.length > 1 && !skip.test(x)), all = PHRASES.flatMap(x => x[1]), l = all.map(x => [x, w.filter(y => words(x[0]).includes(' ' + y.slice(0, Math.max(3, y.length - 2)))).length]).filter(x => x[1]).sort((a, b) => b[1] - a[1] || a[0][0].length - b[0][0].length).filter((x, _, a) => x[1] === a[0][1]).slice(0, 2);
     return out(l.length ? l.map(([[r, k]]) => tt`«${LANG === 'en' ? tr(r) : r}» по-кыргызски: ${k}`) : w.length ? tt`Такой фразы у меня пока нет. Посмотрите в разговорнике похожие.` : [tt`Начните с трёх слов. Здравствуйте: Саламатсызбы. Спасибо: Рахмат. Сколько стоит: Канча турат.`], { link: [tt`Открыть разговорник`, 'tools.html#talk'], chips: [tt`Как сказать спасибо?`, tt`Как спросить, сколько стоит?`] });
+  }
+  if (has(/маршрутк|автобус|без машин| поезд(ом|а|е|у)? |общественн\S* транспорт/)) {
+    if (!p) return out([tt`До мест Иссык-Куля подскажу маршрутки: откуда, почём и сколько ехать. Назовите место.`, ids.length ? '' : tt`Из Бишкека они уходят с нового автовокзала, Алма-Атинская, 1/1.`], { cards: ['issykkul', 'karakol', 'jetioguz'] });
+    const t = bus(id); if (!t) return out(tt`Про маршрутки до места «${p.name}» пока не знаю. Спросите на автовокзале.`, { cards: [id] });
+    const k = fromKarakol() && !!t.k, way = side(t, k), rail = has(/ поезд(ом|а|е|у)? /) && !way.some(s => s.at === TRAIN.at); return out([rail ? tt`Поезд доходит только до Балыкчы, дальше пересадка на маршрутку. ${TRAIN.tip}` : '', `${p.name}, ${k ? tt`из Каракола` : tt`из Бишкека`}.`, ...way.map(s => [s.go, som(s), s.time].filter(Boolean).join(', ') + '.' + (s.at ? ` ${s.at}.` : '') + (s.som ? '' : ` ${s.tip}`)), t.back ? `${tt`Обратно.`} ${t.back}` : '', CHECKED], { cards: [id], link: [tt`Все подробности`, `place.html#${id}`] });
   }
   if (has(/рассвет|закат|восход|темнеет|светает|золот\S+ час/)) { const q = p || { name: tt`Бишкек`, at: [74.6038, 42.8766] }, s = sunTimes(q.at); return out([tt`${q.name}, сегодня: рассвет в ${hm(s.rise)}, закат в ${hm(s.set)}.`, tt`Самый мягкий свет до ${hm(s.soft1)} и после ${hm(s.soft2)}. В ущельях солнце уходит раньше.`], { link: [tt`Другой день`, 'tools.html#light' + (p ? '=' + id : '')] }); }
   if (has(/курс |доллар|евро |рубл|тенге|обмен|валют|бюджет|сколько денег|сколько стоит поездка/)) return out(tt`Курс и расходы на поездку посчитает раздел «Деньги»: бензин, ночёвки, еда и вход.`, { link: [tt`Открыть «Деньги»`, 'tools.html#money'] });
@@ -65,10 +70,10 @@ export async function answer(text, ctx = {}) {
   }
   if (has(/от меня|мо(е|его) мест|местоположен|где я |от моего/) && !ids.length) return out(START.t ? tt`Считаю дорогу от вас. Назовите место, скажу километры и время.` : tt`Нажмите кнопку и разрешите геолокацию: посчитаю дорогу от вас до каждого места.`, { link: ['places.html#from', START.t ? tt`Обновить моё место` : tt`Поехать от меня`], cards: START.t ? near(HOME) : [] });
   if (p && has(/пропуск|разрешени|погран|пермит/)) { const f = GUIDE[id].facts.find(x => x[0] === tt`Пропуск`); return out(f ? `${p.name}. ${f[1]}.` : tt`Для места «${p.name}» пропуск, насколько я знаю, не нужен.`, { cards: [id] }); }
-  if (ids.length > 1 && has(/маршрут|поездк|объехать|заехать/)) { const b = best(ids), q = plan(b); return out([tt`Собрал: ${b.map(nameOf).join(', ')}. Выходит ${kms(q.km)} км в один конец, на это нужно ${days(q.days)}.`, seasonNote(b)], { cards: b, trip: b }); }
+  if (ids.length > 1 && has(/маршрут|поездк|объехать|заехать/)) { const b = best(ids, true), q = full(b); return out([tt`Собрал: ${b.map(nameOf).join(', ')}. Это ${kms(q.km)} км и ${days(q.days)} вместе с дорогой домой.`, seasonNote(b)], { cards: b, trip: b }); }
   if (p && has(/далеко|расстоян|сколько (ехать|километр|км|до |времени ехать|добират)|добрат|доехать|проехать|от \S+( \S+){0,2} до |как (ехать|попасть)|дорог[аеу] |километр/) && !has(/открыт|закрыт|перевал|сезон/)) {
     const a = ids.length > 1 ? ids[0] : HOME, b = ids.length > 1 ? ids[1] : id;
-    return out([drive(a, b), tt`Автобусов и маршруток я пока не знаю: время посчитано для машины, а в горах и зимой закладывайте больше.`, seasonNote([b])], { cards: [b], trip: ids.length > 1 ? ids : [b], chips: [tt`Что туда взять?`, tt`Что рядом?`] });
+    return out([drive(a, b), tt`Время посчитано для машины, в горах и зимой закладывайте больше.`, seasonNote([b])], { cards: [b], trip: ids.length > 1 ? ids : [b], chips: [bus(b) && tt`Как доехать без машины?`, tt`Что туда взять?`, tt`Что рядом?`].filter(Boolean) });
   }
   if (!p && has(/сколько (ехать|км|километр)|добрат|доехать|как попасть/)) return out(tt`Дорогу туда я пока не знаю. Могу посчитать путь до мест гида, выберите ближайшее.`, { cards: near('museum', 9).concat('museum'), miss: true });
   if (has(/взять|надеть|одеть|одежд|собрать|обув|вещи/)) return p ? out([p.name + '. ' + GUIDE[id].wear, seasonNote([id])], { cards: [id], chips: [tt`Какая там погода?`, tt`Как туда добраться?`] }) : out(tt`В горы берите закрытую обувь, куртку, воду, крем от солнца и заряженный телефон: даже летом вечером холодно. Скажите, куда едете, и я отвечу точнее.`, { chips: [tt`Что взять на Сон-Куль?`, tt`Что надеть в Ала-Арчу?`] });
@@ -85,9 +90,9 @@ export async function answer(text, ctx = {}) {
   const m = s.match(/ (\d+|[а-я]+) (?:полных |целых )?(?:день|дня|дней|сут\S*) /) || s.match(/ (выходные|выходных|неделю|неделя) /), n = m && (+m[1] || NUM[m[1]]);
   if (!p && n) {
     if (n === 1) return out([tt`На один день подойдут два места: Бурана, это ${by('burana')}, или Ала-Арча, ${by('alaarcha')}. В Ала-Арче можно просто погулять у реки, без похода.`, tt`Успеть можно и то и другое, но день будет плотный.`], { cards: ['burana', 'alaarcha'], chips: [tt`Что надеть в Ала-Арчу?`, tt`Какая погода в Буране?`] });
-    const x = tripFor(n, has(/летом|июн|июл|август/) ? false : undefined); return out([tt`На ${days(n)} советую: ${x.ids.map(nameOf).join(', ')}. Это ${kms(x.p.km)} км и ${days(x.p.days)}.`, isWinter() && !has(/летом|июн|июл|август/) ? tt`Места за высокими перевалами пока не предлагаю: зимой туда трудно попасть.` : ''], { cards: x.ids, trip: x.ids });
+    const x = tripFor(n, has(/летом|июн|июл|август/) ? false : undefined); return out([tt`На ${days(n)} советую: ${x.ids.map(nameOf).join(', ')}. Это ${kms(x.p.km)} км и ${days(x.p.days)} вместе с дорогой домой, около ${cost(x.ids).about} сом с человека.`, isWinter() && !has(/летом|июн|июл|август/) ? tt`Места за высокими перевалами пока не предлагаю: зимой туда трудно попасть.` : ''], { cards: x.ids, trip: x.ids });
   }
-  if (id === 'issykkul' && has(/вокруг|маршрут|посмотреть|объехать/)) { const q = plan(TRIPS[0].ids); return out([tt`Есть готовый круг: Бурана, Чолпон-Ата, Джети-Огуз и каньон Сказка. Это ${kms(q.km)} км и ${days(q.days)}.`, tt`Северный берег шумный и пляжный, южный тише и красивее для остановок.`], { cards: TRIPS[0].ids, trip: TRIPS[0].ids }); }
+  if (id === 'issykkul' && has(/вокруг|маршрут|посмотреть|объехать/)) { const q = full(TRIPS[0].ids); return out([tt`Есть готовый круг: Бурана, Чолпон-Ата, Джети-Огуз и каньон Сказка. Это ${kms(q.km)} км и ${days(q.days)} вместе с дорогой домой.`, tt`Северный берег шумный и пляжный, южный тише и красивее для остановок.`], { cards: TRIPS[0].ids, trip: TRIPS[0].ids }); }
   if (has(/сохран|избранн/)) { const s = get('saved', []); return s.length ? out(tt`Вот что вы сохранили.`, { cards: s, trip: best(s) }) : out(tt`Вы пока ничего не сохранили. Нажмите на закладку рядом с местом, и оно появится здесь.`, { cards: ['burana', 'issykkul'] }); }
   if (p && has(/рядом|поблизости|недалеко|по пути|вокруг|еще посмотреть/)) return out(`${tt`Ближе всего к месту «${p.name}» по дороге:`} ` + near(id).map(x => tt`${nameOf(x)}, ${kms(road(id, x).km)} км`).join('; ') + '.', { cards: near(id) });
   if (!p && has(/в бишкеке|по бишкеку|в городе|центр бишкека|столиц|^ бишкек /)) return out([tt`Начните с площади Ала-Тоо: там Манас и Исторический музей, а сразу за ними Дубовый парк. Дальше пешком до театра и площади Победы.`, tt`Во второй половине дня загляните на Ошский базар. Всего в столице и рядом я знаю ${PLACES.filter(x => x.city).length} мест.`], { cards: ['manas', 'museum', 'oak', 'opera', 'victory', 'bazaar'], trip: ['philharmonic', 'panfilov', 'museum', 'manas', 'oak', 'opera', 'victory'] });
