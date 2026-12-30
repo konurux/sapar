@@ -6,7 +6,7 @@ export { icon };
 export const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)], wait = ms => new Promise(r => setTimeout(r, ms));
 export const CALM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 export const suns = (r = document) => $$('[data-sun]', r).forEach(e => { if (e.dataset.on !== e.dataset.sun) { e.innerHTML = SAPAR[e.dataset.sun]; e.dataset.on = e.dataset.sun; } });
-let sayT; export function say(t, n = 2600) { clearTimeout(sayT); $('#say').textContent = t; $('#say').classList.add('on'); sayT = setTimeout(() => $('#say').classList.remove('on'), n); }
+let sayT; export function say(t, n = 2600, act) { clearTimeout(sayT); $('#say').textContent = t; if (act) { const a = document.createElement('a'); [a.href, a.textContent] = act; $('#say').append(a); } $('#say').classList.add('on'); sayT = setTimeout(() => $('#say').classList.remove('on'), n); }
 export const saveBtn = p => `<button type="button" class="save" data-id="${p.id}" aria-pressed="${isSaved(p.id)}" aria-label="${tt`Сохранить: ${p.name}`}">${icon('save')}</button>`;
 export const sum = n => `<p class="sum">${tt`${n} км`.replace(/^([\d\s.,]+)(.*)$/, '$1<small>$2</small>')}</p>`;
 export const row = (p, sub, act) => `<div class="row"><a href="place.html#${p.id}"><img src="img/s/${p.id}.webp" alt="" loading="lazy"><span><b>${p.name}</b><span>${sub || p.cat + ', ' + p.dist}</span></span></a>${act ?? saveBtn(p)}</div>`;
@@ -18,7 +18,7 @@ export function clearable(input) { // крестик в поле: стирает
 export function repaint() { $$('.save[data-id]').forEach(b => b.setAttribute('aria-pressed', isSaved(b.dataset.id))); }
 document.addEventListener('click', e => {
   const b = e.target.closest('.save[data-id]'); if (!b) return;
-  const on = toggleSaved(b.dataset.id); repaint(); b.classList.toggle('pop', on); say(on ? tt`Сохранено` : tt`Убрано из сохранённого`); dispatchEvent(new CustomEvent('saved'));
+  const on = toggleSaved(b.dataset.id); repaint(); b.classList.toggle('pop', on); on && location.hash !== '#saved' ? say(tt`Сохранено`, 5000, ['me.html#saved', tt`Открыть список`]) : say(on ? tt`Сохранено` : tt`Убрано из сохранённого`); dispatchEvent(new CustomEvent('saved'));
 });
 export async function share(title, url = location.href) {
   if (navigator.share) { try { await navigator.share({ title, url }); } catch { } return; }

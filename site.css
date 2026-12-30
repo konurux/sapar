@@ -487,3 +487,15 @@ nav.tabs>[aria-current]{background:none;box-shadow:inset 0 -4px var(--hot)}
 /* Сюрпризы Бишкека */
 .shop ol{margin:0 0 18px;padding:14px 14px 14px 42px;border-radius:18px;background:var(--soft);font-size:21px;font-weight:600;line-height:1.7}.shop>.btn{width:100%}.shop>div{display:grid;grid-template-columns:1fr 1fr;gap:8px}.shop>div button{min-height:54px;padding:8px 14px;border-radius:14px;background:var(--soft);font-weight:600}.shop .yes{background:var(--ac);color:var(--acink)}.shop .no{opacity:.45;text-decoration:line-through}
 .word .slots{flex-wrap:nowrap}.word .slots i{flex:0 1 52px;min-width:0}.party button.diary{border:0;background:none;font:inherit;font-weight:600}
+
+/* Карточка поездки ниже и уже: следующая видна сразу. Отклик на закладку ведёт в список */
+@media(max-width:859px){.deck li{flex-basis:calc(100% - 64px)}.deck.one li{flex-basis:100%}.slide{height:clamp(350px,calc(100dvh - 372px - env(safe-area-inset-bottom)),520px)}.slide b{font-size:30px}}
+@media(max-width:350px){.deck li{flex-basis:calc(100% - 40px)}.slide b{font-size:26px}}
+.slide .nums small{flex-basis:100%;font-size:14px;font-weight:400}
+#say a{color:inherit;font-weight:700;margin-left:14px;text-underline-offset:3px;padding:12px 0}#say.on:has(a){pointer-events:auto}
+#story>section:first-child{padding-top:10px}#story #mine{margin:-4px 0 4px}@media(max-width:859px){.deck+p{padding-right:56px}}#mine{gap:4px 12px;font-size:14px}#mine:not(:has(.btn,i)) span{flex:0 1 auto}
+@media(max-width:859px){.gobar-box,#trip .gobar{margin-right:calc(72px + env(safe-area-inset-right))}}
+/* Один размер у одинаковых вещей: углы кнопок, заголовки, область нажатия */
+.grow,.sugg button{border-radius:16px}.bot .btns .btn{border-radius:26px}#round h2{font-size:24px}.src a{display:inline-block;padding:10px 0}[data-season]{padding:12px 0;margin:-12px 0}
+@media(max-width:350px){.slide{height:clamp(326px,calc(100dvh - 264px - env(safe-area-inset-bottom)),440px)}.slide .cta{margin-top:12px}}
+#story #mine:has(.btn){margin:4px 0 8px;row-gap:10px}@media(max-width:350px){.slide .cta{font-size:15px;padding:0 12px 0 16px;gap:4px;max-width:100%}}

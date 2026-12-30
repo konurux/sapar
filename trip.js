@@ -9,7 +9,7 @@ export const byId = id => PLACES.find(p => p.id === id);
 export const nameOf = id => id === HOME ? START.name : byId(id).name;
 export const plural = (n, a, b, c) => LANG !== 'ru' ? (n === 1 ? a : c) : n % 10 === 1 && n % 100 !== 11 ? a : n % 10 > 1 && n % 10 < 5 && (n % 100 < 10 || n % 100 > 20) ? b : c;
 export const days = n => `${n} ${plural(n, tt`день`, tt`дня`, tt`дней`)}`, places = n => `${n} ${plural(n, tt`место`, tt`места`, tt`мест`)}`;
-export const hours = m => { const t = Math.round(m / 10) * 10, h = Math.floor(t / 60), r = t % 60; return [h && h + (` ${tt`ч`}`), (r || !h) && Math.max(r, 5) + (` ${tt`мин`}`)].filter(Boolean).join(' '); };
+export const hours = m => { const t = m < 30 ? Math.max(1, Math.round(m)) : Math.round(m / 10) * 10, h = Math.floor(t / 60), r = t % 60; return [h && h + (` ${tt`ч`}`), (r || !h) && r + (` ${tt`мин`}`)].filter(Boolean).join(' '); };
 export const kms = n => n < 10 ? dec(Math.round(n * 10) / 10) : String(Math.round(n));
 
 // День: до 10 часов вместе с дорогой и прогулками. Ночь на Сон-Куле всегда заканчивает день.
