@@ -26,9 +26,10 @@
     <button id="loc" type="button" class="grow" aria-label="Где я"></button>
     <p id="say" role="status"></p>
   </section>
-  <section id="panel">
+  <section id="panel" class="low">
+    <button id="hand" type="button" aria-label="Развернуть" aria-expanded="false" aria-controls="panel"></button>
     <div id="list">
-      <div class="head"><h1>Куда поедем?</h1><span class="two"><button id="areas" type="button" class="soft" hidden>Все области</button><button id="go" type="button" class="main">Вокруг Иссык-Куля</button></span></div>
+      <div class="head"><h1>Куда поедем?</h1><button id="areas" type="button" class="soft" hidden>Все области</button></div>
       <div id="cards"></div>
     </div>
     <article id="place" hidden></article>

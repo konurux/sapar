@@ -1,5 +1,7 @@
 // Английский. ui: русская строка из кода → перевод. Перед запуском перевод должен прочитать носитель языка.
 const ui = {
+ "Повернуть на север": "Turn to north",
+ "Развернуть": "Expand",
  "Попросите остановить у пляжа Каджи-Сая на трассе. Цену спросите в кассе.": "Ask to be dropped off at Kaji-Say beach on the highway. Ask the price at the ticket desk.",
  "Попросите остановить у пляжа Каджи-Сая. Отправление: 12:20, 14:20, 15:20, 16:30.": "Ask to be dropped off at Kaji-Say beach. Departures: 12:20, 14:20, 15:20, 16:30.",
  "От села Тамга до первого камня около 6 км": "About 6 km from Tamga village to the first stone",
