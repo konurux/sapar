@@ -14,6 +14,7 @@ import { bus, showBus } from './transit.js';
 import { stamps, STAMP, INK, stampSvg, putStamp, onSpot, blurry, where, between, dateOf } from './stamps.js';
 import { sunTimes, hm } from './sun.js';
 import { swimBox, SWIM_SRC } from './swim.js';
+import { warmBox, warmSrc } from './warm.js';
 import { priceBox, PRICE_SRC } from './price.js';
 import { shots, leaf, authors } from './photos.js';
 import { party } from './party.js';
@@ -31,8 +32,8 @@ function open() {
     <div class="calm"><a href="live.html#${p.id}">${icon('car', 24)}<span>${tt`Доехать`}</span></a><a href="map.html#${p.id}">${icon('map', 24)}<span>${tt`На карте`}</span></a>${talk ? `<button type="button" id="listen">${icon('play', 24, 'currentColor')}<span>${tt`Послушать`}</span></button>` : ''}</div></div>
   <div class="leaf"><div><section><h2>${tt`Погода`}</h2><div id="w" class="mut">${tt`Загружаю прогноз`}</div><p class="mut small dawn">${icon('sun', 20)}${tt`Рассвет ${hm(sunTimes(p.at).rise)}, закат ${hm(sunTimes(p.at).set)}`}</p></section>
   <section><button type="button" class="box win" id="been">${stampPic(p.id)}<span>${stampText(p.id)}</span>${icon('fwd', 18)}</button><button type="button" class="box" id="sur" hidden></button></section>
-  ${priceBox(p.id)}${swimBox(p.id)}<section><h2>${tt`Полезно знать`}</h2><dl>${g.facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}<div><dt>${tt`Что взять`}</dt><dd>${g.wear}</dd></div></dl></section>
-  <section class="folds"><details class="fold"><summary>${tt`Рассказ о месте`}</summary><div id="story">${g.story.map(t => `<p>${t}</p>`).join('')}</div></details>${bus(p.id) ? `<details class="fold"><summary>${tt`Как доехать без машины`}</summary><div id="bus"></div></details>` : ''}<details class="fold"><summary>${tt`Откуда сведения`}</summary><ul class="src">${[...g.src, ...(PRICE_SRC[p.id] || []), ...(SWIM_SRC[p.id] || [])].map(([n, u]) => `<li><a href="${u}" target="_blank" rel="noopener">${n}</a></li>`).join('')}</ul><p class="mut small">${tt`Цены, часы работы и дороги меняются. Проверьте их перед выездом.`}</p><p class="mut small" style="margin-top:8px">${tt`Фото: ${authors(p.id, g.by)}, Wikimedia Commons`}</p></details></section></div>
+  ${priceBox(p.id)}${swimBox(p.id)}<section><h2>${tt`Полезно знать`}</h2><dl>${g.facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}<div><dt>${tt`Что взять`}</dt><dd>${g.wear}</dd></div></dl></section>${warmBox(p.id)}
+  <section class="folds"><details class="fold"><summary>${tt`Рассказ о месте`}</summary><div id="story">${g.story.map(t => `<p>${t}</p>`).join('')}</div></details>${bus(p.id) ? `<details class="fold"><summary>${tt`Как доехать без машины`}</summary><div id="bus"></div></details>` : ''}<details class="fold"><summary>${tt`Откуда сведения`}</summary><ul class="src">${[...g.src, ...(PRICE_SRC[p.id] || []), ...(SWIM_SRC[p.id] || []), ...warmSrc(p.id)].map(([n, u]) => `<li><a href="${u}" target="_blank" rel="noopener">${n}</a></li>`).join('')}</ul><p class="mut small">${tt`Цены, часы работы и дороги меняются. Проверьте их перед выездом.`}</p><p class="mut small" style="margin-top:8px">${tt`Фото: ${authors(p.id, g.by)}, Wikimedia Commons`}</p></details></section></div>
   <div><section><h2>${tt`Где это`}</h2><div class="minimap"><div id="map"></div></div></section>
   <section><h2>${tt`Ближе всего по дороге`}</h2>${near.map(x => { const d = road(p.id, x.id); return row(x, tt`${kms(d.km)} км, ${hours(d.min)}`); }).join('')}</section></div></div><div id="trip-bar"></div>`;
   bar(p); extra(p); leaf($('.hero'));

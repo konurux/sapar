@@ -4,6 +4,7 @@ import { $, $$, CALM, say, suns, row, repaint, icon, esc, clearable } from './ui
 import { places, hours, HOME, START, CITIES, kms, plan, tours, days, pack } from './trip.js';
 import { road } from './roads.js';
 import { SWIM, WATER } from './swim.js';
+import { warmFold, cold } from './warm.js';
 import { eatFold } from './eat.js';
 import { openStart } from './start.js';
 import { unknown, stale, locate, reason, ASK } from './locate.js';
@@ -26,12 +27,13 @@ const coasts = list => { const rest = list.filter(p => !COAST.some(c => c[2].inc
 // Что на озере сейчас. Вода и сезон: travelto.ru, kaktus.media, лыжи: kgnomad.com
 function season(d = new Date()) {
   const m = d.getMonth() + 1, t = m * 100 + d.getDate();
-  return m === 12 || m < 4 ? tt`Сейчас зима. Купаться холодно, но озеро не замерзает, а у Каракола катаются на лыжах.` : t < 615 ? tt`Пляжный сезон ещё не начался. Вода холодная, зато на берегу тихо и свободно.` : m < 9 ? tt`Сейчас пляжный сезон. Теплее всего вода с конца июля по август, жильё бронируйте заранее.` : m < 10 ? tt`Бархатный сезон. В начале сентября ещё купаются, к концу месяца вода остывает.` : tt`Купаться уже холодно. Зато людей мало, и в каньонах не жарко.`;
+  return m === 12 || m < 4 ? tt`Сейчас зима. Купаться холодно, но озеро не замерзает, а у Каракола катаются на лыжах. Вечером греются в горячих источниках.` : t < 615 ? tt`Пляжный сезон ещё не начался. Вода холодная, зато на берегу тихо и свободно.` : m < 9 ? tt`Сейчас пляжный сезон. Теплее всего вода с конца июля по август, жильё бронируйте заранее.` : m < 10 ? tt`Бархатный сезон. В начале сентября ещё купаются, к концу месяца вода остывает.` : tt`Купаться уже холодно. Зато людей мало, и в каньонах не жарко.`;
 }
 // Готовые поездки, где почти все остановки у озера: сначала короткие, зимой первыми лыжи
 const lakeTrips = () => { const near = PLACES.filter(p => areaOf(p) === 'lake').map(p => p.id); return tours(99).filter(t => { const n = t.ids.filter(x => near.includes(x)).length; return n && n >= t.ids.length - 1; }).sort((a, b) => !!b.ski - !!a.ski || a.days - b.days); };
+const swimFold = () => `<details class="fold" id="swims"${[5, 6, 7, 8].includes(new Date().getMonth()) ? ' open' : ''}><summary>${tt`Где купаться`}</summary><p class="mut">${WATER}</p>${Object.keys(SWIM).map(id => row(PLACES.find(p => p.id === id), SWIM[id][0])).join('')}</details>`;
 const lakeTop = () => `<p class="mut">${season()}</p><h3 class="go">${tt`Готовые поездки`}</h3><div class="strip">${lakeTrips().map(t => `<a class="tile" href="route.html#${pack(t.ids, false)}"><img src="img/s/${t.img || t.ids[0]}.webp" alt="" loading="lazy"><b>${t.name}</b><span>${days(t.days)}, ${tt`${kms(t.km)} км`}</span></a>`).join('')}</div>
-  <details class="fold" id="swims"${[5, 6, 7, 8].includes(new Date().getMonth()) ? ' open' : ''}><summary>${tt`Где купаться`}</summary><p class="mut">${WATER}</p>${Object.keys(SWIM).map(id => row(PLACES.find(p => p.id === id), SWIM[id][0])).join('')}</details>${eatFold()}`;
+  ${(cold() ? [warmFold, swimFold] : [swimFold, warmFold]).map(f => f()).join('')}${eatFold()}`;
 
 function render() {
   const { q, cat, max, saved, all } = state, on = !!(q.trim() || cat || max < FAR || saved || all), list = find(state), region = !q.trim() && AREAS.find(a => a.id === ({ [CITY]: 'city', [LAKE]: 'lake' }[cat] || cat));

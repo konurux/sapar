@@ -1,6 +1,7 @@
 // Живой Акыл: языковая модель понимает и говорит, а места, цены и маршруты берёт из этих же файлов.
 // Адрес сервера. Если стереть, Акыл отвечает сам, без модели. Ключей здесь нет и быть не должно.
 const SERVER = 'https://akyl.sapar-kg.workers.dev/';
+import { warmNear, warmSay } from './warm.js';
 import { LANG, tt } from './i18n.js';
 import { answer, plain, findPlaces } from './brain.js';
 import { make, parse } from './planner.js';
@@ -20,7 +21,7 @@ export const alive = () => !!URL_ && navigator.onLine !== false;
 const near = id => PLACES.filter(p => p.id !== id).map(p => [p, road(id, p.id)]).sort((a, b) => a[1].min - b[1].min).slice(0, 4).map(([p, r]) => `${p.id} (${p.name}), ${kms(r.km)} km`);
 function about(id) {
   const p = byId(id), g = GUIDE[id]; if (!p) return { id, error: 'unknown place id' }; const r = road(HOME, id);
-  return { id, name: p.name, kind: p.cat, from: `${START.name}: ${kms(r.km)} km, ${hours(r.min)} by car one way`, transport: bus(id) || 'unknown', story: g.story, facts: g.facts, season: g.season, summer_only: !!g.summer, wear: g.wear, hours_on_site: g.stay, prices: priceSay(id) || (g.facts.some(f => /\d/.test(f[1]) && /сом|som/.test(f[1])) ? 'see facts' : 'unknown, say so'), near: near(id) };
+  return { id, name: p.name, kind: p.cat, from: `${START.name}: ${kms(r.km)} km, ${hours(r.min)} by car one way`, transport: bus(id) || 'unknown', story: g.story, facts: g.facts, season: g.season, summer_only: !!g.summer, wear: g.wear, hours_on_site: g.stay, prices: priceSay(id) || (g.facts.some(f => /\d/.test(f[1]) && /сом|som/.test(f[1])) ? 'see facts' : 'unknown, say so'), near: near(id), ...(warmNear(id).length && { hot_springs_open_all_year: warmNear(id).map(warmSay) }) };
 }
 // Что модель может попросить. box копит то, что увидит человек: план, карточки, кнопки
 const TOOLS = {
