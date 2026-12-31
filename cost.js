@@ -1,17 +1,20 @@
 // Ночёвки и примерная цена поездки. Цены за человека сверены 30.12.2026 по двум путеводителям, человек меняет их в «Деньгах».
 import { tt, LOC } from './i18n.js';
 import { GUIDE } from './guide.js';
-import { full, byId, days, kms, HOME } from './trip.js';
+import { full, byId, days, kms, HOME, isSki, isPeak } from './trip.js';
 import { get } from './store.js';
 
 export const NIGHT = 1400, FOOD = 900, FUEL = 89, LITRES = 10, FEE = { alaarcha: 250 };
+// Лыжный день: дневной ски-пасс в пятницу–понедельник, карта подъёмника, самый простой прокат. С сайта базы, до 31.03.2027. С 26 декабря по 12 января пасс дороже
+const skiDay = () => (isPeak() ? 2300 : 2000) + 300 + 900;
+export const isSkiTrip = ids => isSki() && ids.length === 2 && ids.includes('karakol') && ids.includes('karakolgorge');
 export const PRICES = [['Kyrgyzstan Guides', 'https://kyrgyzstanguides.com/kyrgyzstan-travel-budget/'], ['KG Nomad', 'https://kgnomad.com/blog/kyrgyzstan-budget-breakdown/']];
 export const num = (n, d = 0) => n.toLocaleString(LOC, { maximumFractionDigits: d }), val = s => parseFloat(String(s ?? '').replace(/\s/g, '').replace(',', '.')) || 0;
 const own = (v, d) => String(v ?? '').trim() === '' ? d : val(v);
 export const budget = () => ({ cur: 'USD', a: 100, l: LITRES, fuel: FUEL, night: '', food: '', men: 2, ...get('budget', {}) });
 export function cost(ids, b = budget()) {
   const p = full(ids), men = Math.max(1, Math.round(val(b.men))), night = own(b.night, NIGHT * men), food = own(b.food, FOOD * men), nights = p.days - 1;
-  const rows = [[tt`Бензин на машину`, p.km * val(b.l) / 100 * val(b.fuel), tt`${kms(p.km)} км`], [tt`Ночёвки`, nights * night, nights ? `${nights} × ${num(night)}` : tt`не нужны`], [tt`Еда`, p.days * food, days(p.days)], ...ids.filter(x => FEE[x]).map(x => [tt`Вход, ${byId(x).name}`, FEE[x] * men, `${men} × ${FEE[x]}`])];
+  const rows = [[tt`Бензин на машину`, p.km * val(b.l) / 100 * val(b.fuel), tt`${kms(p.km)} км`], [tt`Ночёвки`, nights * night, nights ? `${nights} × ${num(night)}` : tt`не нужны`], [tt`Еда`, p.days * food, days(p.days)], ...ids.filter(x => FEE[x]).map(x => [tt`Вход, ${byId(x).name}`, FEE[x] * men, `${men} × ${FEE[x]}`]), ...(isSkiTrip(ids) ? [[tt`Ски-пасс и прокат на день`, skiDay() * men, `${men} × ${num(skiDay())}`]] : [])];
   const all = rows.reduce((a, r) => a + r[1], 0); return { p, men, rows, all, each: all / men, about: num(Math.max(100, Math.round(all / men / 100) * 100)) };
 }
 

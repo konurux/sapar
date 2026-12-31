@@ -1,5 +1,13 @@
 // Английский. ui: русская строка из кода → перевод. Перед запуском перевод должен прочитать носитель языка.
 const ui = {
+ "Ночью есть рейсы в 0:00, 3:00 и 5:00, но место отправления уточните заранее.": "At night there are buses at 0:00, 3:00 and 5:00, but check the departure point in advance.",
+ "Ски-пасс и прокат на день": "Ski pass and rental for a day",
+ "Подъёмники с 9 до 16": "Lifts run from 9 to 16",
+ "Вечером погреться: {0}": "Warm up in the evening: {0}",
+ "Работает зимой, есть трансфер на лыжную базу": "Open in winter, with a transfer to the ski base",
+ "Работает зимой, стоит на южном краю города, ближе к ущелью": "Open in winter, on the southern edge of town, closer to the gorge",
+ "Гостиница лыжной базы": "Ski base hotel",
+ "У самых подъёмников. С 26 декабря по 12 января дороже": "Right by the lifts. More expensive from 26 December to 12 January",
  "Сейчас зима. Купаться холодно, но озеро не замерзает, а у Каракола катаются на лыжах. Вечером греются в горячих источниках.": "It's winter now. Too cold to swim, but the lake doesn't freeze, and there is skiing near Karakol. In the evening people warm up in the hot springs.",
  "Телефон: {0}.": "Phone: {0}.",
  "Круглый год работают:": "Open all year round:",

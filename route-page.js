@@ -7,11 +7,12 @@ import './lines.js';
 import { startDot } from './start.js';
 import { fullMap } from './full.js';
 import { unknown, stale, locate, reason, skip, ASK } from './locate.js';
-import { HOME, START, byId, nameOf, full, best, title, draft, pack, unpack, days, places, hours, kms, isWinter } from './trip.js';
+import { HOME, START, isSki, byId, nameOf, full, best, title, draft, pack, unpack, days, places, hours, kms, isWinter } from './trip.js';
 import { $, $$, icon, say, share, CALM, sum, suns } from './ui.js';
 import { get, set } from './store.js';
 import { schedule, cost, num } from './cost.js';
 import { stayIn } from './stay.js';
+import { warmNear, cold } from './warm.js';
 
 let { ids, back } = location.hash.length > 1 ? unpack(location.hash.slice(1)) : draft(), map, pins = {};
 ids = ids.filter(byId); let seeking = false;
@@ -24,9 +25,13 @@ const small = id => id === HOME ? '' : `<img src="img/s/${id}.webp" alt="" style
 const inn = d => d.night[1] && !d.night[2] && d.at !== 'alakul' ? stayIn(byId(d.at)) : { town: '', price: '' };
 const startRow = li => li(HOME, -1, START.approx ? tt`Старт, дорога посчитана примерно` : reason() ? tt`Считаю от Бишкека.` : tt`Старт`, `<button type="button" class="link" data-start>${START.t ? tt`Изменить` : tt`Ехать от меня`}</button>`);
 const hop = s => `<p class="hop">${icon('car', 20)}${s.km < 1 ? tt`Рядом` : tt`${kms(s.km)} км, ${hours(s.min)}`}</p>`;
-const stop = s => s.id === HOME ? `<p class="hop home">${icon('home', 20)}${tt`Дорога домой`}: ${tt`${kms(s.km)} км, ${hours(s.min)}`}</p>` : `${hop(s)}<a class="stop" href="place.html#${s.id}"><img src="img/${s.id}.webp" alt="" loading="lazy" style="object-position:${GUIDE[s.id].where}"><span><b>${nameOf(s.id)}</b><small>${GUIDE[s.id].stay > 8 ? tt`Весь день на месте` : tt`На месте около ${hours(GUIDE[s.id].stay * 60)}`}</small></span></a>`;
-function dayHtml(d) {
-  return `<div class="day"><h3>${tt`День ${d.day}`}<small>${d.km >= 1 ? d.stops.length > 1 ? tt`${kms(d.km)} км, ${hours(d.min)} за рулём` : '' : d.same ? tt`остаётесь на месте` : ''}</small></h3>${d.stops.map(stop).join('')}${d.night ? `<p class="night">${icon('moon', 22)}<span>${tt`Ночёвка: ${d.night[0]}`}${d.night[1] ? `<small>${inn(d).price || d.night[1]}</small>` : ''}</span>${inn(d).town ? `<a href="tools.html#stay=${inn(d).town}">${tt`Жильё`}</a>` : ''}</p>` : ''}</div>`;
+const stop = s => s.id === HOME ? `<p class="hop home">${icon('home', 20)}${tt`Дорога домой`}: ${tt`${kms(s.km)} км, ${hours(s.min)}`}</p>` : `${hop(s)}<a class="stop" href="place.html#${s.id}"><img src="img/${s.id}.webp" alt="" loading="lazy" style="object-position:${GUIDE[s.id].where}"><span><b>${nameOf(s.id)}</b><small>${s.id === 'karakolgorge' && isSki() ? tt`Подъёмники с 9 до 16` : GUIDE[s.id].stay > 8 ? tt`Весь день на месте` : tt`На месте около ${hours(GUIDE[s.id].stay * 60)}`}</small></span></a>`;
+// В холода после дня в горах или у озера: источник рядом с ночёвкой, каждый один раз, в последний вечер рядом с ним
+const soak = d => d.night && cold() && d.at ? warmNear(d.at)[0] : null;
+const bath = w => w ? `<p class="night">${icon('steam', 22)}<span>${tt`Вечером погреться: ${w.name}`}<small>${w.open}, ${w.price}</small></span><a href="tel:+${w.tel}">${tt`Позвонить`}</a></p>` : '';
+function dayHtml(d, i, all) {
+  const w = soak(d);
+  return `<div class="day"><h3>${tt`День ${d.day}`}<small>${d.km >= 1 ? d.stops.length > 1 ? tt`${kms(d.km)} км, ${hours(d.min)} за рулём` : '' : d.same ? tt`остаётесь на месте` : ''}</small></h3>${d.stops.map(stop).join('')}${bath(all.slice(i + 1).some(x => soak(x) === w) ? null : w)}${d.night ? `<p class="night">${icon('moon', 22)}<span>${tt`Ночёвка: ${d.night[0]}`}${d.night[1] ? `<small>${inn(d).price || d.night[1]}</small>` : ''}</span>${inn(d).town ? `<a href="tools.html#stay=${inn(d).town}">${tt`Жильё`}</a>` : ''}</p>` : ''}</div>`;
 }
 // Правка: порядок, лишние места, старт и дорога домой. Открывается кнопкой «Изменить»
 function editHtml(li, shorter) {

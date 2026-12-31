@@ -3,11 +3,14 @@
 import { tt, tr, LANG } from './i18n.js';
 import { icon } from './icons.js';
 import { num } from './cost.js';
+import { isPeak } from './trip.js';
 
-// [имя, долгота, широта, телефон, есть WhatsApp, год данных о телефоне, цена от, откуда цена]
+// [имя, долгота, широта, телефон, есть WhatsApp, год данных о телефоне, цена от, откуда цена, важное]. Зимняя работа: отзывы гостей за декабрь 2026 в 2ГИС и прайс базы
 const STAY = {
   cholponata: [['Три Короны', 77.091, 42.636, '996558085002', 1, 2026, 3500, 'https://3korony.com/ru']],
-  karakol: [['Teskey', 78.4072, 42.4904, '996555814813', 0, 2026, 2800, 'https://teskeyalatoo.com'], ['Снежный Барс', 78.4111, 42.4881, '996704250581', 0, 2026, 3000, 'snow-leopard-hostel-karakol--5505']],
+  karakol: [['Teskey', 78.4072, 42.4904, '996555814813', 0, 2026, 2800, 'https://teskeyalatoo.com'], ['Снежный Барс', 78.4111, 42.4881, '996704250581', 0, 2026, 3000, 'snow-leopard-hostel-karakol--5505'],
+    ['Nomad', 78.4011, 42.4816, '996704115566', 0, 2026, 4000, 'https://2gis.kg/karakol/firm/70000001030035280', tt`Работает зимой, есть трансфер на лыжную базу`], ['Hills', 78.4142, 42.4442, '996998559999', 0, 2026, 4000, 'https://2gis.kg/karakol/firm/70000001096870594', tt`Работает зимой, стоит на южном краю города, ближе к ущелью`],
+    [tt`Гостиница лыжной базы`, 78.4659, 42.4082, '996772534081', 0, 2026, isPeak() ? 8000 : 5000, 'https://karakol-ski.kg/price', tt`У самых подъёмников. С 26 декабря по 12 января дороже`]],
   bishkek: [['OloloYurt', 74.5973, 42.8605, '996705990060', 0, 2026, 1300, 'hostel-ololoyurt-bishkek--6029'], ['Futuro', 74.6545, 42.8764, '996312986868', 0, 2026, 5700, 'https://futuro.kg/'], ['Акжола', 74.5697, 42.8855, '996502986888', 1, 2026, 5500, 'akjola-hotel-bishkek--1079']],
   kajisay: [['Вера', 77.1714, 42.157, '996555206213', 1, 2026, 1100, 'https://www.veratravel.ru/prices/prices.html'], ['Натали', 77.1704, 42.1611, '996773614604', 0, 2026, 1400, 'https://www.natalihotel.asia/']],
   tamga: [['Coral, Тосор', 77.4468, 42.1726, '996709155580', 0, 2026, 5000, 'https://coralhotel.kg']],
@@ -42,7 +45,7 @@ const ABC = { а: 'a', б: 'b', в: 'v', г: 'g', д: 'd', е: 'e', ж: 'j', з:
 const name = s => { const t = tr(s); return LANG === 'en' ? t.replace(/[а-я]/gi, c => { const x = ABC[c.toLowerCase()] ?? c; return c === c.toLowerCase() ? x : x[0].toUpperCase() + x.slice(1); }) : t; };
 const show = t => `+${t.slice(0, 3)} ${t.slice(3, 6)} ${t.slice(6, 9)} ${t.slice(9)}`, page = u => u.startsWith('http') ? u : 'https://meiman.kg/estates/' + u, host = u => u.startsWith('http') ? new URL(u).host.replace('www.', '') : 'Meiman';
 const range = k => { const a = ABOUT[k]; return !a ? '' : a[2] === 'p' ? tt`${num(a[0])}–${num(a[1])} сом с человека, с ужином и завтраком` : tt`${num(a[0])}–${num(a[1])} сом за номер`; };
-const card = ([n, x, y, tel, wa, year, som, src]) => `<li><div><b>${name(n)}</b><em>${tt`от ${num(som)} сом`}</em></div>
+const card = ([n, x, y, tel, wa, year, som, src, more]) => `<li><div><b>${name(n)}</b><em>${tt`от ${num(som)} сом`}</em></div>${more ? `<p>${more}</p>` : ''}
   <p class="mut small">${tel ? show(tel) : tt`Телефона нет, бронь через каталог`}. ${tt`Цена:`} <a href="${page(src)}" target="_blank" rel="noopener">${host(src)}</a></p>
   <div class="btns">${tel ? `<a class="btn" href="tel:+${tel}">${icon('phone', 20)}${tt`Позвонить`}</a>` : `<a class="btn" href="${page(src)}" target="_blank" rel="noopener">${tt`Открыть бронь`}</a>`}${wa ? `<a class="btn" href="https://wa.me/${tel}" target="_blank" rel="noopener">WhatsApp</a>` : ''}<a class="btn" href="https://www.google.com/maps/search/?api=1&query=${y},${x}" target="_blank" rel="noopener">${icon('map', 20)}${tt`На карте`}</a></div></li>`;
 const usual = k => `${range(k) ? `<p class="usual"><span>${tt`Обычно здесь`}</span><b>${range(k)}</b></p>` : ''}${SUMMER.includes(k) ? `<p class="mut small">${tt`Здесь живут летом, примерно с июня по сентябрь. Возьмите наличные и позвоните заранее.`}</p>` : ''}`;

@@ -46,5 +46,6 @@ export function unpack(s) { const a = decodeURIComponent(s || '').split(','); re
 export const draft = () => { const r = get('route', null); return { ids: (r?.ids || []).filter(byId), back: !!(r?.one && r.back) }; };
 // Старые сохранённые поездки шли с дорогой домой, хотя о ней никто не просил
 { const l = get('trips', []); if (Array.isArray(l) && l.some(t => t && !t.one)) set('trips', l.map(t => t && !t.one ? { ...t, back: false, one: true } : t)); }
+export const isPeak = (d = new Date()) => { const t = (d.getMonth() + 1) * 100 + d.getDate(); return t >= 1226 || t <= 112; }; // новогодние цены лыжной базы: 26 декабря – 12 января
 export const isSki = (d = new Date()) => [11, 0, 1, 2].includes(d.getMonth()); // подъёмники у Каракола: обычно с декабря по март
 export const isWinter = (d = new Date()) => { const t = (d.getMonth() + 1) * 100 + d.getDate(); return t < 615 || t > 915; };
