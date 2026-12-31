@@ -19,9 +19,12 @@ const URL_ = SERVER || (local && get('server', '')) || '';
 export const alive = () => !!URL_ && navigator.onLine !== false;
 
 const near = id => PLACES.filter(p => p.id !== id).map(p => [p, road(id, p.id)]).sort((a, b) => a[1].min - b[1].min).slice(0, 4).map(([p, r]) => `${p.id} (${p.name}), ${kms(r.km)} km`);
+// Часы работы: только то, что записано в гиде. «Круглый год» это про сезон, а не про часы
+const TIME = /\d{1,2}:\d\d|до \d|с \d+ до|until \d|чейин/i;
+const open = id => [GUIDE[id].facts.find(f => f[0] === tt`Часы работы`)?.[1], priceSay(id)].flat().filter(Boolean).filter((x, i) => !i || TIME.test(x)).join(' ') || 'not in the guide: say you do not know the hours, advise to check in 2ГИС or on the spot';
 function about(id) {
   const p = byId(id), g = GUIDE[id]; if (!p) return { id, error: 'unknown place id' }; const r = road(HOME, id);
-  return { id, name: p.name, kind: p.cat, from: `${START.name}: ${kms(r.km)} km, ${hours(r.min)} by car one way`, transport: bus(id) || 'unknown', story: g.story, facts: g.facts, season: g.season, summer_only: !!g.summer, wear: g.wear, hours_on_site: g.stay, prices: priceSay(id) || (g.facts.some(f => /\d/.test(f[1]) && /сом|som/.test(f[1])) ? 'see facts' : 'unknown, say so'), near: near(id), ...(warmNear(id).length && { hot_springs_open_all_year: warmNear(id).map(warmSay) }) };
+  return { id, name: p.name, kind: p.cat, from: `${START.name}: ${kms(r.km)} km, ${hours(r.min)} by car one way`, transport: bus(id) || 'unknown', story: g.story, facts: g.facts, season: g.season, summer_only: !!g.summer, wear: g.wear, visit_length_hours: g.stay, opening_hours: open(id), prices: priceSay(id) || (g.facts.some(f => /\d/.test(f[1]) && /сом|som/.test(f[1])) ? 'see facts' : 'unknown, say so'), near: near(id), ...(warmNear(id).length && { hot_springs_open_all_year: warmNear(id).map(warmSay) }) };
 }
 // Что модель может попросить. box копит то, что увидит человек: план, карточки, кнопки
 const TOOLS = {
@@ -78,12 +81,14 @@ async function facts(q, ctx, box, log) {
   if (/кафе|ресторан|поесть|покушать|кухн|еда |столов|тамак|ашкана|жеп |eat|food|restaurant|cafe/.test(s)) { const f = await Promise.race([answer('местная кухня').catch(() => null), late]); more.food_all_we_know = (f?.say.join(' ') || '') + ' No other cafes are in the guide: for more, the person opens the map and taps «Поесть».'; box.link = [tt`Что рядом`, 'map.html']; }
   if (/ночев|ночлег|переноч|жиль|гостиниц|отел|хостел|остановит|где жить|конок|мейманкана|түнө|туно|жатак|hotel|hostel|sleep|stay/.test(s)) { const trip = log.findLast(m => m.plan)?.plan.list.flatMap(d => d.ids).map(byId).find(x => x && stayIn(x).town), p = byId(ids[0]) || trip || byId(ctx.place) || byId('bazaar'), i = p && stayIn(p); more.lodging_all_we_know = { near: p?.name, usual_price: i?.price || 'unknown', houses: i?.town ? beds(i.town) : [], note: 'No other houses or prices are in the guide. Prices are from their sites, summer is higher.' }; if (i?.town) box.link = [tt`Открыть жильё`, 'tools.html#stay=' + i.town]; }
   if (LANG === 'ky' && !ids.length) more.names_in_kyrgyz_use_exactly = PLACES.filter(p => p.city).map(p => p.name);
-  return { guide_answer: a && !a.plan && !a.dunno && !a.t ? a.say.join(' ').slice(0, 1200) : undefined, places: ids.length ? ids.map(id => { const { story, wear, near, ...rest } = about(id); return ids.length > 1 ? rest : { ...rest, story }; }) : undefined, ...more };
+  return { guide_answer: a && !a.plan && !a.dunno && !a.t ? a.say.join(' ').slice(0, 1200) : undefined, opening_hours_of_viewing_place: !ids.length && byId(ctx.place) ? open(ctx.place) : undefined, places: ids.length ? ids.map(id => { const { story, wear, near, ...rest } = about(id); return ids.length > 1 ? rest : { ...rest, story }; }) : undefined, ...more };
 }
 
 // Последняя проверка перед показом: сумма, расстояние, время в пути или название, которых нет в базе и в разговоре, до человека не доходят
 const nums = s => [...s.replace(/(\d)[\s\u00a0\u202f](?=\d{3}(?!\d))/g, '$1').matchAll(/\d+(?:[.,]\d+)?/g)].map(m => [parseFloat(m[0].replace(',', '.')), m.index + m[0].length, m.input]);
 const ROADS = PLACES.map(p => { const r = road(HOME, p.id); return [Math.round(r.km), r.min / 60]; });
+const FREE = [/[^.!?\n]*(любое время(?! года)|любой час|круглосуточн|24 часа|any ?time(?! of)|any hour|around the clock|24\/7|24 hours|always open|каалаган (убак|саат)|күнү-түнү)[^.!?\n]*/gi, /[^.!?\n]*(служб\S*[^.!?\n]*(утр|вечер|воскрес)|(утр|вечер|воскрес)[^.!?\n]*служб|(morning|evening|sunday)[^.!?\n]*(service|mass))[^.!?\n]*/gi];
+const CLAIM = /откры|работа|зайти|посе[тщ]|прийти|служб|open|visit|service|mass|ачык|иште|кир/i;
 function strange(text, messages) {
   const src = JSON.stringify(messages), have = nums(src).map(n => n[0]), low = src.toLowerCase(), out = [];
   const close = (n, l, d) => l.some(x => Math.abs(x - n) <= d);
@@ -91,6 +96,7 @@ function strange(text, messages) {
     const hour = /^\s?(?:[–-]\s?\d+\s?)?(ч[ .,]|час|саат|hour|h )/i.test(s.slice(end)); if (n < 30 && !hour) continue;
     if (!close(n, have, n >= 1000 ? n * .03 : n >= 100 ? 5 : hour ? .5 : 0) && !close(n, ROADS.map(r => r[hour ? 1 : 0]), hour ? .8 : 5)) out.push(String(n));
   }
+  for (const r of FREE) if (!src.match(r)) out.push(...(text.match(r) || []).filter(x => CLAIM.test(x)).map(x => `opening or service hours in «${x.trim().slice(0, 120)}» (unknown: say you do not know them)`));
   if (LANG === 'ky') out.push(...(text.match(/дуб[ао]в[а-я]*/gi) || []).map(x => x + ' (its Kyrgyz name is Эмен паркы)'));
   const names = [...text.matchAll(/[«"“]([^»"”]{2,40})[»"”]/g)].map(m => m[1]); if (/[а-яё]/i.test(text)) names.push(...(text.match(/[A-Z][A-Za-z']{3,}/g) || []));
   out.push(...(text.match(/[а-яёңөү]+[a-z]+|[a-z]+[а-яёңөү]+/gi) || []));
@@ -100,7 +106,7 @@ function strange(text, messages) {
 }
 
 export async function live(q, log, ctx) {
-  const box = { seen: [], t: ctx.t, heard: hear(log, q) }, h = box.heard, state = { ...await facts(q, ctx, box, log), remember: ['Your name is Акыл (Akyl). «Акыл» means mind, wisdom in Kyrgyz. You are never called Нур', 'Ошский базар is a market in Bishkek, not in the city of Osh', ...(/аэропорт|airport|прилет|прилёт|самол[её]т|153|flight|учак/i.test(q) ? ['Airport bus 153: 7:30 to 20:00 every 10–15 minutes, at night exactly three buses: 0:00, 3:00 and 5:00. Name all three. The night departure point must be checked in advance'] : []), ...(h.days ? [`The person already said: ${h.days} day(s). Asking how many days is a mistake`] : []), ...(h.days === 1 ? ['From Bishkek one day is enough for Ала-Арча or Бурана. Иссык-Куль is 4 hours one way: too far for one day'] : [])], said: { days: h.days, budget_som: h.money, budget_note: h.fx?.n ? `the person said ${h.fx.n} ${h.fx.c}, this is about ${h.money} som` : undefined, people: h.men, car: h.car, kids: h.kids }, start: START.name, viewing_place: ctx.place, trip: known(ctx.t) }, stopper = new AbortController(); let timer, again = false; const alarm = () => { clearTimeout(timer); timer = setTimeout(() => stopper.abort(), 25000); };
+  const box = { seen: [], t: ctx.t, heard: hear(log, q) }, h = box.heard, state = { ...await facts(q, ctx, box, log), remember: ['Your name is Акыл (Akyl). «Акыл» means mind, wisdom in Kyrgyz. You are never called Нур', 'Ошский базар is a market in Bishkek, not in the city of Osh', 'Opening hours and times of services: only as opening_hours says. The season tells about months, not about hours. Never guess them', ...(/аэропорт|airport|прилет|прилёт|самол[её]т|153|flight|учак/i.test(q) ? ['Airport bus 153: 7:30 to 20:00 every 10–15 minutes, at night exactly three buses: 0:00, 3:00 and 5:00. Name all three. The night departure point must be checked in advance'] : []), ...(h.days ? [`The person already said: ${h.days} day(s). Asking how many days is a mistake`] : []), ...(h.days === 1 ? ['From Bishkek one day is enough for Ала-Арча or Бурана. Иссык-Куль is 4 hours one way: too far for one day'] : [])], said: { days: h.days, budget_som: h.money, budget_note: h.fx?.n ? `the person said ${h.fx.n} ${h.fx.c}, this is about ${h.money} som` : undefined, people: h.men, car: h.car, kids: h.kids }, start: START.name, viewing_place: ctx.place, trip: known(ctx.t) }, stopper = new AbortController(); const bad = new Set(); let timer, again = false; const alarm = () => { clearTimeout(timer); timer = setTimeout(() => stopper.abort(), 25000); };
   const messages = [...past(log), { role: 'user', content: [...(`<app_state>${JSON.stringify(state)}</app_state>`.match(/[\s\S]{1,2900}/g)).slice(0, 8).map(text => ({ type: 'text', text })), { type: 'text', text: q }] }];
   try {
     for (let i = 0; i < 5; i++) {
@@ -116,10 +122,11 @@ export async function live(q, log, ctx) {
       const last = say.length - 1, cut = say[last].replace(/(^|[.!?…]\s+)[^.!?…]*(сколько\s+(у вас )?дн|какой срок|канча күн|how many days|how long)[^.!?…]*\?\s*$/i, '$1').trim();
       if (h.days || box.plan) { if (cut) say[last] = cut; else if (last) say.pop(); }
       say.forEach((x, k) => { say[k] = x.replace(/([Яя]) бы (?:вам )?(?:по)?советовала?(?= )/g, (_, c) => c === 'Я' ? 'Советую' : 'советую'); });
-      const odd = strange(say.join('\n'), messages);
+      const odd = strange(say.join('\n'), messages.filter(m => !bad.has(m)));
       if (odd.length) {
         if (again) throw Error('made up: ' + odd.join(', ')); again = true;
-        messages.push({ role: 'assistant', content: say.join('\n').slice(0, 1500) }, { role: 'user', content: `The person has not seen that reply: these are not in the guide data: ${odd.slice(0, 8).join(', ')}. Write the reply again in the same language without them and without any other name or number that is not in the data. If the data has no answer, say so honestly. Do not mention this check.` }); continue;
+        // Отвергнутый ответ не должен сам себя подтвердить при второй проверке
+        const redo = [{ role: 'assistant', content: say.join('\n').slice(0, 1500) }, { role: 'user', content: `The person has not seen that reply: these are not in the guide data: ${odd.slice(0, 8).join(', ')}. Write the reply again in the same language without them and without any other name or number that is not in the data. If the data has no answer, say so honestly. Do not mention this check.` }]; redo.forEach(m => bad.add(m)); messages.push(...redo); continue;
       }
       const text = say.join(' ').toLowerCase(), cards = box.plan ? [] : [...new Set(box.seen)].filter(id => text.includes(byId(id).name.toLowerCase().slice(0, 6))).slice(0, 4);
       return { say, plan: box.plan, t: box.t, cards, calls: box.calls, link: box.link, credit: box.credit, chips: box.plan ? box.chips : [], place: cards[0] || ctx.place, live: true };
