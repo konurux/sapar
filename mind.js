@@ -82,6 +82,8 @@ async function facts(q, ctx, box, log) {
   if (a && !a.plan && !a.dunno) { box.calls = a.calls; box.link = a.link; box.credit = a.credit; }
   const s = plain(q), more = {};
   if (a?.shores) { box.cold = a.cold; more.lake_shores = 'North: Чолпон-Ата. East: Каракол. South: Каджи-Сай. West: Балыкчы. guide_answer has the forecast for all four: compare them, always name the warmest and the coldest, and call each shore only as written here. The forecast is for the day named in guide_answer, not for this minute'; }
+  // Окрестности Бишкека: без прямого указания модель советует одну Ала-Арчу и додумывает занятия
+  if (a?.near) more.answer_with_these_facts = { facts: a.say.join(' '), note: 'This is the checked answer to exactly this question. Retell it in your own words: keep the order, name the first place in it first, keep numbers and phones. Do not replace it with another place and do not add activities, animals or sights that are not here.' };
   // Базы у Бишкека и бассейны Чуйской области тоже отдаём списком, иначе модель называет чужие цены
   if (SKI_WORD.test(s)) more.ski_bases_near_bishkek_all_we_know = { list: SKI.map(b => skiSay(b) + (b.more ? ` ${b.more}.` : '')), note: 'The list goes from the nearest to the farthest: Кашка-Суу, Кашкулак, Политех are the closest. Never call Чункурчак near: it is 49 km away and takes up to an hour and a half. Only the Чункурчак price is for this season. All other prices are from 2025: always say so and advise to call. There is also a large ski base in Karakol, but it needs an overnight trip. Season is December to March' };
   if (/источник|бассейн|погре|термал|теплы\S* ключ|булак|hot |spring|pool|thermal/.test(s)) more.hot_pools_near_bishkek = WARM.filter(w => w.chuy).map(w => warmSay(w));

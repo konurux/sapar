@@ -95,7 +95,7 @@ $('#lands').innerHTML = `<h2>${tt`Другие области`}</h2><div class="
 $('#lands').onclick = e => { const b = e.target.closest('button'); if (b) openArea(b.value); };
 paintNear(); if (unknown() || stale()) findMe();
 function openArea(cat) { state = { ...EMPTY, cat }; q.value = ''; cross(); render(); $('#chips [aria-pressed=true]')?.scrollIntoView({ inline: 'center', block: 'nearest' }); scrollTo({ top: 0, behavior: CALM ? 'auto' : 'smooth' }); }
-if (location.hash === '#ski' || location.hash === '#hills') { skiing = location.hash === '#ski'; eating = !skiing; history.replaceState(null, '', location.pathname); state = { ...EMPTY, cat: 'chuy' }; q.value = ''; cross(); }
+if (['#ski', '#hills', '#chuy'].includes(location.hash)) { skiing = location.hash === '#ski'; eating = location.hash === '#hills'; history.replaceState(null, '', location.pathname); state = { ...EMPTY, cat: 'chuy' }; q.value = ''; cross(); }
 { const h = location.hash; if (['#city', '#lake', '#search', '#all'].includes(h)) { history.replaceState(null, '', location.pathname); if (h === '#search') { state = { ...EMPTY }; q.value = ''; cross(); setTimeout(() => q.focus(), 60); } else { state = { ...EMPTY, cat: { '#city': CITY, '#lake': LAKE }[h] || '' }; q.value = ''; cross(); } } }
 addEventListener('pageshow', e => { if (e.persisted) { hints(false); repaint(); render(); } });
 render();
