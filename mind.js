@@ -1,7 +1,8 @@
 // Живой Акыл: языковая модель понимает и говорит, а места, цены и маршруты берёт из этих же файлов.
 // Адрес сервера. Если стереть, Акыл отвечает сам, без модели. Ключей здесь нет и быть не должно.
 const SERVER = 'https://akyl.sapar-kg.workers.dev/';
-import { warmNear, warmSay } from './warm.js';
+import { WARM, warmNear, warmSay } from './warm.js';
+import { SKI, SKI_WORD, skiSay } from './ski.js';
 import { LANG, tt } from './i18n.js';
 import { answer, plain, findPlaces } from './brain.js';
 import { make, parse } from './planner.js';
@@ -80,6 +81,9 @@ async function facts(q, ctx, box, log) {
   if (a && !a.plan && !a.dunno) { box.calls = a.calls; box.link = a.link; box.credit = a.credit; }
   const s = plain(q), more = {};
   if (a?.shores) { box.cold = a.cold; more.lake_shores = 'North: Чолпон-Ата. East: Каракол. South: Каджи-Сай. West: Балыкчы. guide_answer has the forecast for all four: compare them, always name the warmest and the coldest, and call each shore only as written here. The forecast is for the day named in guide_answer, not for this minute'; }
+  // Базы у Бишкека и бассейны Чуйской области тоже отдаём списком, иначе модель называет чужие цены
+  if (SKI_WORD.test(s)) more.ski_bases_near_bishkek_all_we_know = { list: SKI.map(b => skiSay(b) + (b.more ? ` ${b.more}.` : '')), note: 'The list goes from the nearest to the farthest: Кашка-Суу, Кашкулак, Политех are the closest. Never call Чункурчак near: it is 49 km away and takes up to an hour and a half. Only the Чункурчак price is for this season. All other prices are from 2025: always say so and advise to call. There is also a large ski base in Karakol, but it needs an overnight trip. Season is December to March' };
+  if (/источник|бассейн|погре|термал|теплы\S* ключ|булак|hot |spring|pool|thermal/.test(s)) more.hot_pools_near_bishkek = WARM.filter(w => w.chuy).map(w => warmSay(w));
   // Без списка пляжей модель советует берега, о которых в гиде ничего нет
   if (/купа|пляж|green ?city|грин ?сити|beach|swim|сууга|жээк\S* эс/.test(s)) more.beaches_all_we_know = { list: Object.entries(SWIM).map(([id, w]) => `${nameOf(id)}: ${w[1]}; ${tt`Вход`}: ${w[2]}; ${w[3]}; ${w[4]}`), note: 'These beaches ARE in the guide. Green City is the beach of Балыкчы: if asked why it is missing, say that it is in the guide, on the page of Балыкчы. Recommend only beaches from this list, and say only what is written here about entry, sand and depth. Never call a beach private or public on your own' };
   if (/кафе|ресторан|поесть|покушать|кухн|еда |столов|тамак|ашкана|жеп |eat|food|restaurant|cafe/.test(s)) { const f = await Promise.race([answer('местная кухня').catch(() => null), late]); more.food_all_we_know = (f?.say.join(' ') || '') + ' No other cafes are in the guide: for more, the person opens the map and taps «Поесть».'; box.link = [tt`Что рядом`, 'map.html']; }

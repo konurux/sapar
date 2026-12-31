@@ -8,6 +8,7 @@ import { byId, nameOf, full, tours, best, days, hours, kms, isWinter, isSki, HOM
 import { num, schedule, budget, val, NIGHT, FOOD } from './cost.js';
 import { bus, som } from './transit.js';
 import { foreign } from './rates.js';
+import { SKI, skiSay } from './ski.js';
 
 const N = { один: 1, одна: 1, одну: 1, одного: 1, два: 2, две: 2, двух: 2, три: 3, трех: 3, четыре: 4, четырех: 4, пять: 5, пяти: 5, шесть: 6, семь: 7, восемь: 8, девять: 9, десять: 10, one: 1, a: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, ten: 10, бир: 1, эки: 2, уч: 3, торт: 4, беш: 5, алты: 6, жети: 7, он: 10 };
 const NW = Object.keys(N).join('|'), DAY = '(?:день|денек|денечек|дня|дней|дн|суток|сутки|days?|кун\\S*)', n1 = x => x === undefined ? 1 : +x || N[x] || 1;
@@ -17,8 +18,8 @@ const WANT = {
   city: / парк(и|ам|ов) |архитектур|по городу|city walk|шаарды/, bazaar: /базар|рынок|рынк|bazaar|market/, canyon: /каньон|canyon/, food: /кухн|поесть|покушать|блюд|вкусн| еда |кафе|food|cuisine| eat |dishes|тамак/,
   view: /красив|живописн|природ|пейзаж|фотограф|beautiful|scenic|nature|landscape|кооз|табият/, ski: /лыж|сноуборд| ski|snowboard/, odd: /необычн|нетурист|мало (людей|турист)|уедин| тих(о|ое|ие) |unusual|beaten|hidden|quiet|озгочо|адаттан тыш/ };
 const KINDS = { mountain: ['Горы'], lake: ['Озёра', 'Пляжи'], history: ['История', 'Музеи'], city: ['Парки', 'Сцена'], bazaar: ['Базары'], canyon: ['Каньоны'], museum: ['Музеи'], view: ['Горы', 'Озёра', 'Каньоны'], food: ['Базары'] };
-const ODD = ['kajisay', 'saltlake', 'tamgatash', 'bokonbaevo', 'chonkemin', 'boom', 'juuku', 'madygen', 'santash'];
-const NEAR = ['alaarcha', 'burana', 'atabeyit', 'chonkemin', 'boom'], close = id => byId(id).city || NEAR.includes(id);
+const ODD = ['kajisay', 'saltlake', 'tamgatash', 'bokonbaevo', 'chonkemin', 'boom', 'juuku', 'madygen', 'santash', 'kegety', 'alamedingorge'];
+const NEAR = ['alaarcha', 'burana', 'atabeyit', 'chonkemin', 'boom', 'issykata', 'alamedingorge', 'kegety'], close = id => byId(id).city || NEAR.includes(id);
 const inTown = () => HOME === 'bishkek' || road(HOME, 'museum').min < 45;
 
 // Что сказано в этой фразе. Поле есть, только если человек его назвал
@@ -99,6 +100,9 @@ const BLOCKS = () => [
   { k: 'bazaar', t: tt`Базары и местная еда`, ids: ['bazaar', 'alamedin', 'dordoy'], w: ['bazaar', 'food', 'odd'], pay: FARE * 2, eat: 'ashlan' },
   { k: 'quiet', t: tt`Тихий Бишкек: музеи и бульвар`, ids: ['erkindik', 'finearts', 'frunze', 'mosque'], w: ['city', 'history', 'odd'], pay: FARE, eat: 'ashlan' },
   { k: 'kemin', t: tt`Долина Чон-Кемин`, ids: ['chonkemin'], w: ['mountain', 'view', 'odd'], car: true },
+  { k: 'alam', t: tt`Ущелье Аламедин и горячие бассейны`, ids: ['alamedingorge'], w: ['mountain', 'view', 'odd'], car: true },
+  { k: 'iata', t: tt`Горячие источники Иссык-Аты`, ids: ['issykata'], w: ['mountain', 'view', 'odd'], car: true },
+  { k: 'keg', t: tt`Водопад Кегеты и Бурана`, ids: ['burana', 'kegety'], w: ['mountain', 'view', 'odd', 'history'], car: true },
   { k: 'boom', t: tt`Боомское ущелье`, ids: ['boom'], w: ['canyon', 'view', 'odd'], car: true }];
 const round = ids => { let km = 0, min = 0, a = HOME; for (const x of [...ids, HOME]) { const r = road(a, x); km += r.km; min += r.min; a = x; } return { km, min }; };
 const fuel = km => { const b = budget(); return km * val(b.l) / 100 * val(b.fuel); };
@@ -109,7 +113,7 @@ function baseDays(t, n, cap = Infinity) {
   let all = BLOCKS().map(b => b.k === 'boom' && !t.car && t.want.includes('canyon') ? { ...b, car: false, pay: 600, go: tt`Маршрутка Бишкек – Балыкчы, 250–300 сомов, проезжает ущелье по пути. Заранее скажите водителю, где вас высадить.` } : b).filter(b => !b.car || t.car).map(b => ({ ...b, ids: b.ids.filter(x => !gone(x)) })).filter(b => b.ids.length);
   const must = t.ids.filter(close);
   for (const id of must) if (!all.some(b => b.ids.includes(id))) { const b = byId(id).city ? all.find(b => b.k === 'quiet' || b.k === 'walk') : null; b ? b.ids.push(id) : all.push({ k: id, t: nameOf(id), ids: [id], w: [], pay: null, car: true }); }
-  const score = b => b.w.filter(x => wants.includes(x)).length * 2 + (b.ids.some(x => must.includes(x)) ? 20 : 0) + ({ walk: t.only || (n === 1 && !t.base) ? 0 : 1.5, ala: 1, burana: .8, kemin: .4 }[b.k] || 0) - (t.only && !b.w.some(x => wants.includes(x)) ? 3 : 0) + (t.kids && ['ala', 'walk'].includes(b.k) ? 1 : 0);
+  const score = b => b.w.filter(x => wants.includes(x)).length * 2 + (b.ids.some(x => must.includes(x)) ? 20 : 0) + ({ walk: t.only || (n === 1 && !t.base) ? 0 : 1.5, ala: 1, burana: .8, alam: .5, kemin: .4 }[b.k] || 0) - (t.only && !b.w.some(x => wants.includes(x)) ? 3 : 0) + (t.kids && ['ala', 'walk'].includes(b.k) ? 1 : 0);
   all.sort((a, b) => score(b) - score(a)); let pick = all.slice(0, n), rest = all.slice(n), swap = null;
   const price = b => { const r = round(b.ids); return (t.car && b.pay !== FARE ? fuel(r.km) / (t.men || 2) : b.pay || 0) + fee(b.ids); }, sum = () => pick.reduce((a, b) => a + price(b) + FOOD, 0);
   const first = [...pick], sole = b => t.want.some(w => w !== 'food' && b.w.includes(w) && !pick.some(x => x !== b && x.w.includes(w) && !(w === 'view' && x.k === 'walk')));
@@ -264,6 +268,7 @@ export function make(d, old) {
   const t = { days: n(d.days, 1, 14), money: n(d.budget_som, 300, 1e7), per: d.budget_per_person, men: n(d.people, 1, 12), car: d.car, kids: d.kids, cheap: d.cheap, bed: d.count_lodging, summer: d.season === 'summer' ? true : d.season === 'winter' ? false : undefined, dest: ['lake', 'south', 'bishkek'].includes(d.area) ? d.area : undefined, base: d.stay_in_bishkek, ids: list(d.must_places, known), drop: list(d.skip_places, known), not: list(d.avoid, k => k in LIKE()), want: list(d.interests, k => k in WANT) };
   t.ids = t.ids.filter(x => !t.drop.includes(x)); if (!t.days) return { error: 'days is required: ask the person how many days they have' };
   const far = t.ids.find(x => road(HOME, x).min > 240) || (t.dest === 'lake' && 'cholpon') || (t.dest === 'south' && 'sulayman');
+  if (t.days < 3 && t.want.includes('ski') && t.dest !== 'lake' && !t.ids.includes('karakolgorge')) return { error: 'No route is needed for a short ski trip: ski bases are 33-49 km from Bishkek. Name 2 or 3 bases with prices from this list, prices marked 2025 may have gone up. The list goes from the nearest to the farthest: Кашка-Суу, Кашкулак, Политех are the closest. Never call Чункурчак near: it is 49 km away and takes up to an hour and a half. ' + SKI.map(skiSay).join(' ') };
   if (t.days === 1 && far) { const r = road(HOME, far); return { error: `Not realistic in one day: ${far} is ${kms(r.km)} km and ${hours(r.min)} one way. Tell the person, offer 2+ days or a near place (alaarcha, burana).` }; }
   return show(t, ' ');
 }

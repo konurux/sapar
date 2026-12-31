@@ -3,7 +3,7 @@ import { tt } from './i18n.js';
 import { road } from './roads.js';
 import { kms, START, HOME } from './trip.js';
 
-const NEW = tt`Новый автовокзал Бишкека, Алма-Атинская, 1/1`, MAIN = tt`Главный автовокзал Каракола, Пржевальского, 149`, SOUTH = tt`Южный автовокзал Каракола, угол Токтогула и Торгоева`, BAZAAR = tt`Большой базар Ак-Тилек в Караколе`;
+const NEW = tt`Новый автовокзал Бишкека, Алма-Атинская, 1/1`, MAIN = tt`Главный автовокзал Каракола, Пржевальского, 149`, SOUTH = tt`Южный автовокзал Каракола, угол Токтогула и Торгоева`, EAST = tt`Восточный автовокзал Бишкека`, BAZAAR = tt`Большой базар Ак-Тилек в Караколе`;
 const L = {
   bk: { go: tt`Маршрутка Бишкек – Каракол`, som: [500, 650], time: tt`6–7 ч`, at: NEW, tip: tt`Билет берут в кассе. Приезжайте утром. Есть и ночной автобус.` },
   bc: { go: tt`Маршрутка Бишкек – Чолпон-Ата`, som: [350, 600], time: tt`4–5 ч`, at: NEW, tip: tt`Летом дороже. GoBus с билетом заранее стоит около 650 сомов.` },
@@ -27,6 +27,9 @@ const NONE = tt`Маршрутку туда в источниках не наш�
 const TO = {
   boom: () => ({ b: [L.train, { ...L.bb, go: tt`Или маршрутка Бишкек – Балыкчы`, tip: tt`Она проезжает ущелье по пути. Из окна поезда его видно лучше.` }].map((x, i) => i ? x : { ...x, go: tt`Летний поезд Бишкек – Балыкчы` }) }),
   balykchy: () => ({ b: [L.bb, L.train], k: [L.kb] }),
+  issykata: () => ({ b: [{ go: tt`Маршрутка 316 Бишкек – санаторий Иссык-Ата`, at: EAST, tip: tt`В расписании 2022 года: 8:30, 10:00, 11:30, 13:30, 17:00, 18:00, билет 80 сомов. Сейчас может быть иначе, спросите в кассе.` }], back: tt`Когда последняя маршрутка обратно, спросите у водителя сразу.` }),
+  alamedingorge: () => ({ b: [taxi('bishkek', 'alamedingorge', tt`Маршрутку до бассейнов в источниках не нашёл. Сразу договоритесь и об обратной дороге.`)] }),
+  kegety: () => ({ b: [{ go: tt`Маршрутка 303 до Кегеты`, tip: tt`В расписании 2022 года: 9:30 и 15:30, билет 70 сомов. Сейчас может быть иначе, спросите на Восточном автовокзале. До водопада от села ещё далеко, там нужна машина.` }, taxi('bishkek', 'kegety', tt`О цене и обратной дороге договоритесь до выезда.`)] }),
   tamchy: () => ({ b: [{ ...L.bc, tip: tt`Попросите остановить в Тамчы: село стоит на этой дороге.` }] }),
   issykkul: () => ({ b: [L.bc], k: [L.kc] }),
   cholpon: () => ({ b: [L.bc], k: [L.kc] }),
@@ -56,7 +59,7 @@ export const bus = id => TO[id]?.(), fromKarakol = () => START.as === 'karakol' 
 export const som = s => s.som ? (s.som[1] ? tt`${s.som[0]}–${s.som[1]} сомов` : tt`от ${s.som[0]} сомов`) : '';
 export const side = (t, k = fromKarakol()) => k && t.k ? t.k : t.b;
 export const CHECKED = tt`Сверено 30 декабря 2026 года. Летом цены выше, зимой рейсов меньше: перед выездом переспросите на вокзале.`;
-const SRC = [['Destination Karakol', 'https://destinationkarakol.com/plan-your-trip/transportation/'], ['24.kg', 'https://24.kg/obschestvo/380579_tsenyi_vtursezon_naissyik-kule_kak_dobratsya_iskolko_stoit_jile/'], ['KG Nomad', 'https://kgnomad.com/practical/transport/'], ['Asia Mix Travel', 'https://asiamixtravel.com/blog/bishkek-to-issyk-kul-transport']];
+const SRC = [['Destination Karakol', 'https://destinationkarakol.com/plan-your-trip/transportation/'], ['24.kg', 'https://24.kg/obschestvo/380579_tsenyi_vtursezon_naissyik-kule_kak_dobratsya_iskolko_stoit_jile/'], ['KG Nomad', 'https://kgnomad.com/practical/transport/'], ['mtd.gov.kg', 'https://mtd.gov.kg/raspisanie-rejsov-avtovokzalov/'], ['Asia Mix Travel', 'https://asiamixtravel.com/blog/bishkek-to-issyk-kul-transport']];
 
 export function showBus(el, id) {
   const t = bus(id); let k = fromKarakol() && !!t.k;

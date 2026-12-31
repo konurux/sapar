@@ -1,6 +1,9 @@
-// Дополнительные фото главных мест Иссык-Куля: img/m/<место>-2.webp и дальше. Первое фото остаётся прежним
+// Дополнительные фото главных мест: img/m/<место>-2.webp и дальше. Первое фото остаётся прежним
 import { tt } from './i18n.js';
 export const PHOTOS = { // [подпись, автор и лицензия]
+  issykata: [[tt`Водопад в ущелье`, 'Vilya Shoni, CC BY 4.0']],
+  alamedingorge: [[tt`Лошади на склоне`, 'Vilya Shoni, CC BY-SA 4.0']],
+  kegety: [[tt`Водопад Кегеты`, 'Vilya Shoni, CC BY-SA 4.0']],
   jetioguz: [[tt`Скала «Разбитое сердце»`, 'Ada Awa, CC BY-SA 2.0'], [tt`Скалы «Семь быков»`, 'Kalpak Travel, CC BY 2.0'], [tt`Юрта у красных скал`, 'Bruno Rijsman, CC BY 2.0']],
   skazka: [[tt`Глиняные башни`, 'ThomasG, CC BY-SA 3.0'], [tt`За холмами видно озеро`, 'ThomasG, CC BY-SA 3.0'], [tt`Скала, похожая на замок`, 'Richard Mortel, CC BY 2.0']],
   karakol: [[tt`Дунганская мечеть`, 'Nikolai Bulykin, CC BY-SA 4.0'], [tt`Угол крыши мечети`, 'Adam Harangozó, CC BY-SA 4.0'], [tt`Резьба по дереву`, 'Nikolai Bulykin, CC BY-SA 4.0']],
