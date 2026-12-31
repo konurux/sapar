@@ -12,6 +12,7 @@ import { byId, nameOf, hours, kms, HOME, START } from './trip.js';
 import { bus } from './transit.js';
 import { get, set } from './store.js';
 import { stayIn, beds } from './stay.js';
+import { SWIM } from './swim.js';
 import { PLACES } from './places.js';
 
 const local = globalThis.location && /^(127\.0\.0\.1|localhost)$/.test(location.hostname);
@@ -79,6 +80,8 @@ async function facts(q, ctx, box, log) {
   if (a && !a.plan && !a.dunno) { box.calls = a.calls; box.link = a.link; box.credit = a.credit; }
   const s = plain(q), more = {};
   if (a?.shores) { box.cold = a.cold; more.lake_shores = 'North: Чолпон-Ата. East: Каракол. South: Каджи-Сай. West: Балыкчы. guide_answer has the forecast for all four: compare them, always name the warmest and the coldest, and call each shore only as written here. The forecast is for the day named in guide_answer, not for this minute'; }
+  // Без списка пляжей модель советует берега, о которых в гиде ничего нет
+  if (/купа|пляж|green ?city|грин ?сити|beach|swim|сууга|жээк\S* эс/.test(s)) more.beaches_all_we_know = { list: Object.entries(SWIM).map(([id, w]) => `${nameOf(id)}: ${w[1]}; ${tt`Вход`}: ${w[2]}; ${w[3]}; ${w[4]}`), note: 'These beaches ARE in the guide. Green City is the beach of Балыкчы: if asked why it is missing, say that it is in the guide, on the page of Балыкчы. Recommend only beaches from this list, and say only what is written here about entry, sand and depth. Never call a beach private or public on your own' };
   if (/кафе|ресторан|поесть|покушать|кухн|еда |столов|тамак|ашкана|жеп |eat|food|restaurant|cafe/.test(s)) { const f = await Promise.race([answer('местная кухня').catch(() => null), late]); more.food_all_we_know = (f?.say.join(' ') || '') + ' No other cafes are in the guide: for more, the person opens the map and taps «Поесть».'; box.link = [tt`Что рядом`, 'map.html']; }
   if (/ночев|ночлег|переноч|жиль|гостиниц|отел|хостел|остановит|где жить|конок|мейманкана|түнө|туно|жатак|hotel|hostel|sleep|stay/.test(s)) { const trip = log.findLast(m => m.plan)?.plan.list.flatMap(d => d.ids).map(byId).find(x => x && stayIn(x).town), p = byId(ids[0]) || trip || byId(ctx.place) || byId('bazaar'), i = p && stayIn(p); more.lodging_all_we_know = { near: p?.name, usual_price: i?.price || 'unknown', houses: i?.town ? beds(i.town) : [], note: 'No other houses or prices are in the guide. Prices are from their sites, summer is higher.' }; if (i?.town) box.link = [tt`Открыть жильё`, 'tools.html#stay=' + i.town]; }
   if (LANG === 'ky' && !ids.length) more.names_in_kyrgyz_use_exactly = PLACES.filter(p => p.city).map(p => p.name);
