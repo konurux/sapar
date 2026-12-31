@@ -7,7 +7,7 @@ import './lines.js';
 import { startDot } from './start.js';
 import { fullMap } from './full.js';
 import { unknown, stale, locate, reason, skip, ASK } from './locate.js';
-import { HOME, START, isSki, byId, nameOf, full, best, title, draft, pack, unpack, days, places, hours, kms, isWinter } from './trip.js';
+import { HOME, START, isSki, byId, nameOf, full, best, title, draft, pack, unpack, days, places, hours, kms, isWinter, dry, DRY } from './trip.js';
 import { $, $$, icon, say, share, CALM, sum, suns } from './ui.js';
 import { get, set } from './store.js';
 import { schedule, cost, num } from './cost.js';
@@ -49,7 +49,7 @@ function draw(fit = true) {
   else {
     const li = (id, i, sub, act = '') => `<li>${small(id)}<span><b>${nameOf(id)}</b><small>${sub}</small></span>${act}</li>`, winter = isWinter() && ids.filter(x => GUIDE[x].summer), shorter = full(best(ids, true)).min < p.min - 20, c = cost(ids);
     b.innerHTML = `<div class="lead"><h1>${title(ids)}</h1><ul class="three"><li><b>${days(p.days)}</b><small>${tt`с дорогой домой`}</small></li><li><b>${tt`${kms(p.km)} км`}</b><small>${tt`${hours(p.min)} за рулём`}</small></li><li><b>${tt`${c.about} сом`}</b><small>${tt`с человека, примерно`}</small></li></ul></div>
-      <div class="leaf"><section>${winter?.length ? `<p class="warn">${tt`${winter.map(nameOf).join((` ${tt`и`} `))}: туда ездят летом. Сейчас дорогу может закрыть снег.`}</p>` : ''}
+      <div class="leaf"><section>${ids.some(x => dry(x)) ? `<p class="warn">${DRY}</p>` : ''}${winter?.length ? `<p class="warn">${tt`${winter.map(nameOf).join((` ${tt`и`} `))}: туда ездят летом. Сейчас дорогу может закрыть снег.`}</p>` : ''}
       ${!winter?.length && ids.some(x => GUIDE[x].alt > 2750) ? `<p class="warn">${tt`Маршрут поднимается выше 3000 м.`} <a href="tools.html#help" style="text-decoration:underline">${tt`Как вести себя на высоте`}</a></p>` : ''}
       <div class="h"><h2>${edit ? tt`Изменить поездку` : tt`План по дням`}</h2><button type="button" class="pill" data-do="edit" aria-expanded="${edit}">${edit ? tt`Готово` : tt`Изменить`}</button></div>
       ${edit ? editHtml(li, shorter) : `<ol class="way begin">${startRow(li)}</ol>${p.list.map(dayHtml).join('')}`}</section>

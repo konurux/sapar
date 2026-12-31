@@ -4,7 +4,7 @@ import { tt } from './i18n.js';
 import { PLACES, areaOf } from './places.js';
 import { GUIDE } from './guide.js';
 import { road } from './roads.js';
-import { byId, nameOf, full, tours, best, days, hours, kms, isWinter, isSki, HOME } from './trip.js';
+import { byId, nameOf, full, tours, best, days, hours, kms, isWinter, isSki, dry, DRY, HOME } from './trip.js';
 import { num, schedule, budget, val, NIGHT, FOOD } from './cost.js';
 import { bus, som } from './transit.js';
 import { foreign } from './rates.js';
@@ -18,8 +18,8 @@ const WANT = {
   city: / парк(и|ам|ов) |архитектур|по городу|city walk|шаарды/, bazaar: /базар|рынок|рынк|bazaar|market/, canyon: /каньон|canyon/, food: /кухн|поесть|покушать|блюд|вкусн| еда |кафе|food|cuisine| eat |dishes|тамак/,
   view: /красив|живописн|природ|пейзаж|фотограф|beautiful|scenic|nature|landscape|кооз|табият/, ski: /лыж|сноуборд| ski|snowboard/, odd: /необычн|нетурист|мало (людей|турист)|уедин| тих(о|ое|ие) |unusual|beaten|hidden|quiet|озгочо|адаттан тыш/ };
 const KINDS = { mountain: ['Горы'], lake: ['Озёра', 'Пляжи'], history: ['История', 'Музеи'], city: ['Парки', 'Сцена'], bazaar: ['Базары'], canyon: ['Каньоны'], museum: ['Музеи'], view: ['Горы', 'Озёра', 'Каньоны'], food: ['Базары'] };
-const ODD = ['kajisay', 'saltlake', 'tamgatash', 'bokonbaevo', 'chonkemin', 'boom', 'juuku', 'madygen', 'santash', 'kegety', 'alamedingorge', 'belogorka', 'tokmok', 'koltor', 'chunkurchak'];
-const NEAR = ['alaarcha', 'burana', 'atabeyit', 'chonkemin', 'boom', 'issykata', 'alamedingorge', 'kegety', 'belogorka', 'tokmok', 'koltor', 'chunkurchak'], close = id => byId(id).city || NEAR.includes(id);
+const ODD = ['kajisay', 'saltlake', 'tamgatash', 'bokonbaevo', 'chonkemin', 'boom', 'juuku', 'madygen', 'santash', 'kegety', 'alamedingorge', 'belogorka', 'tokmok', 'koltor', 'chunkurchak', 'les', 'konorchek', 'orlovka'];
+const NEAR = ['alaarcha', 'burana', 'atabeyit', 'chonkemin', 'boom', 'issykata', 'alamedingorge', 'kegety', 'belogorka', 'tokmok', 'koltor', 'chunkurchak', 'les', 'konorchek', 'orlovka'], close = id => byId(id).city || NEAR.includes(id);
 const inTown = () => HOME === 'bishkek' || road(HOME, 'museum').min < 45;
 
 // Что сказано в этой фразе. Поле есть, только если человек его назвал
@@ -107,14 +107,16 @@ const BLOCKS = () => [
   { k: 'kolt', t: tt`Поход к озеру Кёль-Тор`, ids: ['koltor'], w: ['mountain', 'view', 'odd'], car: true },
   { k: 'chun', t: tt`Чункурчак: мост, водопад и луга`, ids: ['chunkurchak'], w: ['mountain', 'view', 'odd'], car: true },
   { k: 'keg', t: tt`Водопад Кегеты и Бурана`, ids: ['burana', 'kegety'], w: ['mountain', 'view', 'odd', 'history'], car: true },
-  { k: 'boom', t: tt`Боомское ущелье`, ids: ['boom'], w: ['canyon', 'view', 'odd'], car: true }];
+  { k: 'orl', t: tt`Орловка: горы и спуск на санках`, ids: ['orlovka'], w: ['mountain', 'odd'], car: true },
+  { k: 'les', t: tt`Затопленный лес: лодки среди деревьев`, ids: ['les'], w: ['view', 'odd'], car: true },
+  { k: 'boom', t: tt`Каньон Конорчек`, ids: ['konorchek'], w: ['canyon', 'view', 'odd'], car: true }].filter(b => !b.ids.some(x => dry(x)));
 const round = ids => { let km = 0, min = 0, a = HOME; for (const x of [...ids, HOME]) { const r = road(a, x); km += r.km; min += r.min; a = x; } return { km, min }; };
 const fuel = km => { const b = budget(); return km * val(b.l) / 100 * val(b.fuel); };
 const stay = ids => ids.reduce((a, x) => a + Math.min(8, GUIDE[x].stay), 0), fee = ids => ids.reduce((a, x) => a + (FEE[x] || 0), 0);
 
 function baseDays(t, n, cap = Infinity) {
   const wants = t.want.length ? t.want : ['view'], gone = id => t.drop.includes(id) || t.not.some(k => KINDS[k]?.includes(byId(id).kind));
-  let all = BLOCKS().map(b => b.k === 'boom' && !t.car && t.want.includes('canyon') ? { ...b, car: false, pay: 600, go: tt`Маршрутка Бишкек – Балыкчы, 250–300 сомов, проезжает ущелье по пути. Заранее скажите водителю, где вас высадить.` } : b).filter(b => !b.car || t.car).map(b => ({ ...b, ids: b.ids.filter(x => !gone(x)) })).filter(b => b.ids.length);
+  let all = BLOCKS().map(b => b.k === 'boom' && !t.car && t.want.includes('canyon') ? { ...b, car: false, pay: 600, go: tt`Маршрутка Бишкек – Балыкчы, 250–300 сомов, проезжает ущелье по пути. Попросите высадить у Красного моста.` } : b).filter(b => !b.car || t.car).map(b => ({ ...b, ids: b.ids.filter(x => !gone(x)) })).filter(b => b.ids.length);
   const must = t.ids.filter(close);
   for (const id of must) if (!all.some(b => b.ids.includes(id))) { const b = byId(id).city ? all.find(b => b.k === 'quiet' || b.k === 'walk') : null; b ? b.ids.push(id) : all.push({ k: id, t: nameOf(id), ids: [id], w: [], pay: null, car: true }); }
   const score = b => b.w.filter(x => wants.includes(x)).length * 2 + (b.ids.some(x => must.includes(x)) ? 20 : 0) + ({ walk: t.only || (n === 1 && !t.base) ? 0 : 1.5, ala: 1, burana: .8, alam: .5, kemin: .4 }[b.k] || 0) - (t.only && !b.w.some(x => wants.includes(x)) ? 3 : 0) + (t.kids && ['ala', 'walk'].includes(b.k) ? 1 : 0);
@@ -142,7 +144,7 @@ function busDays(t, n) {
 }
 
 const kindScore = (t, id) => { const k = byId(id).kind; return t.want.reduce((a, w) => a + (KINDS[w]?.includes(k) ? 1 : w === 'odd' && ODD.includes(id) ? 1 : 0), 0); };
-const fits = (t, summer, id) => (summer || !GUIDE[id].summer) && !t.drop.includes(id) && !(byId(id).city && t.not.includes('town')) && !t.not.some(k => KINDS[k]?.includes(byId(id).kind)) && !(t.kids && GUIDE[id].stay > 8);
+const fits = (t, summer, id) => !dry(id) && (summer || !GUIDE[id].summer) && !t.drop.includes(id) && !(byId(id).city && t.not.includes('town')) && !t.not.some(k => KINDS[k]?.includes(byId(id).kind)) && !(t.kids && GUIDE[id].stay > 8);
 // Добавляем места по пути, пока хватает дней
 function grow(ids, n, t, summer, zone) {
   let r = [...ids]; const pool = PLACES.map(p => p.id).filter(x => !r.includes(x) && fits(t, summer, x) && x !== 'issykkul' && x !== 'malbazaar' && (!zone || zone(byId(x))) && (!byId(x).city || t.base) && (!t.only || kindScore(t, x)));
@@ -221,6 +223,7 @@ function show(t, head) {
   if (o.list.some(d => d.ids.some(x => byId(x).city && byId(x).kind === 'Музеи'))) tail.push(tt`Билеты в музеи Бишкека в сумму не вошли: точных цен не знаю.`);
   if (t.fx?.n) { tail.push(tt`${num(t.fx.n)} ${t.fx.c} посчитал как ${num(t.money)} сомов по курсу банка.`); t.fx = false; } else if (t.fx) tail.push(tt`Я считаю в сомах. Перевести ваши деньги можно в разделе «Деньги».`);
   const cold = !o.summer && o.ids?.filter(x => GUIDE[x].summer) || []; if (cold.length) tail.push(tt`Сейчас туда дорога может быть закрыта снегом, такая поездка для лета.`);
+  if (o.ids?.some(x => dry(x))) tail.push(DRY);
   if (t.kids && o.mode === 'car') tail.push(tt`С детьми делайте остановку каждые полтора-два часа.`);
   if (t.want.includes('ski')) tail.push(tt`Ски-пасс 1800–2300 сомов в день и прокат 900–1500 в сумму не входят.`);
   const got = o.list.flatMap(d => d.ids), miss = t.want.filter(w => KINDS[w] && !['view', 'food'].includes(w) && !got.some(id => KINDS[w].includes(byId(id).kind)));

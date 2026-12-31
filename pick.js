@@ -2,7 +2,7 @@
 import { tt, lc } from './i18n.js';
 import { PLACES } from './places.js';
 import { GUIDE } from './guide.js';
-import { byId, best, plan, full, pack, title, days, kms, hours, nameOf, isWinter, START, HOME } from './trip.js';
+import { byId, best, plan, full, pack, title, days, kms, hours, nameOf, isWinter, START, HOME, dry } from './trip.js';
 import { $, $$, icon, suns, say, wait, CALM } from './ui.js';
 import { get, set } from './store.js';
 import { unknown, locate, ASK } from './locate.js';
@@ -13,7 +13,7 @@ const fit = (ids, n) => {
   let top = null; const see = x => { const b = best(x, true), p = plan(b, true); return p.days <= n ? { ids: b, p } : null; }, better = (a, b) => !b || a.ids.length > b.ids.length || a.ids.length === b.ids.length && a.p.min < b.p.min;
   for (const s of [...ids].sort((a, b) => byId(a).km - byId(b).km).slice(0, 8)) { let cur = see([s]); while (cur) { if (better(cur, top)) top = cur; let nx = null; for (const x of ids) if (!cur.ids.includes(x)) { const c = see([...cur.ids, x]); if (c && better(c, nx)) nx = c; } cur = nx; } } return top;
 };
-const pool = () => PLACES.filter(p => (summer || !GUIDE[p.id].summer) && plan([p.id], true).days <= n), mix = a => a.map(x => [Math.random(), x]).sort((x, y) => x[0] - y[0]).map(x => x[1]);
+const pool = () => PLACES.filter(p => (summer || !GUIDE[p.id].summer) && !dry(p.id) && plan([p.id], true).days <= n), mix = a => a.map(x => [Math.random(), x]).sort((x, y) => x[0] - y[0]).map(x => x[1]);
 
 function start() {
   $('#pick').innerHTML = `<div class="hi"><i data-sun="happy"></i><div><h1>${tt`Соберём поездку по фото`}</h1><p class="mut">${tt`Листайте места, а я уложу понравившиеся в ваши дни.`}</p></div></div>

@@ -4,6 +4,7 @@ export const PHOTOS = { // [подпись, автор и лицензия]
   koltor: [[tt`Цветы у берега`, 'Guliaim Aiylchy, CC BY-SA 4.0'], [tt`Юрты в ущелье по дороге к озеру`, 'Vilya Shoni, CC BY 4.0'], [tt`Река Кёль-Тор`, 'Vilya Shoni, CC BY 4.0']],
   chunkurchak: [[tt`Красные скалы`, 'Vilya Shoni, CC BY-SA 4.0'], [tt`Тропа среди цветов`, 'Vilya Shoni, CC BY-SA 4.0'], [tt`Чункурчак зимой`, 'Satchidananda Adhikary, CC BY-SA 4.0']],
   alaarcha: [[tt`Тропа к водопаду Ак-Сай`, 'Davide Mauro, CC BY-SA 4.0'], [tt`Водопад Ак-Сай осенью`, 'Davide Mauro, CC BY-SA 4.0']],
+  les: [[tt`Деревья в воде`, 'Syrgazhan, CC BY-SA 4.0'], [tt`Лодка на водохранилище`, 'Syrgazhan, CC BY-SA 4.0'], [tt`Горы за водохранилищем`, 'Lemniscateber, CC0']],
   tokmok: [[tt`Самолёт МиГ-23`, 'Nikolai Bulykin, CC BY-SA 4.0'], [tt`Мечеть в Токмоке`, 'Ondřej Žváček, CC BY 2.5'], [tt`Памятник с датами истории страны`, 'TheDraperyFalls, CC BY-SA 4.0']],
   issykata: [[tt`Водопад в ущелье`, 'Vilya Shoni, CC BY 4.0']],
   alamedingorge: [[tt`Лошади на склоне`, 'Vilya Shoni, CC BY-SA 4.0']],

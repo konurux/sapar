@@ -1,7 +1,7 @@
 import { tt, tr, lc } from './i18n.js';
 import { PLACES, reDist, fromMe, CATS, FAR, find, CITY, LAKE, AREAS, areaOf } from './places.js';
 import { $, $$, CALM, say, suns, row, repaint, icon, esc, clearable } from './ui.js';
-import { places, hours, HOME, START, CITIES, kms, plan, tours, days, pack } from './trip.js';
+import { places, hours, HOME, START, CITIES, dry, kms, plan, tours, days, pack } from './trip.js';
 import { road } from './roads.js';
 import { SWIM, WATER } from './swim.js';
 import { warmFold, cold } from './warm.js';
@@ -76,7 +76,7 @@ const away = p => { const r = road(HOME, p.id); return p.km < 1 ? fromMe(p) : `$
 function paintNear(busy) {
   const me = !!START.t; $('#max').max = FAR; $('#city span').textContent = START.name; $('#nearh').textContent = me ? tt`Рядом с вами` : HOME === 'bishkek' ? tt`Рядом с Бишкеком` : tt`Ближе всего`;
   $('#mine').innerHTML = busy ? `<i data-sun="think"></i><span>${ASK}</span>` : me ? `<span>${START.approx ? tt`Расстояния от вас, примерно: сервис дорог не ответил.` : tt`По дороге на машине.`}</span><button type="button" class="link" data-me>${tt`Обновить`}</button>` : `<span>${reason() || tt`Сейчас считаю: ${lc(START.from)}.`}</span><button type="button" class="btn pri" data-me>${icon('loc', 20)}${tt`Показать рядом со мной`}</button>`; suns($('#mine'));
-  $('#near').innerHTML = find({}).filter(p => me || !p.city).slice(0, 4).map(p => row(p, me ? away(p) : '')).join('');
+  $('#near').innerHTML = find({}).filter(p => (me || !p.city) && !dry(p.id)).slice(0, 4).map(p => row(p, me ? away(p) : '')).join('');
   area('#town', CITY, 'manas', tt`Площади, парки, театры и базары. Почти всё в центре, пройти можно пешком.`, pickOf(p => areaOf(p) === 'city', ['oak', 'philharmonic', 'bazaar', 'opera', 'mosque', 'victory', 'erkindik', 'dordoy', 'museum', 'circus']), true);
   area('#shore', LAKE, 'issykkul', tt`Пляжи севера, каньоны юга, ущелья и Каракол на востоке.`, pickOf(p => areaOf(p) === 'lake', ['skazka', 'cholpon', 'saltlake', 'alakul', 'bokonbaevo', 'jetioguz', 'ruhordo', 'karakolgorge', 'santash', 'trinity', 'barskoon', 'tamchy', 'petro', 'karakol']));
 }
