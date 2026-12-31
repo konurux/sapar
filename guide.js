@@ -370,6 +370,16 @@ export const GUIDE = {
     facts: [['Дорога', 'Асфальт кончается, дальше гравий и крупные камни. Низкая машина может не пройти'], ['Озеро Кёль-Тор', 'Пешком 3–4 часа в одну сторону, набор высоты около 900 метров. Нужен весь день'], ['По пути', 'Башня Бурана, от неё до водопада около 30 км']],
     wear: 'Возьмите воду, еду и куртку. Для озера нужны ботинки и палки: спуск крутой.', season: 'К водопаду можно и зимой, если дорога чистая. К озеру с мая по октябрь, лучше в июле и августе.',
     src: [['Advantour: ущелье Кегети', 'https://www.advantour.com/rus/kyrgyzstan/nature/gorges-canyons-valleys/kegeti.htm'], ['Central Asia Guide: Kegety, 2026', 'https://central-asia.guide/?p=1204'], ['The Gone Goat: Kol-Tor', 'https://thegonegoat.com/central-asia/kol-tor-lake-hike'], ['Расписание автовокзалов, 2022', 'https://mtd.gov.kg/raspisanie-rejsov-avtovokzalov/']] },
+  belogorka: { stay: 4, alt: 2200, where: '50% 50%', by: 'Alt07, CC BY-SA 4.0', summer: true,
+    story: ['Сокулукское ущелье заканчивается скальной стеной, и прямо с неё падает водопад Белогорка. Высоту обычно называют около 60 метров.', 'Машина доезжает не до самой воды. От конца дороги ещё около 3 км пешком вдоль реки, местами в гору: 1–2 часа в одну сторону.'],
+    facts: [['Пешком', 'Около 3 км от конца дороги, 1–2 часа в одну сторону'], ['Дорога', 'Через село Сокулук и дальше вверх по ущелью'], ['Вход', 'Есть ли сбор на въезде, в источниках не нашёл. Возьмите немного наличных']],
+    wear: 'Возьмите воду, еду, куртку и ботинки с хорошей подошвой.', season: 'Лучше с середины мая по август.',
+    src: [['Terra Turista: водопад Белогорка', 'https://terraturista.com/tourplace/vodopad-belogorka/'], ['Pohod.kg: Белогорка', 'http://pohod.kg/belogorka'], ['KG Country: водопад Белогорка', 'https://kgcountry.com/2024/01/17/%D0%B2%D0%BE%D0%B4%D0%BE%D0%BF%D0%B0%D0%B4-%D0%B1%D0%B5%D0%BB%D0%BE%D0%B3%D0%BE%D1%80%D0%BA%D0%B0/']] },
+  tokmok: { stay: 2, alt: 816, where: '50% 50%', by: 'Ondřej Žváček, CC BY 2.5',
+    story: ['Токмок вырос из кокандской крепости, её поставили примерно в 1830 году. До 1878 года здесь был центр уезда, но после наводнения его перенесли в Пишпек, будущий Бишкек.', 'Позже рядом работала большая авиабаза. В память о ней на улицах стоят самолёты, среди них Ил-28 и МиГ-23.'],
+    facts: [['Что посмотреть', 'Самолёты на постаментах, мечеть с большим куполом, краеведческий музей'], ['Рядом', 'Башня Бурана, 15 км. Удобно совместить за один день'], ['Поесть и переночевать', 'В городе есть кафе и гостиницы']],
+    wear: 'Обычная городская одежда. Для мечети возьмите платок и закройте плечи и колени.', season: 'Хорошо круглый год.',
+    src: [['We Project: Токмок на выходные', 'https://weproject.media/articles/detail/iz-bishkeka-v-tokmok-na-poezde-na-vykhodnye-chto-posmotret-gde-ostanovitsya-i-gde-vkusno-poest/'], ['24.kg о Токмоке', 'https://24.kg/obschestvo/93196/'], ['Wikipedia: Tokmok', 'https://en.wikipedia.org/wiki/Tokmok']] },
 };
 for (const id in pack.guide) Object.assign(GUIDE[id], pack.guide[id]);
 // Готовые поездки: места по порядку объезда
@@ -390,6 +400,8 @@ export const TRIPS = [
   { name: tr('Красный каньон и Бурана'), ids: ['boom', 'burana'] },
   { name: tr('Долина Чон-Кемин'), ids: ['chonkemin'] },
   { name: tr('Бурана и водопад Кегеты'), img: 'kegety', ids: ['burana', 'kegety'] },
+  { name: tr('Бурана и Токмок'), img: 'tokmok', ids: ['burana', 'tokmok'] },
+  { name: tr('Водопад Белогорка'), ids: ['belogorka'], summer: true },
   { name: tr('Ата-Бейит и ущелье Аламедин'), img: 'alamedingorge', ids: ['atabeyit', 'alamedingorge'] },
   { name: tr('Погреться в Иссык-Ате'), ids: ['issykata'] },
   { name: tr('Талас: Манас и Беш-Таш'), ids: ['manasordo', 'beshtash'], summer: true },

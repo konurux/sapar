@@ -1,6 +1,7 @@
 // Дополнительные фото главных мест: img/m/<место>-2.webp и дальше. Первое фото остаётся прежним
 import { tt } from './i18n.js';
 export const PHOTOS = { // [подпись, автор и лицензия]
+  tokmok: [[tt`Самолёт МиГ-23`, 'Nikolai Bulykin, CC BY-SA 4.0'], [tt`Мечеть в Токмоке`, 'Ondřej Žváček, CC BY 2.5'], [tt`Памятник с датами истории страны`, 'TheDraperyFalls, CC BY-SA 4.0']],
   issykata: [[tt`Водопад в ущелье`, 'Vilya Shoni, CC BY 4.0']],
   alamedingorge: [[tt`Лошади на склоне`, 'Vilya Shoni, CC BY-SA 4.0']],
   kegety: [[tt`Водопад Кегеты`, 'Vilya Shoni, CC BY-SA 4.0']],

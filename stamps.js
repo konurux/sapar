@@ -65,9 +65,11 @@ export const STAMP = {
   juuku: ['M4 46V34q4-14 14-18t18 2q10 4 12 14l8 6v8zM10 32l28-10M9 39l38-12M22 46l28-10M8 53q6-4 11 0t11 0 11 0 11 0', 'rect', 'r', 4],
   issykata: ['M4 44l14-24 8 11 9-17 21 30M10 50q5-5 10 0t10 0 10 0 10 0M24 40q-4-5 0-9t0-8M36 40q-4-5 0-9t0-8', 'circle', 'b', 4],
   alamedingorge: ['M4 14l12 8 6 12 2 18M56 12l-12 9-5 12 2 19M27 52q8-8 3-16t3-16M34 52q7-8 2-16t3-14M10 30l6 4M50 28l-6 5', 'arch', 'g', 4],
-  kegety: ['M4 8h20v44H8M56 8H36v44h16M27 8v34M33 8v34M30 12v28M18 52q6-8 12-6t12 6M10 20l6 4M50 18l-6 4M12 34l5 3', 'rect', 'b', 4] };
+  kegety: ['M4 8h20v44H8M56 8H36v44h16M27 8v34M33 8v34M30 12v28M18 52q6-8 12-6t12 6M10 20l6 4M50 18l-6 4M12 34l5 3', 'rect', 'b', 4],
+  belogorka: ['M6 52V24l9-10 11 6 4 5 13-12 11 9v30M28 22q-3 12-1 26M33 22q2 12 1 26M16 52q6-6 14-4t14 4M12 32l5 4M48 26l-6 5M22 40l-3 4', 'circle', 'g', 4],
+  tokmok: ['M6 28l34-10 12-10-2 14 4 3-14 4-28 5zM26 32l-3 16h14l-4-17M12 52h36M28 24l-8-6', 'rect', 'b', 4] };
 export const INK = { light: { b: '#1A4CB5', r: '#C2304C', g: '#1F6B4A' }, dark: { b: '#8FB4FF', r: '#FF9DB0', g: '#7FD0A8' } };
-const SHORT = { beshtash: tt`Беш-Таш`, semenov: tt`Семёновка`, petro: tt`Петроглифы`, uzgen: tt`Узген`, manas: tt`Манас`, opera: tt`Опера и балет`, mosque: tt`Мечеть`, erkindik: tt`Эркиндик`, frunze: tt`Дом Фрунзе`, cathedral: tt`Собор`, alamedin: tt`Аламедин`, boom: tt`Боом`, pristan: tt`Пристань`, trinity: tt`Собор`, karakolgorge: tt`Каракольское` };
+const SHORT = { beshtash: tt`Беш-Таш`, semenov: tt`Семёновка`, petro: tt`Петроглифы`, uzgen: tt`Узген`, manas: tt`Манас`, opera: tt`Опера и балет`, mosque: tt`Мечеть`, erkindik: tt`Эркиндик`, frunze: tt`Дом Фрунзе`, cathedral: tt`Собор`, alamedin: tt`Аламедин`, boom: tt`Боом`, pristan: tt`Пристань`, trinity: tt`Собор`, karakolgorge: tt`Каракольское`, belogorka: tt`Белогорка` };
 const FORM = { circle: k => `<circle cx="80" cy="80" r="${74 - k}"/>`, oval: k => `<ellipse cx="80" cy="80" rx="${78 - k}" ry="${62 - k}"/>`, rect: k => `<rect x="${4 + k}" y="${16 + k}" width="${152 - 2 * k}" height="${128 - 2 * k}" rx="${10 - k}"/>`, arch: k => `<path d="M${14 + k} ${152 - k}V74Q${14 + k} ${8 + k} 80 ${8 + k}T${146 - k} 74V${152 - k}z"/>`, tri: k => `<path d="M80 ${4 + k * 1.5}L${156 - k} 62L${132 - k} ${152 - k}H${28 + k}L${4 + k} 62z"/>` };
 export const dateOf = t => new Date(t).toLocaleDateString(LANG === 'en' ? 'en-GB' : 'ru', { day: '2-digit', month: '2-digit', year: 'numeric' });
 export function stampSvg(id, s, c, extra = '') {
