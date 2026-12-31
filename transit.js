@@ -27,6 +27,9 @@ const NONE = tt`Маршрутку туда в источниках не наш�
 const TO = {
   boom: () => ({ b: [L.train, { ...L.bb, go: tt`Или маршрутка Бишкек – Балыкчы`, tip: tt`Она проезжает ущелье по пути. Из окна поезда его видно лучше.` }].map((x, i) => i ? x : { ...x, go: tt`Летний поезд Бишкек – Балыкчы` }) }),
   balykchy: () => ({ b: [L.bb, L.train], k: [L.kb] }),
+  alaarcha: () => ({ b: [{ go: tt`Автобус № 1 из центра до ворот парка`, time: tt`30–40 минут`, tip: tt`50 сомов наличными. Дальше ворот идут пешком или на транспорте парка.` }], back: tt`Возвращайтесь тем же автобусом: такси у ворот поймать трудно.` }),
+  burana: () => ({ b: [{ go: tt`Маршрутка 353 до Токмока`, time: tt`около полутора часов`, at: EAST, tip: tt`Около 100 сомов.` }, { go: tt`В Токмоке пересадка на 212 до башни`, tip: tt`Около 50 сомов. Ходит примерно раз в час, бывает и реже. Можно взять такси, это 12 км: попросите водителя подождать.` }] }),
+  atabeyit: () => ({ b: [taxi('bishkek', 'atabeyit', tt`Самый простой путь. Договоритесь, чтобы водитель подождал около часа.`), { go: tt`Или маршрутка 265 до села Таш-Добо`, tip: tt`Дальше 3–4 км пешком в горку. Номер из старых источников: проверьте его в 2ГИС.` }] }),
   issykata: () => ({ b: [{ go: tt`Маршрутка 316 Бишкек – санаторий Иссык-Ата`, at: EAST, tip: tt`В расписании 2022 года: 8:30, 10:00, 11:30, 13:30, 17:00, 18:00, билет 80 сомов. Сейчас может быть иначе, спросите в кассе.` }], back: tt`Когда последняя маршрутка обратно, спросите у водителя сразу.` }),
   alamedingorge: () => ({ b: [taxi('bishkek', 'alamedingorge', tt`Маршрутку до бассейнов в источниках не нашёл. Сразу договоритесь и об обратной дороге.`)] }),
   kegety: () => ({ b: [{ go: tt`Маршрутка 303 до Кегеты`, tip: tt`В расписании 2022 года: 9:30 и 15:30, билет 70 сомов. Сейчас может быть иначе, спросите на Восточном автовокзале. До водопада от села ещё далеко, там нужна машина.` }, taxi('bishkek', 'kegety', tt`О цене и обратной дороге договоритесь до выезда.`)] }),
@@ -59,14 +62,16 @@ export const bus = id => TO[id]?.(), fromKarakol = () => START.as === 'karakol' 
 export const som = s => s.som ? (s.som[1] ? tt`${s.som[0]}–${s.som[1]} сомов` : tt`от ${s.som[0]} сомов`) : '';
 export const side = (t, k = fromKarakol()) => k && t.k ? t.k : t.b;
 export const CHECKED = tt`Сверено 30 декабря 2026 года. Летом цены выше, зимой рейсов меньше: перед выездом переспросите на вокзале.`;
-const SRC = [['Destination Karakol', 'https://destinationkarakol.com/plan-your-trip/transportation/'], ['24.kg', 'https://24.kg/obschestvo/380579_tsenyi_vtursezon_naissyik-kule_kak_dobratsya_iskolko_stoit_jile/'], ['KG Nomad', 'https://kgnomad.com/practical/transport/'], ['mtd.gov.kg', 'https://mtd.gov.kg/raspisanie-rejsov-avtovokzalov/'], ['Asia Mix Travel', 'https://asiamixtravel.com/blog/bishkek-to-issyk-kul-transport']];
+const SELF = { burana: [['Megan Starr', 'https://www.meganstarr.com/burana-tower/']], atabeyit: [['too.kg', 'https://too.kg/ata-bejit/']] }, TIMES = [['mtd.gov.kg', 'https://mtd.gov.kg/raspisanie-rejsov-avtovokzalov/']];
+const src = id => SELF[id] || (['issykata', 'kegety'].includes(id) ? TIMES : ['alaarcha', 'alamedingorge'].includes(id) ? [] : SRC);
+const SRC = [['Destination Karakol', 'https://destinationkarakol.com/plan-your-trip/transportation/'], ['24.kg', 'https://24.kg/obschestvo/380579_tsenyi_vtursezon_naissyik-kule_kak_dobratsya_iskolko_stoit_jile/'], ['KG Nomad', 'https://kgnomad.com/practical/transport/'], ['Asia Mix Travel', 'https://asiamixtravel.com/blog/bishkek-to-issyk-kul-transport']];
 
 export function showBus(el, id) {
   const t = bus(id); let k = fromKarakol() && !!t.k;
   const draw = () => {
     el.innerHTML = `<h2>${tt`Без машины`}</h2>${t.k ? `<div class="seg"><button type="button" aria-pressed="${!k}">${tt`Из Бишкека`}</button><button type="button" aria-pressed="${k}">${tt`Из Каракола`}</button></div>` : ''}
     <ol class="bus">${side(t, k).map(s => `<li><b>${s.go}</b>${s.som || s.time ? `<p class="fare">${[som(s), s.time].filter(Boolean).map(x => `<span>${x}</span>`).join('')}</p>` : ''}${s.at ? `<p>${s.at}</p>` : ''}${s.tip ? `<p class="mut">${s.tip}</p>` : ''}</li>`).join('')}</ol>
-    ${t.back ? `<p class="bus-back"><b>${tt`Обратно.`}</b> ${t.back}</p>` : ''}<p class="mut small">${CHECKED} ${tt`Источники:`} ${SRC.map(([n, u]) => `<a href="${u}" target="_blank" rel="noopener">${n}</a>`).join(', ')}</p>`;
+    ${t.back ? `<p class="bus-back"><b>${tt`Обратно.`}</b> ${t.back}</p>` : ''}<p class="mut small">${CHECKED}${src(id).length ? ` ${tt`Источники:`} ${src(id).map(([n, u]) => `<a href="${u}" target="_blank" rel="noopener">${n}</a>`).join(', ')}` : ''}</p>`;
     el.querySelectorAll('.seg button').forEach((b, i) => b.onclick = () => { k = !!i; draw(); el.querySelectorAll('.seg button')[i].focus(); });
   }; draw();
 }
