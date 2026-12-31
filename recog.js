@@ -1,6 +1,7 @@
 // Узнавание места по фото прямо в браузере: снимок никуда не отправляется.
 // 1) координаты из файла снимка, 2) нейросеть DINOv2-small (Meta, Apache 2.0) сравнивает его с образцами.
 import { PLACES } from './places.js';
+import { get, set as put, seen } from './store.js';
 const LIB = 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2/dist/transformers.min.js', MODEL = 'Xenova/dinov2-small';
 let ready, refs, tell = () => { };
 export function load(onPart = () => { }) {
@@ -28,11 +29,33 @@ export function rank(v, set) {
   const by = {}; set.ids.forEach((id, i) => { let s = 0, n = 0; for (let k = 0; k < set.dim; k++) { const r = set.data[i * set.dim + k]; s += v[k] * r; n += r * r; } (by[id] ||= []).push(s / Math.sqrt(n)); });
   return Object.entries(by).map(([id, a]) => { a.sort((x, y) => y - x); return { id, score: (a[0] + (a[1] ?? a[0])) / 2 }; }).sort((a, b) => b.score - a.score);
 }
-export async function guess(canvas) {
-  refs ||= fetch('refs.json').then(r => r.json()).then(j => ({ ...j, data: Int8Array.from(atob(j.data), c => c.charCodeAt(0)) })).catch(e => { refs = null; throw e; });
-  const set = await refs, r = rank(await embed(canvas), set), top = r[0], gap = top.score - r[1].score;
-  return { list: r, sure: top.id !== 'other' && top.score >= set.sure[0] && gap >= set.sure[1], maybe: top.score >= set.maybe };
+// Решение. Уверенный ответ даём, только когда сошлись похожесть и обученные веса (set.lin). ok(id): возможно ли это место отсюда.
+// Места с одним-двумя образцами в весах не участвуют: их можно предложить, но не утверждать
+export function decide(v, set, ok = () => true) {
+  const like = rank(v, set), raw = Object.fromEntries(like.map(x => [x.id, x.score])), { ids, w, k, b } = set.lin;
+  const sum = ids.map((id, c) => { let s = 0; for (let i = 0; i < set.dim; i++) s += v[i] * w[c * set.dim + i]; return { id, score: s * k[c] + b[c] + raw[id] }; }).filter(x => x.id === 'other' || ok(x.id)).sort((a, b) => b.score - a.score), [one, two] = sum;
+  const list = like.filter(x => x.id !== 'other' && ok(x.id) && x.score >= set.maybe).map(x => x.id), rival = like.find(x => !ids.includes(x.id) && ok(x.id));
+  const sure = one.id !== 'other' && one.score >= set.pass[0] && (!two || one.score - two.score >= set.pass[1]) && !(rival?.score > raw[one.id]);
+  return { sure, list: sure ? [one.id, ...list.filter(x => x !== one.id)] : list };
 }
+const bytes = s => Int8Array.from(atob(s), c => c.charCodeAt(0)), KM = 45; // дальше 45 км место в кадр не попадёт
+/* Что на снимке. at: где стоит человек или координаты из файла, acc: их точность в метрах.
+   Ответ: { how: 'at' | 'look' | 'far' | '', id, list }. Модель не грузим, если хватает координат */
+export async function whatIs(canvas, at, acc = 0, onPart) {
+  const near = at && PLACES.filter(p => far(at, p.at) <= KM + acc / 1000).map(p => p.id), here = at ? around(at, acc) : []; if (near && !near.length) return { how: 'far', id: null, list: [] }; if (here.length === 1) return { how: 'at', id: here[0], list: [] };
+  let g; try {
+    await load(onPart); onPart?.(2); refs ||= fetch('refs.json', { cache: 'no-cache' }).then(r => r.json()).then(j => ({ ...j, data: bytes(j.data), lin: { ...j.lin, w: bytes(j.lin.w) } })).catch(e => { refs = null; throw e; });
+    g = decide(await embed(toCanvas(canvas, 448)), await refs, id => !near || near.includes(id));
+  } catch (e) { if (!here.length) throw e; console.warn('Без модели, только по координатам:', e); g = { sure: false, list: [] }; }
+  // Рядом несколько мест: снимок помогает выбрать, какое из них в кадре
+  if (g.sure) return { how: 'look', id: g.list[0], list: g.list.slice(1, 3) };
+  if (here.length) { const best = g.list.find(x => here.includes(x)) || here[0]; return { how: 'at', id: best, list: here.filter(x => x !== best).slice(0, 3) }; }
+  return { how: '', id: null, list: g.list.slice(0, 3) };
+}
+// Узнанный снимок остаётся на устройстве: в дневнике и среди прошлых фото
+export function keep(canvas, id) { seen(id, 'photo'); put('shots', [{ id, img: toCanvas(canvas, 360).toDataURL('image/jpeg', .7), t: Date.now() }, ...get('shots', [])].slice(0, 8)); }
+// Уменьшенная копия для разговора с Акылом
+export function small(canvas) { const c = toCanvas(canvas, 300); return { src: c.toDataURL('image/jpeg', .7), w: c.width, h: c.height }; }
 // Широта и долгота из EXIF (JPEG)
 export async function gps(file) {
   try {
@@ -50,4 +73,5 @@ export async function gps(file) {
 }
 const REACH = { issykkul: 25, sonkul: 18, alaarcha: 12, jetioguz: 8, skazka: 4, tashrabat: 5, burana: 3, sulayman: 2, bazaar: .8, museum: .4, karakol: 4, sarychelek: 8, arslanbob: 9, kolsuu: 8, altynarashan: 6, tulparkul: 6, toktogul: 16, uzgen: 2, suusamyr: 16, semenov: 9, barskoon: 7, chonkemin: 12, petro: 1.2, finearts: 0.35, manas: 0.12, philharmonic: 0.2, oak: 0.2, victory: 0.15, opera: 0.12, mosque: 0.2, panfilov: 0.2, erkindik: 0.35, frunze: 0.08, cathedral: 0.15, circus: 0.12, alamedin: 0.3, dordoy: 1, atabeyit: 0.6, boom: 6, balykchy: 5, tamchy: 3, ruhordo: 0.5, pristan: 1.5, trinity: 0.2, karakolgorge: 5, alakul: 3, santash: 1.5, bokonbaevo: 4, cholpon: 4, saltlake: 2, manasordo: 2, beshtash: 4, madygen: 10, tamgatash: 1.5, kajisay: 4, bosteri: 3, malbazaar: .8, juuku: 8 };
 export const far = (a, b) => { const r = Math.PI / 180, x = (b[0] - a[0]) * r * Math.cos((a[1] + b[1]) / 2 * r), y = (b[1] - a[1]) * r; return 6371 * Math.hypot(x, y); };
-export const placeAt = at => PLACES.map(p => ({ p, km: far(at, p.at) })).filter(x => x.km <= REACH[x.p.id]).sort((a, b) => a.km / REACH[a.p.id] - b.km / REACH[b.p.id])[0]?.p;
+// Места, в границах которых стоит человек. Точность сигнала расширяет границы, но не больше чем на 300 м
+export const around = (at, acc = 0) => PLACES.map(p => [p.id, far(at, p.at) / (REACH[p.id] + Math.min(acc, 300) / 1000)]).filter(x => x[1] <= 1).sort((a, b) => a[1] - b[1]).map(x => x[0]);

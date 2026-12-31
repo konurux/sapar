@@ -1,5 +1,16 @@
 // Английский. ui: русская строка из кода → перевод. Перед запуском перевод должен прочитать носитель языка.
 const ui = {
+ "Ваше фото": "Your photo",
+ "По координатам в снимке это {0}.": "The coordinates in the photo say this is {0}.",
+ "Похоже, это {0}.": "This looks like {0}.",
+ "Точно не скажу, но похоже на одно из этих мест. Если нет, напишите, где вы снимали.": "I can't say for sure, but it looks like one of these places. If not, tell me where you took it.",
+ "Снимок сделан далеко от мест гида.": "This photo was taken far from the places in the guide.",
+ "Не узнал это место. Где вы снимали? Назовите город, озеро или дорогу, и я подскажу, что там рядом.": "I don't recognise this place. Where did you take it? Name a town, a lake or a road and I'll tell you what is nearby.",
+ "Вы сейчас здесь": "You are here now",
+ "Не вижу, где вы. Разрешите геолокацию в настройках браузера": "I can't see where you are. Allow location in your browser settings",
+ "Здание или озеро снимите целиком, при дневном свете. Или расскажите Акылу, где вы, и он подскажет.": "Take the whole building or lake in the frame, in daylight. Or tell Akyl where you are and get a hint.",
+ "Уточнить по моему месту": "Check with my location",
+ "Узнать место по фото": "Recognise a place from a photo",
  "Ночью есть рейсы в 0:00, 3:00 и 5:00, но место отправления уточните заранее.": "At night there are buses at 0:00, 3:00 and 5:00, but check the departure point in advance.",
  "Ски-пасс и прокат на день": "Ski pass and rental for a day",
  "Подъёмники с 9 до 16": "Lifts run from 9 to 16",

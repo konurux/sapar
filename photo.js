@@ -1,12 +1,13 @@
 import { tt, dec, dayMonth } from './i18n.js';
-import { load, guess, gps, placeAt, toCanvas } from './recog.js';
+import { load, whatIs, keep, small, gps, toCanvas } from './recog.js';
+import { where } from './stamps.js';
 import { byId } from './trip.js';
 import { GUIDE } from './guide.js';
 import { $, $$, icon, row, suns, say, CALM } from './ui.js';
-import { get, set, seen } from './store.js';
+import { get, set } from './store.js';
 
 const box = $('#photo'), file = $('#pickfile'), HINT = tt`Наведите на здание, скалу или озеро`;
-let stream, turn = 0, note = '', watch, hintT, digital = 1, glide;
+let spot, last, stream, turn = 0, note = '', watch, hintT, digital = 1, glide;
 const day = t => dayMonth(t);
 function stopCam() { clearInterval(watch); cancelAnimationFrame(glide); stream?.getTracks().forEach(t => t.stop()); stream = null; }
 
@@ -43,11 +44,13 @@ async function camera() {
   if (me !== turn) return s.getTracks().forEach(t => t.stop());
   stream = s; const v = document.createElement('video'); v.playsInline = v.muted = v.autoplay = true; v.srcObject = s; $('.pic').append(v);
   if (get('model', false)) load().catch(() => { });
+  // Если место на карте уже разрешали, берём его к снимку. Сами разрешения здесь не просим
+  spot = null; navigator.permissions?.query({ name: 'geolocation' }).then(x => x.state === 'granted' && where()).then(c => { if (c && me === turn) spot = c; }).catch(() => { });
   const track = s.getVideoTracks()[0], caps = track.getCapabilities?.() || {};
   track.onended = () => { if (me === turn) leave(tt`Камера отключилась. Попробуйте включить её снова.`); };
   v.onloadeddata = () => { if (me !== turn) return; $('#snap').disabled = false; $('#snap').focus({ preventScroll: true }); hint(HINT, 4000); v.classList.add('on'); };
   zoomer(track, caps, v); if (caps.torch) torch(track); focus(track, caps, v); light(v, me);
-  $('#snap').onclick = () => { if (!v.videoWidth) return; navigator.vibrate?.(12); $('.view').classList.add('blink'); const c = seenPart(v); stopCam(); look(c); };
+  $('#snap').onclick = () => { if (!v.videoWidth) return; navigator.vibrate?.(12); $('.view').classList.add('blink'); const c = seenPart(v); stopCam(); look(c, spot && [spot.longitude, spot.latitude], false, spot?.accuracy); };
 }
 // В снимок попадает ровно то, что было видно на экране
 function seenPart(v) {
@@ -99,17 +102,21 @@ file.onchange = async () => {
 };
 
 /* Снимок замирает на месте, а кнопка превращается в Сапара: лучи показывают загрузку */
-async function look(canvas, at, own) {
-  const me = ++turn; if (own || !$('#cam')) stage('think'); const cam = $('#cam'); cam.dataset.s = 'think'; canvas.className = own ? 'own' : 'snapped'; $('.pic').replaceChildren(canvas); hint(tt`Смотрю на снимок`);
+async function look(canvas, at, own, acc) {
+  const me = ++turn; last = { canvas, own }; if (own || !$('#cam')) stage('think'); const cam = $('#cam'); cam.dataset.s = 'think'; $('.sheet')?.remove(); canvas.className = own ? 'own' : 'snapped'; $('.pic').style.transform = ''; $('.pic').replaceChildren(canvas); hint(tt`Смотрю на снимок`);
   const snap = $('#snap'); snap.disabled = true; $('#off').focus({ preventScroll: true });
-  const near = at && placeAt(at); if (near) return done(canvas, near.id, tt`По координатам в снимке это`, [], own);
   try {
-    const rays = $$('#snap svg>g:first-child path'); let part = false;
-    await load(v => { if (me !== turn) return; part = v < 1; snap.classList.toggle('part', part); rays.forEach((r, i) => { r.style.opacity = i < v * rays.length ? 1 : .25; }); hint(part ? tt`Загружаю модель, ${Math.round(v * 100)}%` : tt`Смотрю на снимок`); });
-    set('model', true); if (me !== turn) return; snap.classList.remove('part'); hint(tt`Сравниваю с местами гида`);
-    const g = await guess(toCanvas(canvas, 448)); if (me !== turn) return; const ids = g.list.filter(x => x.id !== 'other').map(x => x.id);
-    g.sure ? done(canvas, ids[0], tt`Похоже, это`, ids.slice(1, 3), own) : lost(g.maybe ? ids.slice(0, 3) : [], '', own);
-  } catch (e) { console.error('Распознавание:', e); if (me === turn) lost([], tt`Модель не загрузилась. Проверьте интернет и попробуйте ещё раз.`, own); }
+    const rays = $$('#snap svg>g:first-child path');
+    const g = await whatIs(canvas, at, acc, v => { if (me !== turn) return; if (v >= 1) set('model', true); snap.classList.toggle('part', v < 1); rays.forEach((r, i) => { r.style.opacity = i < v * rays.length ? 1 : .25; }); hint(v < 1 ? tt`Загружаю модель, ${Math.round(v * 100)}%` : v > 1 ? tt`Сравниваю с местами гида` : tt`Смотрю на снимок`); });
+    if (me !== turn) return; snap.classList.remove('part');
+    g.id ? done(canvas, g.id, g.how === 'look' ? tt`Похоже, это` : own ? tt`По координатам в снимке это` : tt`Вы сейчас здесь`, g.list, own) : lost(g.list, g.how === 'far' ? tt`Снимок сделан далеко от мест гида.` : '', own, !at);
+  } catch (e) { console.error('Распознавание:', e); if (me === turn) lost([], tt`Модель не загрузилась. Проверьте интернет и попробуйте ещё раз.`, own, !at); }
+}
+// Снимок уходит в чат к Акылу. Это та же память устройства, в сеть он не отправляется
+function toAkyl(id, list) { set('ask', { img: small(last.canvas), id, list }); location.href = 'ask.html#photo'; }
+async function here(b) {
+  const { canvas, own } = last, me = turn; b.disabled = true; b.textContent = tt`Ищу вас на карте`;
+  try { const c = await where(); if (me === turn) look(canvas, [c.longitude, c.latitude], own, c.accuracy); } catch { if (me === turn) { b.remove(); say(tt`Не вижу, где вы. Разрешите геолокацию в настройках браузера`, 4000); } }
 }
 function sheet(html, own) {
   const cam = $('#cam'), s = document.createElement('div'), can = navigator.mediaDevices?.getUserMedia; hint(''); cam.dataset.s = 'done'; s.className = 'sheet';
@@ -130,11 +137,13 @@ function slide(cam, s) {
   pic.onpointerdown = pic.onpointermove = pic.onpointerup = pic.onpointercancel = pic.onpointerleave = null; pic.onclick = () => to(!low); new ResizeObserver(() => { if (!from) to(low); }).observe(s);
 }
 function done(canvas, id, lead, rest, own) {
-  const p = byId(id), t = toCanvas(canvas, 360); seen(id, 'photo'); set('shots', [{ id, img: t.toDataURL('image/jpeg', .7), t: Date.now() }, ...get('shots', [])].slice(0, 8));
-  sheet(`<div class="who"><i class="sun-m" data-sun="happy"></i><div><p class="mut">${lead}</p><h1 tabindex="-1">${p.name}</h1></div></div><p class="tell">${GUIDE[id].story[0]}</p><div class="btns"><a class="btn pri" href="place.html#${id}">${tt`Открыть место`}</a><a class="btn" href="map.html#${id}">${icon('map', 22)}${tt`На карте`}</a></div>${rest.length ? `<h2>${tt`Не то? Посмотрите похожие`}</h2>${rest.map(x => row(byId(x))).join('')}` : ''}`, own);
+  const p = byId(id); keep(canvas, id);
+  sheet(`<div class="who"><i class="sun-m" data-sun="happy"></i><div><p class="mut">${lead}</p><h1 tabindex="-1">${p.name}</h1></div></div><p class="tell">${GUIDE[id].story[0]}</p><div class="btns"><a class="btn pri" href="place.html#${id}">${tt`Открыть место`}</a><button type="button" class="btn" id="akyl">${tt`Спросить Акыла`}</button></div>${rest.length ? `<h2>${tt`Не то? Посмотрите похожие`}</h2>${rest.map(x => row(byId(x))).join('')}` : ''}`, own);
+  $('#akyl').onclick = () => toAkyl(id, rest);
 }
-function lost(ids, why, own) {
-  sheet(`<div class="who"><i class="sun-m" data-sun="sorry"></i><div><h1 tabindex="-1">${why ? tt`Не получилось` : tt`Не узнал это место`}</h1></div></div><p class="tell">${why || tt`Здание или озеро снимите целиком, при дневном свете. Ущелья и долины похожи друг на друга, их я узнаю только по координатам в снимке.`}</p>${ids.length ? `<h2>${tt`Может быть, это`}</h2>${ids.map(x => row(byId(x))).join('')}` : ''}`, own);
+function lost(ids, why, own, ask) {
+  sheet(`<div class="who"><i class="sun-m" data-sun="${ids.length ? 'idle' : 'sorry'}"></i><div><h1 tabindex="-1">${why ? tt`Не получилось` : ids.length ? tt`Может быть, это` : tt`Не узнал это место`}</h1></div></div>${ids.length ? ids.map(x => row(byId(x))).join('') : `<p class="tell">${why || tt`Здание или озеро снимите целиком, при дневном свете. Или расскажите Акылу, где вы, и он подскажет.`}</p>`}<div class="btns more">${!own && ask ? `<button type="button" class="btn pri" id="here">${icon('loc', 22)}${tt`Уточнить по моему месту`}</button>` : ''}<button type="button" class="btn" id="akyl">${tt`Спросить Акыла`}</button></div>`, own);
+  $('#akyl').onclick = () => toAkyl(null, ids); if ($('#here')) $('#here').onclick = e => here(e.currentTarget);
 }
 addEventListener('pagehide', stopCam); start();
 // Если камера уже разрешена, вкладка «Фото» открывает её сразу, как в Google Объективе
