@@ -18,8 +18,8 @@ const WANT = {
   city: / парк(и|ам|ов) |архитектур|по городу|city walk|шаарды/, bazaar: /базар|рынок|рынк|bazaar|market/, canyon: /каньон|canyon/, food: /кухн|поесть|покушать|блюд|вкусн| еда |кафе|food|cuisine| eat |dishes|тамак/,
   view: /красив|живописн|природ|пейзаж|фотограф|beautiful|scenic|nature|landscape|кооз|табият/, ski: /лыж|сноуборд| ski|snowboard/, odd: /необычн|нетурист|мало (людей|турист)|уедин| тих(о|ое|ие) |unusual|beaten|hidden|quiet|озгочо|адаттан тыш/ };
 const KINDS = { mountain: ['Горы'], lake: ['Озёра', 'Пляжи'], history: ['История', 'Музеи'], city: ['Парки', 'Сцена'], bazaar: ['Базары'], canyon: ['Каньоны'], museum: ['Музеи'], view: ['Горы', 'Озёра', 'Каньоны'], food: ['Базары'] };
-const ODD = ['kajisay', 'saltlake', 'tamgatash', 'bokonbaevo', 'chonkemin', 'boom', 'juuku', 'madygen', 'santash', 'kegety', 'alamedingorge', 'belogorka', 'tokmok'];
-const NEAR = ['alaarcha', 'burana', 'atabeyit', 'chonkemin', 'boom', 'issykata', 'alamedingorge', 'kegety', 'belogorka', 'tokmok'], close = id => byId(id).city || NEAR.includes(id);
+const ODD = ['kajisay', 'saltlake', 'tamgatash', 'bokonbaevo', 'chonkemin', 'boom', 'juuku', 'madygen', 'santash', 'kegety', 'alamedingorge', 'belogorka', 'tokmok', 'koltor', 'chunkurchak'];
+const NEAR = ['alaarcha', 'burana', 'atabeyit', 'chonkemin', 'boom', 'issykata', 'alamedingorge', 'kegety', 'belogorka', 'tokmok', 'koltor', 'chunkurchak'], close = id => byId(id).city || NEAR.includes(id);
 const inTown = () => HOME === 'bishkek' || road(HOME, 'museum').min < 45;
 
 // Что сказано в этой фразе. Поле есть, только если человек его назвал
@@ -104,6 +104,8 @@ const BLOCKS = () => [
   { k: 'iata', t: tt`Горячие источники Иссык-Аты`, ids: ['issykata'], w: ['mountain', 'view', 'odd'], car: true },
   { k: 'tok', t: tt`Бурана и самолёты Токмока`, ids: ['burana', 'tokmok'], w: ['history', 'odd'], car: true },
   { k: 'belo', t: tt`Поход к водопаду Белогорка`, ids: ['belogorka'], w: ['mountain', 'view', 'odd'], car: true },
+  { k: 'kolt', t: tt`Поход к озеру Кёль-Тор`, ids: ['koltor'], w: ['mountain', 'view', 'odd'], car: true },
+  { k: 'chun', t: tt`Чункурчак: мост, водопад и луга`, ids: ['chunkurchak'], w: ['mountain', 'view', 'odd'], car: true },
   { k: 'keg', t: tt`Водопад Кегеты и Бурана`, ids: ['burana', 'kegety'], w: ['mountain', 'view', 'odd', 'history'], car: true },
   { k: 'boom', t: tt`Боомское ущелье`, ids: ['boom'], w: ['canyon', 'view', 'odd'], car: true }];
 const round = ids => { let km = 0, min = 0, a = HOME; for (const x of [...ids, HOME]) { const r = road(a, x); km += r.km; min += r.min; a = x; } return { km, min }; };

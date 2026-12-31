@@ -36,6 +36,8 @@ const TO = {
   alamedingorge: () => ({ b: [taxi('bishkek', 'alamedingorge', tt`Маршрутку до бассейнов в источниках не нашёл. Сразу договоритесь и об обратной дороге.`)] }),
   tokmok: () => ({ b: [{ go: tt`Маршрутка 353 до Токмока`, time: tt`около полутора часов`, at: EAST, tip: tt`Около 100 сомов.` }], back: tt`Когда последняя маршрутка обратно, спросите у водителя сразу.` }),
   belogorka: () => ({ b: [taxi('bishkek', 'belogorka', tt`Маршрутка от Ошского базара идёт только до села Сокулук, оттуда до тропы ещё 23 км. Об обратной дороге договоритесь до выезда.`)] }),
+  koltor: () => ({ b: [taxi('bishkek', 'koltor', tt`До села Кегеты ходит маршрутка 303, но дальше до тропы нужна машина. Об обратной дороге договоритесь до выезда.`)] }),
+  chunkurchak: () => ({ b: [taxi('bishkek', 'chunkurchak', tt`Рейсового транспорта до моста и лыжной базы в источниках не нашёл. Связь в ущелье бывает слабая, об обратной дороге договоритесь заранее.`)] }),
   kegety: () => ({ b: [{ go: tt`Маршрутка 303 до Кегеты`, tip: tt`В расписании 2022 года: 9:30 и 15:30, билет 70 сомов. Сейчас может быть иначе, спросите на Восточном автовокзале. До водопада от села ещё далеко, там нужна машина.` }, taxi('bishkek', 'kegety', tt`О цене и обратной дороге договоритесь до выезда.`)] }),
   tamchy: () => ({ b: [{ ...L.bc, tip: tt`Попросите остановить в Тамчы: село стоит на этой дороге.` }] }),
   issykkul: () => ({ b: [L.bc], k: [L.kc] }),
@@ -66,8 +68,8 @@ export const bus = id => TO[id]?.(), fromKarakol = () => START.as === 'karakol' 
 export const som = s => s.som ? (s.som[1] ? tt`${s.som[0]}–${s.som[1]} сомов` : tt`от ${s.som[0]} сомов`) : '';
 export const side = (t, k = fromKarakol()) => k && t.k ? t.k : t.b;
 export const CHECKED = tt`Сверено 30 декабря 2026 года. Летом цены выше, зимой рейсов меньше: перед выездом переспросите на вокзале.`;
-const SELF = { burana: [['Megan Starr', 'https://www.meganstarr.com/burana-tower/']], tokmok: [['Megan Starr', 'https://www.meganstarr.com/burana-tower/']], belogorka: [['Terra Turista', 'https://terraturista.com/tourplace/vodopad-belogorka/']], atabeyit: [['too.kg', 'https://too.kg/ata-bejit/']] }, TIMES = [['mtd.gov.kg', 'https://mtd.gov.kg/raspisanie-rejsov-avtovokzalov/']];
-const src = id => SELF[id] || (['issykata', 'kegety'].includes(id) ? TIMES : ['alaarcha', 'alamedingorge', 'chonkemin', 'suusamyr'].includes(id) ? [] : SRC);
+const SELF = { chunkurchak: [['ilovekg', 'https://ilovekg.com/routes/chunkurchak/']], burana: [['Megan Starr', 'https://www.meganstarr.com/burana-tower/']], tokmok: [['Megan Starr', 'https://www.meganstarr.com/burana-tower/']], belogorka: [['Terra Turista', 'https://terraturista.com/tourplace/vodopad-belogorka/']], atabeyit: [['too.kg', 'https://too.kg/ata-bejit/']] }, TIMES = [['mtd.gov.kg', 'https://mtd.gov.kg/raspisanie-rejsov-avtovokzalov/']];
+const src = id => SELF[id] || (['issykata', 'kegety', 'koltor'].includes(id) ? TIMES : ['alaarcha', 'alamedingorge', 'chonkemin', 'suusamyr'].includes(id) ? [] : SRC);
 const SRC = [['Destination Karakol', 'https://destinationkarakol.com/plan-your-trip/transportation/'], ['24.kg', 'https://24.kg/obschestvo/380579_tsenyi_vtursezon_naissyik-kule_kak_dobratsya_iskolko_stoit_jile/'], ['KG Nomad', 'https://kgnomad.com/practical/transport/'], ['Asia Mix Travel', 'https://asiamixtravel.com/blog/bishkek-to-issyk-kul-transport']];
 
 export function showBus(el, id) {

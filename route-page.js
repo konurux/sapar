@@ -2,7 +2,7 @@ import { tt } from './i18n.js';
 import { pageMap, maps } from './map-style.js';
 import { PLACES, boundsOf, makePin, declutter, foldCredits } from './places.js';
 import { GUIDE, TRIPS } from './guide.js';
-import { road, needLines, setStart, CITIES } from './roads.js';
+import { road, needLines, setStart, CITIES, gate } from './roads.js';
 import './lines.js';
 import { startDot } from './start.js';
 import { fullMap } from './full.js';
@@ -60,7 +60,7 @@ function draw(fit = true) {
   }
   line(fit); needLines(ids, back).then(ok => ok && line(false));
 }
-const spots = () => [START.at, ...ids.map(id => byId(id).at), ...(back ? [START.at] : [])], ll = ([x, y]) => `${y.toFixed(4)},${x.toFixed(4)}`;
+const spots = () => [START.at, ...ids.map(id => gate(byId(id))), ...(back ? [START.at] : [])], ll = ([x, y]) => `${y.toFixed(4)},${x.toFixed(4)}`;
 const google = () => { const s = spots().map(ll); return 'https://www.google.com/maps/dir/?api=1&travelmode=driving&origin=' + s[0] + '&destination=' + s.at(-1) + (s.length > 2 ? '&waypoints=' + s.slice(1, -1).join('%7C') : ''); };
 const yandex = () => 'https://yandex.ru/maps/?rtt=auto&rtext=' + spots().map(ll).join('~');
 function line(fit) {

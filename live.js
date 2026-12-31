@@ -10,14 +10,14 @@ import { sunTimes, hm } from './sun.js';
 import { hitLake, lake, lakeName, LAKE_ALL } from './lake.js';
 import { STAMP, putStamp, between } from './stamps.js';
 import { later } from './party.js';
-import { needLines } from './roads.js';
+import { needLines, gate } from './roads.js';
 import { ALONG, track } from './along.js';
 import * as Nav from './nav.js';
 
 const auto = /,go$/.test(location.hash); if (auto) history.replaceState(null, '', location.hash.slice(0, -3)); // «Поехали» на карте: сразу в путь
 let t = location.hash.length > 1 ? unpack(location.hash.slice(1)) : draft(); t.ids = t.ids.filter(byId);
 await Promise.race([needLines(t.ids, t.back), new Promise(r => setTimeout(r, auto ? 1500 : 5000))]);
-const free = !t.ids.length, T = free ? null : track(t.ids, t.back), talk = window.speechSynthesis, path = [...t.ids, ...(t.back ? [HOME] : [])], spotOf = id => id === HOME ? START.at : byId(id).at;
+const free = !t.ids.length, T = free ? null : track(t.ids, t.back), talk = window.speechSynthesis, path = [...t.ids, ...(t.back ? [HOME] : [])], spotOf = id => id === HOME ? START.at : gate(byId(id));
 const OWN = PLACES.filter(p => free || t.ids.includes(p.id)), SPOTS = [...ALONG.filter(a => !OWN.some(p => between(a.at, p.at) < 6)), ...OWN.map(p => ({ id: p.id, name: p.name, at: p.at, r: Math.max(STAMP[p.id][3], 2.5), text: GUIDE[p.id].story.slice(0, 2), place: true }))];
 let maplibregl, map, me, lock, watch = null, frame = null, run = 0, driving = false, voice = get('voice', true);
 let N, pos, rest, told, heard = new Set(), miss, wrong, asking, askedAt, failed, arrived, follow, held = 0, queue = 0, cam, aim, fix, from, shown = '';
