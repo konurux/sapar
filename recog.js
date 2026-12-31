@@ -30,12 +30,12 @@ export function rank(v, set) {
   return Object.entries(by).map(([id, a]) => { a.sort((x, y) => y - x); return { id, score: (a[0] + (a[1] ?? a[0])) / 2 }; }).sort((a, b) => b.score - a.score);
 }
 // Решение. Уверенный ответ даём, только когда сошлись похожесть и обученные веса (set.lin). ok(id): возможно ли это место отсюда.
-// Места с одним-двумя образцами в весах не участвуют: их можно предложить, но не утверждать
+// Места, где образцов мало (их нет в весах) или которые легко спутать (set.soft), можно предложить, но не утверждать
 export function decide(v, set, ok = () => true) {
   const like = rank(v, set), raw = Object.fromEntries(like.map(x => [x.id, x.score])), { ids, w, k, b } = set.lin;
   const sum = ids.map((id, c) => { let s = 0; for (let i = 0; i < set.dim; i++) s += v[i] * w[c * set.dim + i]; return { id, score: s * k[c] + b[c] + raw[id] }; }).filter(x => x.id === 'other' || ok(x.id)).sort((a, b) => b.score - a.score), [one, two] = sum;
   const list = like.filter(x => x.id !== 'other' && ok(x.id) && x.score >= set.maybe).map(x => x.id), rival = like.find(x => !ids.includes(x.id) && ok(x.id));
-  const sure = one.id !== 'other' && one.score >= set.pass[0] && (!two || one.score - two.score >= set.pass[1]) && !(rival?.score > raw[one.id]);
+  const sure = one.id !== 'other' && !set.soft?.includes(one.id) && one.score >= set.pass[0] && (!two || one.score - two.score >= set.pass[1]) && !(rival?.score > raw[one.id]);
   return { sure, list: sure ? [one.id, ...list.filter(x => x !== one.id)] : list };
 }
 const bytes = s => Int8Array.from(atob(s), c => c.charCodeAt(0)), KM = 45; // дальше 45 км место в кадр не попадёт
