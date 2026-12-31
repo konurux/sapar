@@ -78,6 +78,7 @@ async function facts(q, ctx, box, log) {
   const late = new Promise(r => setTimeout(r, 3000)), a = await Promise.race([answer(q, { place: ctx.place }).catch(() => null), late]), ids = findPlaces(q).slice(0, 2);
   if (a && !a.plan && !a.dunno) { box.calls = a.calls; box.link = a.link; box.credit = a.credit; }
   const s = plain(q), more = {};
+  if (a?.shores) { box.cold = a.cold; more.lake_shores = 'North: Чолпон-Ата. East: Каракол. South: Каджи-Сай. West: Балыкчы. guide_answer has the forecast for all four: compare them, always name the warmest and the coldest, and call each shore only as written here. The forecast is for the day named in guide_answer, not for this minute'; }
   if (/кафе|ресторан|поесть|покушать|кухн|еда |столов|тамак|ашкана|жеп |eat|food|restaurant|cafe/.test(s)) { const f = await Promise.race([answer('местная кухня').catch(() => null), late]); more.food_all_we_know = (f?.say.join(' ') || '') + ' No other cafes are in the guide: for more, the person opens the map and taps «Поесть».'; box.link = [tt`Что рядом`, 'map.html']; }
   if (/ночев|ночлег|переноч|жиль|гостиниц|отел|хостел|остановит|где жить|конок|мейманкана|түнө|туно|жатак|hotel|hostel|sleep|stay/.test(s)) { const trip = log.findLast(m => m.plan)?.plan.list.flatMap(d => d.ids).map(byId).find(x => x && stayIn(x).town), p = byId(ids[0]) || trip || byId(ctx.place) || byId('bazaar'), i = p && stayIn(p); more.lodging_all_we_know = { near: p?.name, usual_price: i?.price || 'unknown', houses: i?.town ? beds(i.town) : [], note: 'No other houses or prices are in the guide. Prices are from their sites, summer is higher.' }; if (i?.town) box.link = [tt`Открыть жильё`, 'tools.html#stay=' + i.town]; }
   if (LANG === 'ky' && !ids.length) more.names_in_kyrgyz_use_exactly = PLACES.filter(p => p.city).map(p => p.name);
@@ -122,6 +123,7 @@ export async function live(q, log, ctx) {
       const last = say.length - 1, cut = say[last].replace(/(^|[.!?…]\s+)[^.!?…]*(сколько\s+(у вас )?дн|какой срок|канча күн|how many days|how long)[^.!?…]*\?\s*$/i, '$1').trim();
       if (h.days || box.plan) { if (cut) say[last] = cut; else if (last) say.pop(); }
       say.forEach((x, k) => { say[k] = x.replace(/([Яя]) бы (?:вам )?(?:по)?советовала?(?= )/g, (_, c) => c === 'Я' ? 'Советую' : 'советую'); });
+      if (box.cold && !say.join(' ').toLowerCase().includes(box.cold.name.toLowerCase().slice(0, 6))) say.push(box.cold.say);
       const odd = strange(say.join('\n'), messages.filter(m => !bad.has(m)));
       if (odd.length) {
         if (again) throw Error('made up: ' + odd.join(', ')); again = true;

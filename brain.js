@@ -89,7 +89,7 @@ export async function answer(text, ctx = {}) {
 
   // Озеро большое: про погоду на нём отвечаем сразу по четырём берегам
   if ((id === 'issykkul' || (!p && has(/ берег/))) && !has(/взять|надеть|одеть|вода |воды /) && (has(/погод|температур|ветер|ветрен|дожд/) || has(/(сегодня|завтра|сейчас) .*(лучше|теплее|тише|солнечн|поехать|ехать)|(где|какой|каком|какои) .*(теплее|тише|солнечн|сух)|(лучше|теплее|тише|поехать) .*(сегодня|завтра|сейчас)/))) {
-    const r = await shoreSay(has(/завтра/)); return out(r.say, { credit: tt`Погода: MET Norway`, cards: r.best ? [r.best] : ['cholpon', 'kajisay'], chips: [tt`Где искупаться на Иссык-Куле?`, tt`Как добраться до Каракола?`] });
+    const r = await shoreSay(has(/завтра/)); return out(r.say, { shores: true, cold: r.cold, credit: tt`Погода: MET Norway`, cards: r.best ? [r.best] : ['cholpon', 'kajisay'], chips: [tt`Где искупаться на Иссык-Куле?`, tt`Как добраться до Каракола?`] });
   }
   if (has(/погод|температур|холодно|жарко|градус|дожд|снег(?!и)/) && !has(/взять|надеть|одеть/)) {
     const at = p || { name: tt`Бишкек`, at: [74.6038, 42.8766] }, w = await weather(at.at, p ? GUIDE[id].alt : 770);

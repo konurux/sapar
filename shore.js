@@ -33,5 +33,7 @@ export function fillShores(box) {
 // Для Акыла: день из вопроса, иначе ближайший
 export async function shoreSay(tomorrow) {
   const list = await shores(), days = dayList(), d = tomorrow ? days.find(x => x.n === 1) : days[0], v = verdict(list, d.key);
-  return { best: v.best, say: [`${d.name}. ${v.text}`, v.l.map(s => tt`${s.name}: ${deg(s.d.max)}, ${s.d.sky}, ветер до ${Math.round(s.d.wind)} м/с`).join('; ') + '.'] };
+  // Сторону света называем у каждого города, а самый холодный берег отдельно: иначе Акыл додумывает сам
+  const l = [...v.l].sort((a, b) => b.d.max - a.d.max), low = l.at(-1), gap = l.length > 1 ? Math.round(l[0].d.max) - Math.round(low.d.max) : 0, cold = gap >= 4 ? { name: low.name, say: tt`Холоднее всего: ${low.name}, ${deg(low.d.max)}.` } : null;
+  return { best: v.best, cold, say: [`${d.name}. ${v.text}${cold ? ' ' + cold.say : ''}`, l.map(s => tt`${`${s.side}, ${s.name}`}: ${deg(s.d.max)}, ${s.d.sky}, ветер до ${Math.round(s.d.wind)} м/с`).join('; ') + '.'] };
 }
