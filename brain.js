@@ -8,7 +8,7 @@ import { PLACES, CATS, areaOf } from './places.js';
 import { GUIDE, TRIPS } from './guide.js';
 import { SWIM, WATER } from './swim.js';
 import { PRICE, priceSay } from './price.js';
-import { eatSay, eatLake, FISH } from './eat.js';
+import { eatSay, eatLake, FISH, hillSay, hillNamed, hillOne } from './eat.js';
 import { road } from './roads.js';
 import { byId, nameOf, full, tours, best, pack, days, hours, kms, isWinter, HOME, START } from './trip.js';
 import { cost, num } from './cost.js';
@@ -59,6 +59,9 @@ export async function answer(text, ctx = {}) {
 
   if (has(SOS)) return out([tt`Если нужна помощь прямо сейчас, звоните 112. Это бесплатно с любого телефона.`, tt`Отдельно: 101 пожарные, 102 милиция, 103 скорая.`], { calls: ['112', '103'] });
   const ask = plain(own), chat = small(ask, p); if (chat) { const { start, ...m } = chat; return out(m.say, { ...m, t: start ? { days: 0, want: start, ids: [], drop: [], not: [] } : undefined }); }
+  // Кафе в предгорьях: рядом с Ала-Арчой, Ата-Бейитом и Аламедином, или просто «форель» и «кафе в горах»
+  { const c = hillNamed(s); if (c) return out(hillOne(c), { cards: [], link: [tt`Все кафе в предгорьях`, 'places.html#hills'] }); }
+  if (has(/поесть|покушать|кафе|ресторан|поужин|пообед|форел|trout| eat |lunch|dinner|restaurant|cafe|тамактан|тамак ич/) && !has(/ дн(я|ей|и) | на один день| маршрут | план|поездк|рыбалк|ловить|поймать|иссык|озер|issyk|karakol|ысык|lake|каракол|чолпон|бостери|ананьев/) && (['alaarcha', 'atabeyit', 'alamedingorge'].includes(id) || ((!p || id === 'bishkek') && has(/форел|trout| гор(ах|ы) |предгор|кашка ?су|foothill|mountains/)))) return out(hillSay(id), { cards: [], link: [tt`Все кафе в предгорьях`, 'places.html#hills'] });
   if (ctx.t?.seen?.length && / (сохрани|запомни|save|сакта)\S* /.test(ask) && !/сохраненн|сохранил/.test(ask)) { set('saved', [...new Set([...get('saved', []), ...ctx.t.seen])]); return out(tt`Сохранил все места плана. Они лежат во вкладке «Моё».`, { mood: 'happy', link: [tt`Открыть сохранённое`, 'me.html#saved'] }); }
   const plan = talk(ask, findPlaces, ctx.t); if (plan) return out([], { ...plan, extra: undefined, say: [plan.say[0], plan.extra, ...plan.say.slice(1)].filter(Boolean) });
   if (has(/по ?к[иы]р?гы[зс]|кыргызск\S+ (слов|фраз|язык)|разговорник|как (сказать|будет|спросить|поздороваться|поблагодарить)/)) {

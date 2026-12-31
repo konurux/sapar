@@ -2,6 +2,7 @@
 // Адрес сервера. Если стереть, Акыл отвечает сам, без модели. Ключей здесь нет и быть не должно.
 const SERVER = 'https://akyl.sapar-kg.workers.dev/';
 import { WARM, warmNear, warmSay } from './warm.js';
+import { HILLS, hillNamed } from './eat.js';
 import { SKI, SKI_WORD, skiSay } from './ski.js';
 import { LANG, tt } from './i18n.js';
 import { answer, plain, findPlaces } from './brain.js';
@@ -86,7 +87,7 @@ async function facts(q, ctx, box, log) {
   if (/источник|бассейн|погре|термал|теплы\S* ключ|булак|hot |spring|pool|thermal/.test(s)) more.hot_pools_near_bishkek = WARM.filter(w => w.chuy).map(w => warmSay(w));
   // Без списка пляжей модель советует берега, о которых в гиде ничего нет
   if (/купа|пляж|green ?city|грин ?сити|beach|swim|сууга|жээк\S* эс/.test(s)) more.beaches_all_we_know = { list: Object.entries(SWIM).map(([id, w]) => `${nameOf(id)}: ${w[1]}; ${tt`Вход`}: ${w[2]}; ${w[3]}; ${w[4]}`), note: 'These beaches ARE in the guide. Green City is the beach of Балыкчы: if asked why it is missing, say that it is in the guide, on the page of Балыкчы. Recommend only beaches from this list, and say only what is written here about entry, sand and depth. Never call a beach private or public on your own' };
-  if (/кафе|ресторан|поесть|покушать|кухн|еда |столов|тамак|ашкана|жеп |eat|food|restaurant|cafe/.test(s)) { const f = await Promise.race([answer('местная кухня').catch(() => null), late]); more.food_all_we_know = (f?.say.join(' ') || '') + ' No other cafes are in the guide: for more, the person opens the map and taps «Поесть».'; box.link = [tt`Что рядом`, 'map.html']; }
+  if (hillNamed(s) || /кафе|ресторан|форел|trout|поесть|покушать|кухн|еда |столов|тамак|ашкана|жеп |eat|food|restaurant|cafe/.test(s)) { const f = await Promise.race([answer('местная кухня').catch(() => null), late]); more.food_all_we_know = (f?.say.join(' ') || '') + ' ' + HILLS.map(c => `${c.name}: ${c.km} km from Bishkek, ${c.side === 'ala' ? 'on the way to Ала-Арча and Ата-Бейит' : 'on the way to Ущелье Аламедин'}, ${c.open}, average bill ${c.som} som. ${c.more}.`).join(' ') + ' No other cafes are in the guide: for more, the person opens the map and taps «Поесть».'; box.link = [tt`Что рядом`, 'map.html']; }
   if (/ночев|ночлег|переноч|жиль|гостиниц|отел|хостел|остановит|где жить|конок|мейманкана|түнө|туно|жатак|hotel|hostel|sleep|stay/.test(s)) { const trip = log.findLast(m => m.plan)?.plan.list.flatMap(d => d.ids).map(byId).find(x => x && stayIn(x).town), p = byId(ids[0]) || trip || byId(ctx.place) || byId('bazaar'), i = p && stayIn(p); more.lodging_all_we_know = { near: p?.name, usual_price: i?.price || 'unknown', houses: i?.town ? beds(i.town) : [], note: 'No other houses or prices are in the guide. Prices are from their sites, summer is higher.' }; if (i?.town) box.link = [tt`Открыть жильё`, 'tools.html#stay=' + i.town]; }
   if (LANG === 'ky' && !ids.length) more.names_in_kyrgyz_use_exactly = PLACES.filter(p => p.city).map(p => p.name);
   return { guide_answer: a && !a.plan && !a.dunno && !a.t ? a.say.join(' ').slice(0, 1200) : undefined, opening_hours_of_viewing_place: !ids.length && byId(ctx.place) ? open(ctx.place) : undefined, places: ids.length ? ids.map(id => { const { story, wear, near, ...rest } = about(id); return ids.length > 1 ? rest : { ...rest, story }; }) : undefined, ...more };
