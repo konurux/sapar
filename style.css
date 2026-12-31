@@ -138,6 +138,8 @@ main.full{grid-template:minmax(0,1fr)/minmax(0,1fr)}main.full #panel{display:non
  .grow,#tools,#stage .maplibregl-ctrl-bottom-right,#stage .maplibregl-ctrl-bottom-left,main:has(>#stage)~#nur{translate:0 calc(-1*var(--sh));transition:translate .35s var(--out)}
  .drag :is(#panel,.grow,#tools,#nur,.maplibregl-ctrl-bottom-right,.maplibregl-ctrl-bottom-left){transition:none!important}
  #stage>.grow:not(#loc,#north){display:none}#loc{bottom:52px}#north{bottom:168px}#top{bottom:110px}
- main:has(>#stage)~#nur{bottom:14px}
 }
 #north{perspective:200px}#north .n{fill:#D8374F}#north .s{fill:var(--mut);opacity:.55}
+
+/* На телефоне у карты одно солнце: Акыл. Выход на главную просто стрелкой */
+@media(max-width:799px){#logo i{display:none}#logo{width:46px;padding:0;justify-content:center}#logo>svg{width:24px;height:24px;color:var(--ink)}}

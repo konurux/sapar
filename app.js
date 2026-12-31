@@ -25,7 +25,7 @@ let sayT; function say(t, n = 2600) { clearTimeout(sayT); $('#say').textContent 
 function show(id) { mode = id; $('#poi').hidden = !map || (id !== 'list' && id !== 'near'); $('#map').classList.toggle('nearing', id === 'near'); if (id !== 'near') { near?.close(); for (const x of $('#poi').children) x.removeAttribute('aria-pressed'); } for (const k of ['list', 'place', 'trip', 'near']) $('#' + k).hidden = k !== id; $('#panel').scrollTop = 0; sheet(id === 'list' && !keep, true); }
 function mark(id) { for (const k in pins) { const c = pins[k].classList; c.toggle('on', k === id); c.toggle('dim', !!id && k !== id); pins[k].parentNode.style.zIndex = k === id ? 50 : 1; } chosen = id; tidy(); }
 let full;
-// Нижняя шторка на телефоне: --sh говорит, сколько её видно, за ней едут кнопки карты и Нур
+// Нижняя шторка на телефоне: --sh говорит, сколько её видно, за ней едут кнопки карты и Акыл
 const NARROW = matchMedia('(max-width:799px)'), LOW = 84, root = document.documentElement, sheetEl = $('#panel'), hand = $('#hand');
 let low = true, keep = false, sh = 0, g = null; // keep: человек сам открыл список и ждёт его открытым
 const floor = () => LOW + (parseFloat(getComputedStyle(sheetEl).paddingBottom) || 0) - 12;

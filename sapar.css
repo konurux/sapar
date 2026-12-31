@@ -27,22 +27,29 @@ html{-webkit-tap-highlight-color:transparent}:is(button,a.btn,a.main,a.soft,.dot
 .pin.under{visibility:hidden;pointer-events:none}
 .pin.capital img{width:66px;height:66px;border-color:var(--ac);border-radius:50%}.pin.capital>span::after{border-top-color:var(--ac)}
 .pin.capital b{opacity:1;background:var(--ac);color:#fff;font-size:14px}.pin.capital i{position:absolute;right:-6px;top:-6px;min-width:26px;height:26px;padding:0 6px;border-radius:13px;background:#FFC93C;color:#17212B;font:600 14px/26px 'Golos Text',system-ui,sans-serif;text-align:center}
-/* Нур: круглая кнопка помощника */
-#nur{position:fixed;z-index:3;right:calc(8px + env(safe-area-inset-right));bottom:calc(76px + env(safe-area-inset-bottom));width:78px;height:78px;border-radius:50%;filter:drop-shadow(0 0 1.5px rgba(13,32,73,.6)) drop-shadow(0 4px 7px rgba(13,32,73,.38));transition:transform .3s var(--out),opacity .2s}
-#nur svg{display:block;width:100%;height:100%}#nur:active{transform:scale(.92)}#nur:focus-visible{outline:3px solid #6FA3FF;outline-offset:4px}
-#nurhi{position:fixed;z-index:3;right:calc(86px + env(safe-area-inset-right));bottom:calc(90px + env(safe-area-inset-bottom));max-width:220px;padding:10px 14px;border-radius:12px 12px 2px 12px;background:var(--ink);color:var(--bg);font-size:15px;line-height:1.3;text-align:left;animation:nurhi .4s var(--out)}@keyframes nurhi{from{opacity:0;transform:translateX(12px)}}
-body:is(.shooting,:has(.drive),:has(dialog[open]),:has(#splash:not(.off))) :is(#nur,#nurhi){opacity:0;visibility:hidden}
-@media(min-width:860px){#nur{right:20px;bottom:20px;width:88px;height:88px}#nurhi{right:112px;bottom:40px}}
-@media(max-width:799px){main:has(>#stage)~#nur{right:auto;left:14px;bottom:calc(286px + env(safe-area-inset-bottom))}}
-@media(max-width:859px){body:has(>#nur){padding-bottom:calc(152px + env(safe-area-inset-bottom))}body:has(>#nur):has(#stage){padding-bottom:0}}
-@media(min-width:860px){body:has(#mapbox,#rmap,#stage)>#nur{bottom:124px}body:has(#mapbox)>#nurhi{bottom:134px}}
 /* маленькие солнца не крутятся всё время: это заметно грузит телефон */
-:is(#logo,.sun-s,#nur) [style*="sR "],#nur [style*="sL "]{animation:none!important}#nur svg>g:first-of-type{transition:transform .9s var(--out)}#nur:is(:hover,:active) svg>g:first-of-type{transform:rotate(36deg)}
+:is(#logo,.sun-s,#nur,.akyl,.by,#bar) [style*="sR "]{animation:none!important}
 
 /* «Вы здесь» на любой карте */
 .here{position:relative;width:22px;height:22px;pointer-events:none}.here i{position:absolute;inset:0;border-radius:50%;background:#2447B2;border:4px solid #fff;box-shadow:0 1px 6px rgba(13,32,73,.5)}.here i::before{content:'';position:absolute;inset:-4px;border-radius:50%;background:#2447B2;z-index:-1;animation:here 2.4s ease-out infinite}
 .here b{position:absolute;left:50%;top:26px;transform:translateX(-50%);padding:4px 9px;border-radius:9px;background:#2447B2;color:#fff;font:600 13px/1.2 'Golos Text',system-ui,sans-serif;white-space:nowrap}
 @keyframes here{from{transform:scale(1);opacity:.45}to{transform:scale(3.2);opacity:0}}@media(prefers-reduced-motion:reduce){.here i::before{animation:none;opacity:0}}
-body:not(:has(.gobar))>#nur.away:not(:focus-visible){transform:translateY(calc(100% + 90px));opacity:0;pointer-events:none}
-@media(max-width:859px){#nur{width:52px;height:52px}#nurhi{right:calc(66px + env(safe-area-inset-right));bottom:calc(84px + env(safe-area-inset-bottom))}body:has(>#nur){padding-bottom:calc(92px + env(safe-area-inset-bottom))}body:has(.gobar)>#nur{bottom:calc(74px + env(safe-area-inset-bottom));right:calc(12px + env(safe-area-inset-right));transform:none;opacity:1;pointer-events:auto}}
-@media(prefers-reduced-motion:reduce){#nur{transition:none}}
+
+/* Акыл: солнце с именем. Имя видно всегда, иначе солнце принимают за украшение */
+#nur{position:fixed;z-index:3;text-decoration:none;right:calc(10px + env(safe-area-inset-right));bottom:calc(84px + env(safe-area-inset-bottom));width:62px;transition:transform .45s var(--out),opacity .25s}
+#nur i{display:block;height:62px;filter:drop-shadow(0 0 1.5px rgba(13,32,73,.6)) drop-shadow(0 4px 7px rgba(13,32,73,.38))}#nur svg{display:block;width:100%;height:100%}
+#nur b{position:relative;display:block;width:max-content;margin:-10px auto 0;left:50%;translate:-50% 0;margin-left:0;padding:3px 10px 4px;border-radius:12px;background:#1A4CB5;box-shadow:0 0 0 2px #fff;color:#fff;font-size:14px;font-weight:700;line-height:1.2;transition:opacity .2s}
+#nur:active{transform:scale(.94)}#nur:focus-visible{outline:3px solid #6FA3FF;outline-offset:4px;border-radius:18px}
+#nur.away:not(:focus-visible){transform:translateX(38px) rotate(-16deg)}#nur.away:not(:focus-visible) b{opacity:0}
+#nur.off,body:is(.shooting,:has(.drive),:has(dialog[open]),:has(#splash:not(.off))) :is(#nur,#nurhi){opacity:0;visibility:hidden}
+#nurhi{position:fixed;z-index:3;right:calc(14px + env(safe-area-inset-right));bottom:calc(176px + env(safe-area-inset-bottom));max-width:230px;padding:12px 16px;border-radius:18px 18px 4px 18px;background:var(--ink);color:var(--bg);font-size:16px;font-weight:600;line-height:1.3;text-decoration:none;transform-origin:100% 100%;animation:nurhi .45s var(--out)}@keyframes nurhi{from{opacity:0;transform:scale(.6)}}
+#nur svg>g:first-of-type,.akyl svg>g:first-of-type{transition:transform .9s var(--out)}:is(#nur,.akyl):is(:hover,:active) svg>g:first-of-type{transform:rotate(36deg)}
+.jump>i{animation:jump 1.1s var(--out)}.jump>i svg>g:first-of-type{animation:turn 1.1s var(--out)!important}
+@keyframes jump{0%,100%{transform:none}18%{transform:scale(1.08,.88) translateY(4px)}42%{transform:translateY(-14px) rotate(-8deg)}62%{transform:translateY(0) rotate(6deg)}78%{transform:translateY(-4px)}}@keyframes turn{to{transform:rotate(72deg)}}
+@media(max-width:859px){body:has(>#nur){padding-bottom:calc(112px + env(safe-area-inset-bottom))}body:has(>#nur):has(#stage){padding-bottom:0}}
+@media(max-width:799px){main:has(>#stage)~:is(#nur,#nurhi){right:auto;left:14px}main:has(>#stage)~#nur{bottom:44px}main:has(>#stage)~#nurhi{bottom:138px;translate:0 calc(-1*var(--sh));border-radius:18px 18px 18px 4px;transform-origin:0 100%}}
+@media(min-width:860px){#nur{right:22px;bottom:22px;width:84px}#nur i{height:84px}#nur b{font-size:15px}#nurhi{right:26px;bottom:136px}body:has(#mapbox,#rmap,#stage)>#nur{bottom:124px}body:has(#mapbox,#rmap,#stage)>#nurhi{bottom:238px}}
+@media(prefers-reduced-motion:reduce){#nur,#nurhi{transition:none;animation:none}}
+
+/* Строка Акыла на главной */
+.akyl{display:flex;align-items:center;gap:12px;min-height:76px;padding:10px 16px 10px 10px;border-radius:22px;background:var(--ac);color:var(--acink)}.akyl i{flex:none;width:78px;height:78px;margin:-20px 0 -6px}.akyl i svg{width:100%;height:100%}.akyl span{flex:1;min-width:0}.akyl b{display:block;font:800 21px/1.15 var(--head);letter-spacing:-.02em}.akyl small{display:block;margin-top:3px;font-size:15px;line-height:1.3}.akyl>svg{flex:none}

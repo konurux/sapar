@@ -31,20 +31,20 @@ let whole = false, fresh = [], spot = []; // spot: станции, возле к
 function draw() {
   const w = way(), l = lake(), S = sunTimes([77.0665, 42.6417]), now = STOPS.find(x => spot.includes(x.id));
   main.innerHTML = `<div class="top"><a class="ib" href="pass.html" aria-label="${tt`Назад`}">${icon('back')}</a><h1>${tt`Вокруг Иссык-Куля`}</h1></div>
-  <div id="board">${lakeMap(w, now || next(), true)}<button type="button" id="whole" aria-pressed="${whole}">${whole ? tt`К Нуру` : tt`Весь круг`}</button><small>© OpenStreetMap</small></div>
+  <div id="board">${lakeMap(w, now || next(), true)}<button type="button" id="whole" aria-pressed="${whole}">${whole ? tt`К Акылу` : tt`Весь круг`}</button><small>© OpenStreetMap</small></div>
   <div class="leaf"><section class="nowat">${now ? `<i class="coin">${findSvg(now.id, w.gold[now.id] ? 2 : .5)}</i><div><small>${tt`Вы на станции`}</small><h2>${now.name}</h2><p>${tt`Игра открыта: ${now.game}`}</p></div><button type="button" class="btn pri" data-go="${now.id}">${tt`Играть`}</button>${w.gold[now.id] ? '' : hereBtn('')}`
     : `<i class="coin">${findSvg(next().id, w.golds === STOPS.length ? 2 : .5)}</i><div><small>${tt`Станций: ${w.golds} из ${STOPS.length}`}</small><h2>${w.golds === STOPS.length ? tt`Круг замкнут!` : tt`Круг по озеру, ${LEGS.reduce((a, l) => a + l[1], 0)} км`}</h2><p>${tt`На каждой станции вас ждёт сюрприз.`}</p></div>${w.golds === STOPS.length ? '' : `<a class="btn pri" href="route.html#balykchy,tamchy,cholpon,semenov,karakol,jetioguz,barskoon,skazka,bokonbaevo,saltlake">${icon('route', 22)}${tt`Спланировать круг`}</a>${hereBtn('')}`}`}</section>
   <section class="lake lv-${l.level.key}" id="stamp"><h2>${tt`Главный штамп`}</h2>${grandSvg(fresh)}<p class="lvl"><b>${tt`${l.n} из ${LAKE_ALL}`}</b>${l.n ? lakeText() : tt`Ещё не начат`}</p>
   <ol class="lv">${LEVELS.slice(1).map(v => `<li class="${l.n >= v.n ? 'on' : ''}"><i style="background:linear-gradient(135deg,${v.disc})"></i><b>${v.n}</b><span>${v.name.split(',')[0]}</span></li>`).join('')}</ol>
   <ul>${[['dawn', tt`Рассвет у озера`, tt`Сегодня в ${hm(S.rise)}. Отметьтесь за 40 минут до него или не позже чем через 40 минут после`], ['dusk', tt`Закат у озера`, tt`Сегодня в ${hm(S.set)}. Отметьтесь за 40 минут до него или не позже чем через 40 минут после`]].map(([id, n, t]) => `<li><i class="coin">${findSvg(id, l.got[id] ? 2 : 0)}</i><span><b>${n}</b><span>${l.got[id] ? tt`Отмечено ${dateOf(l.got[id])}` : t}</span></span></li>`).join('')}</ul></section>
   ${[...new Set(STOPS.map(s => s.side))].map(side => `<section class="side"><h2>${side}</h2><ol>${STOPS.filter(s => s.side === side).map(s => { const g = w.gold[s.id], on = spot.includes(s.id); return `<li class="${g ? 'on' : on ? 'now' : ''}"><button type="button" data-go="${s.id}"><i class="coin">${findSvg(s.id, g ? 2 : on ? .5 : 0)}</i><span><b>${s.name}</b>${g || on ? `<span>${g ? tt`Золото, ${dateOf(g)}` : tt`Вы здесь`}</span>` : ''}</span>${icon('fwd', 18)}</button><em>${s.i < 13 ? tt`${s.km} км` : tt`${s.km} км до Балыкчы`}</em></li>`; }).join('')}</ol></section>`).join('')}</div>`;
-  suns(); token(); look(); $('#whole').onclick = () => { whole = !whole; $('#whole').textContent = whole ? tt`К Нуру` : tt`Весь круг`; $('#whole').setAttribute('aria-pressed', whole); glide(); };
+  suns(); token(); look(); $('#whole').onclick = () => { whole = !whole; $('#whole').textContent = whole ? tt`К Акылу` : tt`Весь круг`; $('#whole').setAttribute('aria-pressed', whole); glide(); };
   if ($('#here')) $('#here').onclick = here;
 }
 const next = () => STOPS.find(s => !way().gold[s.id]) || STOPS[0], hereBtn = c => `<button type="button" class="btn ${c}" id="here">${icon('loc', 22)}<span>${tt`Я на месте`}</span></button>`;
 main.addEventListener('click', e => { const b = e.target.closest('[data-go],[data-s]'), s = b && STOPS.find(x => x.id === (b.dataset.go || b.dataset.s)); if (s) intro(s); });
 
-/* Карта: камера и Нур */
+/* Карта: камера и Акыл */
 let view, pos;
 const map = () => $('#board .lk'), size = () => { const r = $('#board').getBoundingClientRect(); return r.height / r.width; };
 function frame() { const k = size(); if (whole) { const w = Math.max(1000, 576 / k); return [500 - w / 2, 288 - w * k / 2, w]; } const w = Math.min(1000, 470 + Math.max(0, innerWidth - 390) * .9); return [Math.max(0, Math.min(1000 - w, pos[0] - w / 2)), Math.max(-30, Math.min(606 - w * k, pos[1] - w * k * .5)), w]; }
@@ -60,7 +60,7 @@ box.addEventListener('close', () => { stop?.(); stop = null; }); box.addEventLis
 const sheet = (html, cls = '') => { stop?.(); stop = null; box.className = cls; box.innerHTML = `<button type="button" class="ib shut" data-shut aria-label="${tt`Закрыть`}">${icon('x')}</button>${html}`; suns(box); if (!box.open) box.showModal(); box.scrollTop = 0; };
 function intro(s) {
   const w = way(), n = w.star[s.id], g = w.gold[s.id], on = spot.includes(s.id);
-  sheet(`<div class="st"><i class="coin big">${findSvg(s.id, g ? 2 : on ? .5 : 0)}</i><small>${tt`Станция ${s.i + 1} из ${STOPS.length}`}</small><h2 tabindex="-1" autofocus>${s.name}</h2>${on && n ? stars(n) : ''}<p>${TOLD[s.id][0]}</p><p class="tip"><b>${tt`Совет Нура`}</b>${TOLD[s.id][1]}</p>${on ? `<button type="button" class="btn pri" id="run">${n ? tt`Сыграть ещё раз` : tt`Играть`}</button>` : `<p class="mut">${tt`Сюрприз этой станции откроется, когда вы приедете.`}</p>`}${s.place ? `<a class="btn" href="place.html#${s.place}">${tt`Открыть место`}</a>` : ''}</div>`);
+  sheet(`<div class="st"><i class="coin big">${findSvg(s.id, g ? 2 : on ? .5 : 0)}</i><small>${tt`Станция ${s.i + 1} из ${STOPS.length}`}</small><h2 tabindex="-1" autofocus>${s.name}</h2>${on && n ? stars(n) : ''}<p>${TOLD[s.id][0]}</p><p class="tip"><b>${tt`Совет Акыла`}</b>${TOLD[s.id][1]}</p>${on ? `<button type="button" class="btn pri" id="run">${n ? tt`Сыграть ещё раз` : tt`Играть`}</button>` : `<p class="mut">${tt`Сюрприз этой станции откроется, когда вы приедете.`}</p>`}${s.place ? `<a class="btn" href="place.html#${s.place}">${tt`Открыть место`}</a>` : ''}</div>`);
   if (on) $('#run').onclick = () => run(s);
 }
 function run(s) {

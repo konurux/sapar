@@ -77,7 +77,7 @@ const word = (how, W, more, line) => ({ how, start(f, x) {
 } });
 
 /* Список покупок: запомнить пять вещей и найти их на прилавке */
-const shop = { how: tt`Нур просит купить пять вещей. Запомните список, потом соберите сумку.`, start(f, x) {
+const shop = { how: tt`Акыл просит купить пять вещей. Запомните список, потом соберите сумку.`, start(f, x) {
   const all = mix([tt`Курт`, tt`Лепёшка`, tt`Курага`, tt`Мёд`, tt`Орехи`, tt`Специи`, tt`Изюм`, tt`Чай`, tt`Войлок`, tt`Калпак`]), list = all.slice(0, 5); let n = 0, miss = 0, t; f.className = 'shop';
   f.innerHTML = `<ol>${list.map(a => `<li>${a}</li>`).join('')}</ol><button type="button" class="btn pri">${tt`Запомнил, к прилавку`}</button>`;
   const go = () => { clearTimeout(t); f.innerHTML = `<div>${mix(all).map(a => `<button type="button">${a}</button>`).join('')}</div>`; x.note(tt`Что было в списке?`);

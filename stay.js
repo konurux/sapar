@@ -49,6 +49,7 @@ const usual = k => `${range(k) ? `<p class="usual"><span>${tt`Обычно зд�
 const list = k => `${usual(k)}<ul class="stays">${STAY[k].map(card).join('')}</ul>`;
 
 // Есть ли что показать и обычная цена коротко: для ночёвки в плане
+export const beds = k => (STAY[k] || []).map(h => ({ name: h[0], phone: '+' + h[3], price_from_som: h[6] || 'unknown' }));
 export const stayIn = p => { const k = townOf(p); return { town: STAY[k] ? k : '', price: k ? range(k) : '' }; };
 
 // Страница посёлка: открывается из ночёвки в плане

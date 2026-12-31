@@ -57,7 +57,7 @@ function labels(at) {
   for (const s of [...STOPS].sort((a, b) => Math.abs(a.i - cur.i) - Math.abs(b.i - cur.i) || b.i - a.i)) for (const y of s === cur ? [36, -22] : [-22, 36]) { const n = short(s).length * 11, r = [s.spot[0] - n / 2, s.spot[1] + y - 17, n, 22]; if (box.some(b => hits(r, b))) continue; box.push(r); out[s.id] = y; break; }
   return out;
 }
-// now: станция, где стоит Нур. Дорога светится между отмеченными станциями
+// now: станция, где стоит Акыл. Дорога светится между отмеченными станциями
 export function lakeMap(w, now, live = false) {
   const last = now.i, gold = i => w.gold[STOPS[i % STOPS.length].id], tag = live ? labels(last) : {}, road = LEGS.map(([d], i) => `<path d="${d}" class="road${gold(i) && gold(i + 1) ? ' on' : ''}" data-leg="${i}"/>`).join('');
   return `<svg class="lk" viewBox="0 0 1000 576" aria-hidden="true">${LAND}<path d="${LAKE}" class="water"/><g class="foam"><path d="M430 300q12-9 24 0t24 0 24 0M560 260q12-9 24 0t24 0 24 0M600 350q12-9 24 0t24 0 24 0M300 330q12-9 24 0t24 0"/></g><g>${road}</g>${STOPS.map(s => `<g transform="translate(${s.spot})" class="stop ${w.gold[s.id] ? 'gold' : ''} ${s.i === last ? 'now' : ''}" data-s="${s.id}"><circle r="26" fill="transparent"/><circle r="${live ? 13 : 15}" class="dot"/>${live ? `<text y="6">${s.i + 1}</text>${tag[s.id] ? `<text y="${tag[s.id]}" class="nm">${short(s)}</text>` : ''}` : ''}</g>`).join('')}</svg>`;

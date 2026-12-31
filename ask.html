@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Нур, помощник</title>
+<title>Акыл, помощник</title>
 <meta name="description" content="Спросите, куда поехать, как добраться и что взять с собой.">
 <meta name="theme-color" content="#E1ECF9">
 <link rel="manifest" href="manifest.webmanifest">
@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=Onest:wght@800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-<!--pre--><link rel="modulepreload" href="i18n.js"><link rel="modulepreload" href="brain.js"><link rel="modulepreload" href="stay.js"><link rel="modulepreload" href="icons.js"><link rel="modulepreload" href="cost.js"><link rel="modulepreload" href="guide.js"><link rel="modulepreload" href="trip.js"><link rel="modulepreload" href="places.js"><link rel="modulepreload" href="roads.js"><link rel="modulepreload" href="store.js"><link rel="modulepreload" href="way.js"><link rel="modulepreload" href="lake.js"><link rel="modulepreload" href="stamps.js"><link rel="modulepreload" href="sun.js"><link rel="modulepreload" href="lake-map.js"><link rel="modulepreload" href="awards.js"><link rel="modulepreload" href="swim.js"><link rel="modulepreload" href="price.js"><link rel="modulepreload" href="eat.js"><link rel="modulepreload" href="weather.js"><link rel="modulepreload" href="phrases.js"><link rel="modulepreload" href="transit.js"><link rel="modulepreload" href="ui.js"><!--/pre-->
+<!--pre--><link rel="modulepreload" href="i18n.js"><link rel="modulepreload" href="brain.js"><link rel="modulepreload" href="stay.js"><link rel="modulepreload" href="icons.js"><link rel="modulepreload" href="cost.js"><link rel="modulepreload" href="guide.js"><link rel="modulepreload" href="trip.js"><link rel="modulepreload" href="places.js"><link rel="modulepreload" href="roads.js"><link rel="modulepreload" href="store.js"><link rel="modulepreload" href="way.js"><link rel="modulepreload" href="lake.js"><link rel="modulepreload" href="stamps.js"><link rel="modulepreload" href="sun.js"><link rel="modulepreload" href="lake-map.js"><link rel="modulepreload" href="awards.js"><link rel="modulepreload" href="swim.js"><link rel="modulepreload" href="price.js"><link rel="modulepreload" href="eat.js"><link rel="modulepreload" href="weather.js"><link rel="modulepreload" href="phrases.js"><link rel="modulepreload" href="planner.js"><link rel="modulepreload" href="transit.js"><link rel="modulepreload" href="small.js"><link rel="modulepreload" href="mind.js"><link rel="modulepreload" href="ui.js"><!--/pre-->
 <link rel="stylesheet" href="sapar.css">
 <link rel="stylesheet" href="site.css">
 </head>
@@ -29,12 +29,13 @@
   </nav>
 </header>
 <main class="page" id="ask">
-  <div id="hello"><i class="sun-l" data-sun="idle"></i><h1>Салам! Я Нур</h1><p class="mut">Подскажу, куда поехать, как добраться и что взять с собой.</p></div>
+  <div id="bar" hidden><i data-sun="small"></i><div><b>Акыл</b><span>Помощник в поездке</span></div><button type="button" id="new">Новый чат</button></div>
+  <div id="hello"><i class="sun-l" data-sun="idle"></i><h1>Салам! Я Акыл</h1><p>Помогу с поездкой по Кыргызстану. Спросите своими словами или выберите:</p><div class="asks" id="asks"></div></div>
   <div class="talk" id="talk" aria-live="polite"></div>
-  <div class="dock"><div class="sugg first" id="sugg"></div>
-    <form id="say-it"><label><input id="t" type="text" aria-label="Ваш вопрос" placeholder="Спросите Нура" autocomplete="off" enterkeyhint="send" maxlength="300"><button type="button" class="ib" id="mic" aria-label="Сказать голосом"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.79" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.500 11.500a6.500 6.500 0 0013 0M12 18v3"/></svg></button></label><button class="ib send" aria-label="Отправить вопрос"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.79" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19.500v-15M5.500 11L12 4.500l6.500 6.500"/></svg></button></form></div>
+  <div class="dock"><div class="sugg" id="sugg" hidden></div>
+    <form id="say-it"><label><input id="t" type="text" aria-label="Ваш вопрос" placeholder="Напишите вопрос" autocomplete="off" enterkeyhint="send" maxlength="300"></label><button type="button" class="ib" id="mic" aria-label="Сказать голосом"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.79" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.500 11.500a6.500 6.500 0 0013 0M12 18v3"/></svg></button><button class="ib send" aria-label="Отправить вопрос"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.79" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19.500v-15M5.500 11L12 4.500l6.500 6.500"/></svg></button></form></div>
 </main>
-<div id="ear" role="dialog" aria-modal="true" aria-label="Нур слушает" hidden><i data-sun="listen"></i><b>Слушаю</b><p id="heard"></p><button type="button" class="btn" id="stop">Готово</button></div>
+<div id="ear" role="dialog" aria-modal="true" aria-label="Акыл слушает" hidden><i data-sun="listen"></i><b>Слушаю</b><p id="heard"></p><button type="button" class="btn" id="stop">Готово</button></div>
 <p id="say" role="status"></p>
 <script src="sapar.js"></script>
 <script type="module" src="ask.js"></script>
