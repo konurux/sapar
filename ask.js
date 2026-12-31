@@ -4,6 +4,7 @@ import { alive, live } from './mind.js';
 import { byId, nameOf, pack, days } from './trip.js';
 import { $, icon, suns, wait, say, esc, CALM } from './ui.js';
 import { get, set } from './store.js';
+import { readyFor } from './rates.js';
 
 // С чего начать: что умеет Акыл и готовый вопрос к каждому умению
 const ASKS = [['route', tt`Собрать поездку`, tt`Я в Бишкеке на 3 дня, до 5000 сомов`], ['heart', tt`Выбрать место`, tt`Хочу в горы, но машины нет`], ['car', tt`Узнать дорогу`, tt`Как доехать до Каракола?`], ['eat', tt`Поесть и переночевать`, tt`Где недорого поесть в Бишкеке?`]], FIRST = ASKS.map(a => a[2]);
@@ -28,7 +29,7 @@ const down = () => scrollTo({ top: document.body.scrollHeight, behavior: CALM ? 
 async function ask(q) {
   q = q.trim().slice(0, 300); if (!q || busy) return; busy = true; $('#t').value = ''; typed(); chips(); add({ me: q }); log.push({ me: q });
   $('#talk').insertAdjacentHTML('beforeend', `<div class="think"><i data-sun="think"></i><span>${tt`Акыл думает`}<em></em><em></em><em></em></span></div>`); suns($('#talk')); down();
-  let a; if (alive() && !SOS.test(plain(q)) && !NAME.test(plain(q))) try { a = await live(q, log.slice(0, -1), ctx); } catch { /* ответит обычный Акыл */ }
+  await readyFor(plain(q)); let a; if (alive() && !SOS.test(plain(q)) && !NAME.test(plain(q))) try { a = await live(q, log.slice(0, -1), ctx); } catch { /* ответит обычный Акыл */ }
   if (!a) try { [a] = await Promise.all([answer(q, ctx), wait(CALM ? 0 : 700)]); } catch { a = { say: [tt`Не получилось узнать: похоже, нет интернета. Про места и дороги могу ответить и без него.`], mood: 'sorry', chips: FIRST.slice(0, 2) }; }
   $('.think').remove(); ctx.place = a.place || ctx.place; if (a.t) ctx.t = a.t; const m = { say: a.say, plan: a.plan, tail: a.tail, t: ctx.t, cards: a.cards, trip: a.trip, mood: a.mood, credit: a.credit, calls: a.calls, link: a.link, chips: a.chips, place: ctx.place }; log.push(m); log = log.slice(-40); set('chat', log); add(m); chips(m.chips || [tt`Куда съездить на один день?`, tt`Погода на Иссык-Куле`]); land(m, true); busy = false;
   if (loud && window.speechSynthesis) { loud = false; const u = new SpeechSynthesisUtterance([...a.say, ...(a.tail || [])].join(' ')); u.lang = VOICE; speechSynthesis.cancel(); speechSynthesis.speak(u); }

@@ -3,6 +3,7 @@ import { pageMap, maps } from './map-style.js';
 import { PLACES, boundsOf, makePin, declutter, foldCredits } from './places.js';
 import { GUIDE, TRIPS } from './guide.js';
 import { road, needLines, setStart, CITIES } from './roads.js';
+import './lines.js';
 import { startDot } from './start.js';
 import { fullMap } from './full.js';
 import { unknown, stale, locate, reason, skip, ASK } from './locate.js';

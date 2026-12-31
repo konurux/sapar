@@ -2,6 +2,7 @@ import { tt } from './i18n.js';
 import { sapStyle, progress, maps, RATIO } from './map-style.js';
 import { icon } from './icons.js';
 import { road, needLines } from './roads.js';
+import './lines.js';
 import { TRIPS } from './guide.js';
 import { HOME, START, nameOf, plan, title, unpack, best, pack } from './trip.js';
 import { fullMap } from './full.js';

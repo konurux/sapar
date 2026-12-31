@@ -7,6 +7,7 @@ import { road } from './roads.js';
 import { byId, nameOf, full, tours, best, days, hours, kms, isWinter, isSki, HOME } from './trip.js';
 import { num, schedule, budget, val, NIGHT, FOOD } from './cost.js';
 import { bus, som } from './transit.js';
+import { foreign } from './rates.js';
 
 const N = { один: 1, одна: 1, одну: 1, одного: 1, два: 2, две: 2, двух: 2, три: 3, трех: 3, четыре: 4, четырех: 4, пять: 5, пяти: 5, шесть: 6, семь: 7, восемь: 8, девять: 9, десять: 10, one: 1, a: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, ten: 10, бир: 1, эки: 2, уч: 3, торт: 4, беш: 5, алты: 6, жети: 7, он: 10 };
 const NW = Object.keys(N).join('|'), DAY = '(?:день|денек|денечек|дня|дней|дн|суток|сутки|days?|кун\\S*)', n1 = x => x === undefined ? 1 : +x || N[x] || 1;
@@ -33,9 +34,10 @@ export function parse(s0, places) {
   if (/ дн?ень? /.test(no.join(' '))) no.length = 0;
   d.drop = no.flatMap(x => places(x)); d.not = Object.keys(WANT).filter(k => no.some(x => WANT[k].test(k === 'history' ? x.replace(/музе\S*|museums?/g, '') : x))); if (no.some(x => /музе|museum/.test(x))) d.not.push('museum');
   // деньги
+  const cash = foreign(s); if (cash?.som) { d.money = cash.som; d.fx = { n: cash.n, c: cash.c }; s = s.replace(cash.text, ' '); if (has(/на каждого|с человека|на человека|per person|each|ар бир/)) d.per = true; else if (has(/на (всех|двоих|троих|семью)|total|altogether|баарыбызга/)) d.per = false; }
   const big = '(\\d{1,3}(?: \\d{3})+|\\d+|' + NW + ')', k = '(?: ?(тыс\\S*|т|к|k|мин|thousand|grand))?';
   if (m = s.match(R(` ${big}${k} ?(?:сом\\S*|som\\S*|kgs|с) `)) || s.match(R(` (?:бюджет\\S*|до|не больше|не более|максимум|уложиться в|under|budget|up to|max\\S*|within)(?: (?:is|of|у меня|около|в|примерно|болжол менен))* (\\d{1,3}(?: \\d{3})+|\\d{4,}|(?:\\d+|${NW})(?= ?(?:тыс|т |к |k |мин |thous)))${k} `)) || s.match(R(` (\\d+|${NW}) ?(тысяч\\S*|thousand) `))) { const v = (+m[1].replace(/ /g, '') || N[m[1]] || 0) * (m[2] ? 1000 : 1); if (v >= 300) { d.money = v; cut(m[0]); s = ` ${s} `.replace(/ +/g, ' '); if (has(/на каждого|с человека|на человека|per person|each|ар бир/)) d.per = true; else if (has(/на (всех|двоих|троих|семью)|total|altogether|баарыбызга/)) d.per = false; } }
-  if (has(/ (доллар\S*|dollars?|usd|евро|euros?|eur|рубл\S*|тенге) /) && has(/ \d+ /)) d.fx = true;
+  if (!d.money && has(/ (доллар\S*|dollars?|usd|евро|euros?|eur|рубл\S*|тенге) /) && has(/ \d+ /)) d.fx = true;
   if (has(/дешев|подешевле|бюджетн|недорог|эконом|cheap|budget (trip|route)|low budget|арзан/)) d.cheap = true;
   if (has(/жиль\S* (не входит|отдельно|есть|уже)|без (жилья|ночев)|(есть|уже) (где|жиль|отель)|not? includ|(hotel|housing|stay) (is )?(separate|paid|booked)|жашоо жайсыз|озунчо/) || / жиль| ночев|hotel|housing| жатак| жашоо/.test(no.join())) d.bed = false;
   else if (has(/(с|вместе с|включая) (жиль|ночев|отел)|жиль\S* (входит|включ)|(everything|all|housing|hotel) included|includ\S* (hotel|housing|accom)|жашоо жай менен|жатак\S* менен/)) d.bed = true;
@@ -77,7 +79,7 @@ function merge(o, d, text) {
   const fresh = !o || d.count >= 4 || (d.days && (d.dest || d.ids.length) && d.count >= 2 && !/добав|add|кош/.test(text) && o.days);
   const t = fresh ? { want: [], ids: [], drop: [], not: [], ...(o ? { men: o.men, kids: o.kids, car: o.car } : {}) } : { ...o, want: [...o.want], ids: [...o.ids], drop: [...o.drop], not: [...o.not] };
   for (const k of ['days', 'money', 'per', 'fx', 'cheap', 'bed', 'men', 'kids', 'summer', 'car', 'dest', 'base']) if (d[k] !== undefined) t[k] = d[k];
-  if (d.money) t.fx = false; if (d.shift && t.days) t.days = Math.min(14, Math.max(1, t.days + d.shift));
+  if (d.money) t.fx = d.fx || false; if (d.shift && t.days) t.days = Math.min(14, Math.max(1, t.days + d.shift));
   t.want = d.only ? d.want : [...new Set([...t.want, ...d.want])]; if (d.only) t.only = true; else if (d.want.length) t.only = false;
   t.want = t.want.filter(x => !d.not.includes(x)); t.not = [...new Set([...t.not, ...d.not])].filter(x => !d.want.includes(x));
   t.ids = [...new Set([...t.ids, ...d.ids])].filter(x => !d.drop.includes(x)); t.drop = [...new Set([...t.drop, ...d.drop])].filter(x => !d.ids.includes(x));
@@ -209,7 +211,7 @@ function show(t, head) {
     else tail.push(left < 100 ? tt`Это впритык.` : tt`Останется около ${r100(left)} сомов.`);
   }
   if (o.list.some(d => d.ids.some(x => byId(x).city && byId(x).kind === 'Музеи'))) tail.push(tt`Билеты в музеи Бишкека в сумму не вошли: точных цен не знаю.`);
-  if (t.fx) tail.push(tt`Я считаю в сомах. Перевести ваши деньги можно в разделе «Деньги».`);
+  if (t.fx?.n) { tail.push(tt`${num(t.fx.n)} ${t.fx.c} посчитал как ${num(t.money)} сомов по курсу банка.`); t.fx = false; } else if (t.fx) tail.push(tt`Я считаю в сомах. Перевести ваши деньги можно в разделе «Деньги».`);
   const cold = !o.summer && o.ids?.filter(x => GUIDE[x].summer) || []; if (cold.length) tail.push(tt`Сейчас туда дорога может быть закрыта снегом, такая поездка для лета.`);
   if (t.kids && o.mode === 'car') tail.push(tt`С детьми делайте остановку каждые полтора-два часа.`);
   if (t.want.includes('ski')) tail.push(tt`Ски-пасс 1800–2300 сомов в день и прокат 900–1500 в сумму не входят.`);

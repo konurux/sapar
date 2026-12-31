@@ -2,6 +2,7 @@
 import { tt } from './i18n.js';
 import { byId, nameOf, title, days, kms, pack, HOME, START } from './trip.js';
 import { CITIES, road } from './roads.js';
+import './lines.js';
 import { schedule, cost } from './cost.js';
 import { GUIDE, TRIPS } from './guide.js';
 import { LAKE } from './lake-map.js';

@@ -1,5 +1,10 @@
 // Английский. ui: русская строка из кода → перевод. Перед запуском перевод должен прочитать носитель языка.
 const ui = {
+ "Карта Кыргызстана: места, дороги, кафе, ночлег и заправки рядом.": "Map of Kyrgyzstan: places, roads, cafes, places to stay and petrol stations nearby.",
+ "До аэропорта «Манас» 25–30 км, на машине 30–50 минут. Такси в приложении Яндекс Go стоит от 500 сомов, ночью это самый надёжный вариант.": "Manas airport is 25–30 km away, 30–50 minutes by car. A taxi in the Yandex Go app costs from 500 som. At night it is the safest bet.",
+ "Автобус № 153 идёт от филармонии за 122–140 сомов, днём каждые 10–15 минут. Ночные рейсы бывают в 0:00, 3:00 и 5:00, но место отправления уточните заранее.": "Bus 153 runs from the Philharmonic for 122–140 som, every 10–15 minutes in the daytime. There are night buses at 0:00, 3:00 and 5:00, but check where they leave from in advance.",
+ "{0} {1} это около {2} сомов по курсу банка. В обменнике курс немного другой.": "{0} {1} is about {2} som at the bank rate. Exchange offices differ a little.",
+ "{0} {1} посчитал как {2} сомов по курсу банка.": "I counted {0} {1} as {2} som at the bank rate.",
  "Собрать поездку": "Plan a trip",
  "Выбрать место": "Choose a place",
  "Узнать дорогу": "Get directions",

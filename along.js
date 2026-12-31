@@ -2,6 +2,7 @@
 import { tt } from './i18n.js';
 import { between } from './stamps.js';
 import { road } from './roads.js';
+import './lines.js';
 import { HOME } from './trip.js';
 export const ALONG = [
   { id: 'tokmok', name: tt`Токмок`, at: [75.3078, 42.8186], r: 6, text: [tt`Рядом Токмок. Город вырос из крепости, которую в девятнадцатом веке поставили недалеко от развалин древнего Суяба.`, tt`Башня Бурана отсюда совсем близко.`] },
