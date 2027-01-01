@@ -6,6 +6,7 @@ import { $, icon, suns, wait, say, esc, CALM } from './ui.js';
 import { GUIDE } from './guide.js';
 import { get, set } from './store.js';
 import { readyFor } from './rates.js';
+import { planHtml } from './plan-view.js';
 
 // С чего начать: что умеет Акыл и готовый вопрос к каждому умению
 const ASKS = [['route', tt`Собрать поездку`, tt`Я в Бишкеке на 3 дня, до 5000 сомов`], ['heart', tt`Выбрать место`, tt`Хочу в горы, но машины нет`], ['car', tt`Узнать дорогу`, tt`Как доехать до Каракола?`], ['eat', tt`Поесть и переночевать`, tt`Где недорого поесть в Бишкеке?`]], FIRST = ASKS.map(a => a[2]);
@@ -14,10 +15,6 @@ let log = get('chat', []), ctx = {}, busy = false, loud = false; const from = by
 if (from) ctx.place = from.id; else ctx.place = log.at(-1)?.place; ctx.t = log.at(-1)?.t;
 
 const card = id => { const p = byId(id); return `<a href="place.html#${id}"><img src="img/s/${id}.webp" alt=""><b>${p.name}</b><span>${p.cat}, ${p.dist}</span></a>`; };
-const spot = id => `<a href="place.html#${id}">${nameOf(id)}</a>`;
-// План складной: сверху видно всю поездку и сумму, подробности дня по нажатию
-const planHtml = p => `<section class="plan"><header><h2>${tt`План на ${days(p.list.length)}`}</h2><p>${tt`Примерно ${p.sum} сомов на человека`}</p></header>${p.list.map((d, i) => `<details><summary>${d.ids.length ? `<img src="img/s/${d.ids[0]}.webp" alt="">` : `<i>${icon('bed', 24)}</i>`}<span><small>${tt`День ${i + 1}`}</small><b>${d.t || d.ids.map(nameOf).slice(0, 2).join(', ')}${!d.t && d.ids.length > 2 ? ` ${tt`и ещё ${d.ids.length - 2}`}` : ''}</b></span>${icon('dn', 22)}</summary><div>${d.ids.length ? `<p class="spots">${d.ids.map(spot).join(', ')}</p>` : ''}<p>${d.note[0].toUpperCase() + d.note.slice(1)}.</p>${d.go ? `<p>${d.go}</p>` : ''}${d.eat ? `<p>${tt`Поесть`}: ${d.eat}.</p>` : ''}${d.sleep ? `<p>${tt`Ночь`}: ${d.sleep}.</p>` : ''}${d.map ? `<a class="btn" href="route.html#${pack(d.ids, false)}">${icon('map', 20)}${tt`День на карте`}</a>` : ''}</div></details>`).join('')}
-  <details class="sums"><summary><i>${icon('money', 24)}</i><span><b>${tt`Из чего цена`}</b></span>${icon('dn', 22)}</summary><dl class="bill">${p.rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${v === '?' ? tt`не знаю` : tt`${v} сомов`}</dd></div>`).join('')}</dl></details></section>`;
 const html = m => m.me ? `${m.pic ? `<img class="mine" src="${m.pic.src}" width="${m.pic.w}" height="${m.pic.h}" alt="${tt`Ваше фото`}">` : ''}<p class="me">${esc(m.me)}</p>` : `<div class="bot"><p class="by"><i data-sun="${m.mood || 'small'}"></i>${tt`Акыл`}</p><div class="bub">${m.say.map(s => `<p>${esc(s)}</p>`).join('')}${m.plan ? planHtml(m.plan) : ''}${(m.tail || []).map(s => `<p>${esc(s)}</p>`).join('')}${m.calls ? `<div class="btns">${m.calls.map(n => `<a class="btn pri" href="tel:${n}">${tt`Позвонить ${n}`}</a>`).join('')}</div>` : ''}${m.cards?.length ? `<div class="duo">${m.cards.map(card).join('')}</div>` : ''}${m.trip ? `<div class="btns"><a class="btn pri" href="route.html#${pack(m.trip, false)}">${icon('route', 20)}${tt`Открыть маршрут`}</a></div>` : ''}${m.link ? `<div class="btns"><a class="btn pri" href="${m.link[1]}">${m.link[0]}</a></div>` : ''}${m.credit ? `<p class="mut small">${m.credit}</p>` : ''}</div></div>`;
 // Приветствие и разговор это два разных вида страницы
 const view = on => { $('#hello').hidden = on; $('#bar').hidden = !on; document.body.classList.toggle('talking', on); };

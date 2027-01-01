@@ -202,7 +202,7 @@ const r100 = n => num(Math.max(100, Math.round(n / 100) * 100)), r10 = n => num(
 const wishes = t => [t.days && days(t.days), t.money && tt`до ${num(t.money)} сомов` + (t.per && t.men > 1 ? ' ' + tt`на каждого` : ''), t.car === false ? tt`без машины` : t.car ? tt`на машине` : '', t.men > 1 && (t.men === 2 ? tt`вдвоём` : t.men === 3 ? tt`втроём` : t.men === 4 ? tt`вчетвером` : tt`вас ${t.men}`), t.dest === 'lake' && !t.want.includes('lake') && tt`Иссык-Куль`, t.dest === 'south' && tt`юг страны`, t.men === 1 && tt`на одного`, t.kids && tt`с детьми`, ...t.want.map(k => LIKE()[k]), t.ids.length && !(t.want.includes('ski') && t.ids.join() === 'karakolgorge') && t.ids.map(nameOf).join(', '), ...[...new Set([...t.not.map(k => LIKE()[k]), ...t.drop.filter(x => !t.not.includes('museum') || x !== 'museum').filter(x => !t.not.includes('bazaar') || x !== 'bazaar').map(nameOf)])].filter(Boolean).map(x => tt`не берём: ${x}`)].filter(Boolean).join(', ');
 
 const less = (t, pays) => { if (t.days < 2) return false; const o = build({ ...t, days: t.days - 1 }); return o.sum + (t.bed ? o.beds : 0) <= pays; };
-function show(t, head) {
+export function show(t, head) {
   const o = build(t), say = [], tail = [], chips = [], pays = o.purse;
   say.push(head || tt`Вот план: ${wishes(t)}.`);
   if (o.over) say.push(tt`Все эти места сразу не получится: ${kms(o.over.km)} км и ${hours(o.over.min)} за рулём, на это нужно ${days(o.over.days)}. Оставил то, что успеете спокойно посмотреть.`);
@@ -235,13 +235,33 @@ function show(t, head) {
   if (pays && t.bed && pays < all && t.days > 1) chips.push(tt`На день короче`);
   if (!o.list.some(d => d.ids.some(x => byId(x).kind === 'Горы'))) chips.push(tt`Добавь горы`); if (t.car === false) chips.push(tt`Я на машине`);
   if (t.days > 1 && !chips.includes(tt`На день короче`)) chips.push(tt`На день короче`); if (!pays && !t.cheap) chips.push(tt`Подешевле`); chips.push(tt`Почему такой план?`);
-  const plan = { list: o.list.map(d => ({ t: d.t, ids: d.ids, note: [d.km ? tt`${kms(d.km)} км, ${hours(d.min)} в дороге` : '', d.ids.length ? tt`на месте около ${hours(stay(d.ids) * 60)}` : tt`дорога домой`].filter(Boolean).join(', '), go: d.go || '', eat: d.eat || '', sleep: d.sleep || '', map: !!d.map })), rows: o.rows.map(([k, v]) => [k, v === null ? '?' : r10(v)]), sum: r10(o.sum) };
+  const plan = { list: o.list.map((d, i) => ({ t: d.t || (d.ids.length ? '' : i < o.list.length - 1 ? tt`Свободный день` : tt`Дорога домой`), ids: d.ids, note: [d.km ? tt`${kms(d.km)} км, ${hours(d.min)} в дороге` : '', d.ids.length ? tt`на месте около ${hours(stay(d.ids) * 60)}` : i < o.list.length - 1 ? tt`без переездов, отдых на месте` : tt`дорога домой`].filter(Boolean).join(', '), go: d.go || '', eat: d.eat || '', sleep: d.sleep || '', map: !!d.map })), rows: o.rows.map(([k, v]) => [k, v === null ? '?' : r10(v)]), sum: r10(o.sum) };
   t.wait = wait; t.seen = [...new Set(o.list.flatMap(d => d.ids))]; return { say: say.filter(Boolean), tail, plan, trip: o.ids, chips: chips.slice(0, 5), t };
 }
 
 const why = t => { const o = build(t), l = []; if (o.mode === 'base') l.push(tt`Все места плана рядом с Бишкеком: меньше дороги, больше времени гулять.`); else if (o.mode === 'bus') l.push(tt`Эти места связаны маршрутками, для которых я знаю цену и время.`); else l.push(tt`Места идут одно за другим по дороге, без возвращений: всего ${kms(o.km)} км на ${days(o.n)}.`);
   const L = LIKE(); for (const w of t.want.slice(0, 3)) { const x = t.seen?.filter(id => KINDS[w]?.includes(byId(id).kind)).slice(0, 3); if (x?.length) l.push(`${cap1(L[w])}: ${x.map(nameOf).join(', ')}.`); }
   if (!o.summer) l.push(tt`Высокие перевалы не предлагаю: зимой их закрывает снег.`); if (t.money) l.push(tt`Входы посчитал по верхней цене, чтобы денег точно хватило.`); return { say: l, t, chips: [tt`Подешевле`, tt`На день короче`] }; };
+
+// Поездка по ответам с главной. Если какое-то желание не попало в план, добавляем под него ближайшее подходящее место
+const missed = (t, r) => t.want.filter(w => KINDS[w] && !['view', 'food'].includes(w) && !r.plan.list.some(d => d.ids.some(id => KINDS[w].includes(byId(id).kind))));
+export function suit(t) {
+  let r = show({ ...t }); const n = r.plan.list.length;
+  for (const w of missed(t, r)) {
+    const cur = missed(t, r).length, l = PLACES.map(p => p.id).filter(x => KINDS[w].includes(byId(x).kind) && fits(t, t.summer ?? !isWinter(), x) && road(HOME, x).min < 240 * t.days && (t.car || close(x) || bus(x))).sort((a, b) => road(HOME, a).min - road(HOME, b).min).slice(0, 8);
+    for (const id of l) for (const q of [{ ...t, ids: [id] }, { ...t, ids: [id], dest: 'bishkek' }]) { if (missed(t, r).length < cur) break; const x = show({ ...q }); if (x.plan.list.length >= Math.min(n, t.days) && x.plan.list.length <= t.days && missed(t, x).length < cur) r = x; }
+  }
+  return r;
+}
+// Другой вариант с теми же ответами: убираем показанные места, пока получается поездка на столько же дней
+export function other(t, shown) {
+  const key = r => r.plan.list.flatMap(d => d.ids).sort().join(), base = suit(t), lost = r => r.tail.filter(x => !base.tail.includes(x)).length, had = new Set(shown), bare = r => r.plan.list.filter(d => !d.ids.length).length, out = [...new Set(shown.flatMap(k => k.split(',')))], last = shown.at(-1).split(',');
+  for (const drop of [out, last, out.filter(x => !byId(x)?.city), last.filter(x => !byId(x)?.city), ...base.plan.list.map(d => d.ids)]) {
+    if (!drop.length) continue; const r = suit({ ...t, drop }), k = key(r); if (had.has(k) || !k || bare(r) > bare(base) || !r.plan.list[0].ids.length || r.plan.list.length !== base.plan.list.length || (!lost(base) && lost(r) > 1)) continue;
+    if (missed(t, r).length > missed(t, base).length) continue; return { ...r, key: k };
+  }
+  return null;
+}
 
 // Главный вход. null значит: это не про план, пусть отвечает остальной Акыл
 export function talk(s, places, old) {
