@@ -76,7 +76,11 @@ export const STAMP = {
   kashkasuu: ['M4 14l52 12M22 18v10M14 28h16v12H14zM14 34h16M12 44h20M44 23v6M39 29h10v8H39zM4 54l14-6 12 4 14-8 12 6', 'circle', 'g', 4],
   karashoro: ['M30 10q-13 16-13 25a13 13 0 0 0 26 0q0-9-13-25M25 34v.1M32 29v.1M34 38v.1M8 52h44', 'circle', 'b', 4],
   dangi: ['M6 8l12 8-4 12 8 10-4 14M54 8l-12 8 4 12-8 10 4 14M30 20q-4 8 0 14t0 18', 'arch', 'r', 4],
-  alay: ['M4 36l12-16 7 8 10-20 12 20 5-5 8 13M28 18l5 4 5-4M6 44h48M12 50h36', 'tri', 'b', 4] };
+  alay: ['M4 36l12-16 7 8 10-20 12 20 5-5 8 13M28 18l5 4 5-4M6 44h48M12 50h36', 'tri', 'b', 4],
+  rotfront: ['M10 52V30l14-12 14 12v22zM20 52V40h8v12M44 52V26q0-10 4-14 4 4 4 14v26M6 52h48M18 30h12', 'rect', 'r', 3],
+  suyab: ['M4 50h52M8 50V36h12v6h8v-8h10v8h6v-6h8v14M14 24h32M18 24v-8M42 24v-8M12 16h36', 'rect', 'r', 2],
+  shamshy: ['M14 50V40M6 40l8-12 8 12zM8 30l6-10 6 10M46 50V40M38 40l8-12 8 12zM40 30l6-10 6 10M30 14q-5 9 0 18t0 20', 'circle', 'g', 5],
+  tuyuk: ['M6 34l12-16 7 8 9-16 20 24M10 42q5-4 10 0t10 0 10 0 10 0M16 50q4-3 8 0t8 0 8 0', 'circle', 'b', 4] };
 export const INK = { light: { b: '#1A4CB5', r: '#C2304C', g: '#1F6B4A' }, dark: { b: '#8FB4FF', r: '#FF9DB0', g: '#7FD0A8' } };
 const SHORT = { beshtash: tt`Беш-Таш`, semenov: tt`Семёновка`, petro: tt`Петроглифы`, uzgen: tt`Узген`, manas: tt`Манас`, opera: tt`Опера и балет`, mosque: tt`Мечеть`, erkindik: tt`Эркиндик`, frunze: tt`Дом Фрунзе`, cathedral: tt`Собор`, alamedin: tt`Аламедин`, boom: tt`Боом`, pristan: tt`Пристань`, trinity: tt`Собор`, karakolgorge: tt`Каракольское`, belogorka: tt`Белогорка`, koltor: tt`Кёль-Тор`, les: tt`Лес в воде`, konorchek: tt`Конорчек` };
 const FORM = { circle: k => `<circle cx="80" cy="80" r="${74 - k}"/>`, oval: k => `<ellipse cx="80" cy="80" rx="${78 - k}" ry="${62 - k}"/>`, rect: k => `<rect x="${4 + k}" y="${16 + k}" width="${152 - 2 * k}" height="${128 - 2 * k}" rx="${10 - k}"/>`, arch: k => `<path d="M${14 + k} ${152 - k}V74Q${14 + k} ${8 + k} 80 ${8 + k}T${146 - k} 74V${152 - k}z"/>`, tri: k => `<path d="M80 ${4 + k * 1.5}L${156 - k} 62L${132 - k} ${152 - k}H${28 + k}L${4 + k} 62z"/>` };

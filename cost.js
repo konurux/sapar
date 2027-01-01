@@ -23,8 +23,8 @@ const T = { chp: tt`Чолпон-Ата`, bish: tt`Бишкек`, kar: tt`Кар
   issykkul: T.chp, cholpon: T.chp, saltlake: tt`Боконбаево`, ruhordo: T.chp, petro: T.chp, semenov: T.chp, tamchy: tt`Тамчы`, balykchy: tt`Балыкчы`, boom: tt`Балыкчы`, konorchek: tt`Балыкчы`, burana: tt`Токмок`, kegety: tt`Токмок`, issykata: tt`Иссык-Ата`, chonkemin: tt`село в Чон-Кемине`,
   karakol: T.kar, trinity: T.kar, pristan: T.kar, karakolgorge: T.kar, jetioguz: T.kar, santash: T.kar, altynarashan: tt`Алтын-Арашан`, alakul: [tt`лагерь в горах`, tt`палатка`],
   skazka: tt`Каджи-Сай`, barskoon: tt`Тамга`, tamgatash: tt`Тамга`, kajisay: tt`Каджи-Сай`, bosteri: T.chp, malbazaar: T.kar, juuku: tt`Тамга`, bokonbaevo: tt`Боконбаево`, sonkul: [tt`Сон-Куль`, T.yurt], tashrabat: [tt`Таш-Рабат`, T.yurt], kolsuu: [tt`долина у Кёль-Суу`, T.yurt], tulparkul: [tt`Тулпар-Куль`, T.yurt],
-  toktogul: tt`Токтогул`, suusamyr: tt`Суусамыр`, sarychelek: tt`село Аркыт`, arslanbob: tt`Арсланбоб`, uzgen: tt`Узген`, sulayman: tt`Ош`, manasordo: tt`Талас`, beshtash: tt`Талас`, madygen: tt`Баткен`, dangi: tt`Ош`, alay: tt`Сары-Могол` };
-export const sleep = id => { const s = SLEEP[id] || (byId(id).city || ['alaarcha', 'atabeyit', 'alamedingorge', 'belogorka', 'chunkurchak', 'kashkasuu', 'koltor', 'les'].includes(id) ? T.bish : byId(id).name); return Array.isArray(s) ? s : [s, s === T.bish && HOME === 'bishkek' ? '' : T.home]; };
+  toktogul: tt`Токтогул`, suusamyr: tt`Суусамыр`, sarychelek: tt`село Аркыт`, arslanbob: tt`Арсланбоб`, uzgen: tt`Узген`, sulayman: tt`Ош`, manasordo: tt`Талас`, beshtash: tt`Талас`, madygen: tt`Баткен`, dangi: tt`Ош`, alay: tt`Сары-Могол`, suyab: tt`Токмок`, shamshy: tt`Токмок` };
+export const sleep = id => { const s = SLEEP[id] || (byId(id).city || ['alaarcha', 'atabeyit', 'alamedingorge', 'belogorka', 'chunkurchak', 'kashkasuu', 'koltor', 'les', 'rotfront', 'tuyuk'].includes(id) ? T.bish : byId(id).name); return Array.isArray(s) ? s : [s, s === T.bish && HOME === 'bishkek' ? '' : T.home]; };
 
 // План по дням: [{ day, stops, km, min, night }]. Дорога домой всегда в плане; если переезд дольше дня, ночь проходит в пути
 export function schedule(ids) {
