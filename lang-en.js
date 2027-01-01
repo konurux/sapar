@@ -1,5 +1,14 @@
 // Английский. ui: русская строка из кода → перевод. Перед запуском перевод должен прочитать носитель языка.
 const ui = {
+ "Сезон открыли 28 декабря": "The season opened on 28 December",
+ "{0} сомов в любой день": "{0} som any day",
+ "Детям до 12 лет {0}": "Children under 12: {0}",
+ "23 декабря ещё не открылась. Ехать около двух часов, сначала позвоните": "Not open yet on 23 December. The drive is about two hours, call first",
+ "только сб и вс": "Sat and Sun only",
+ "{0} сомов, детям 6–12 лет {1}": "{0} som, children aged 6–12: {1}",
+ "Высота 3000 метров, ехать около двух с половиной часов. На сайте базы ещё написано «сезон закрыт», поэтому сначала позвоните": "Altitude 3,000 metres, a drive of about two and a half hours. The base's website still says “season closed”, so call first",
+ "Цена за взрослый ски-пасс на день. У Кашкулака, ЗиЛ и Орловки новых цен мы не нашли, там стоят цены 2025 года. Перед выездом позвоните и спросите про цену, снег и дорогу.": "Price of an adult day ski pass. We found no new prices for Kashkulak, ZiL and Orlovka, so theirs are from 2025. Before you go, call and ask about the price, the snow and the road.",
+ "У Бишкека восемь лыжных баз, до ближайших меньше часа на машине.": "There are eight ski bases near Bishkek, the closest are less than an hour away by car.",
  "База Кашкулак среди арчи": "Kashkulak ski base among the junipers",
  "Весенние склоны": "Spring slopes",
  "Село Кашка-Суу": "Kashka-Suu village",
