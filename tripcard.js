@@ -54,7 +54,7 @@ export async function picture(ids) {
     if (d.night) { x.fillStyle = MUT; f(x, TEXT, 28); x.fillText(tt`Ночёвка: ${d.night[0]}`, M + 210, y + 32 + l.length * 42 - 2); }
     if (i < rows.length - 1) { x.fillStyle = '#DCE5F5'; x.fillRect(M, y + h - 20, mw, 2); } y += h;
   });
-  x.fillStyle = BLUE; x.fillRect(0, H - 118, W, 118); x.fillStyle = '#fff'; f(x, BOLD, 34); x.fillText(SITE.replace(/^https?:\/\/|\/$/g, ''), M, H - 66); x.fillStyle = '#C9D7F8'; f(x, TEXT, 20); x.fillText(tt`Фото: ${GUIDE[hero].by}, Wikimedia Commons. Дороги: © OpenStreetMap`, M, H - 28, W - 2 * M);
+  x.fillStyle = BLUE; x.fillRect(0, H - 118, W, 118); x.fillStyle = '#fff'; f(x, BOLD, 34); x.fillText(SITE.replace(/^https?:\/\/|\/$/g, ''), M, H - 66); x.fillStyle = '#C9D7F8'; f(x, TEXT, 20); x.fillText(GUIDE[hero].site ? tt`Фото: ${GUIDE[hero].by}. Дороги: © OpenStreetMap` : tt`Фото: ${GUIDE[hero].by}, Wikimedia Commons. Дороги: © OpenStreetMap`, M, H - 28, W - 2 * M);
   return new Promise((ok, no) => cv.toBlob(b => b ? ok(b) : no(new Error('нет картинки')), 'image/jpeg', .9));
 }
 
