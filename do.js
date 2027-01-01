@@ -19,3 +19,9 @@ const PRICE = tt`Свежей цены я не нашёл, спросите по
 export const doAnswer = s => RAFT.test(s) ? { say: [doSay(one('raft')), PRICE], cards: ['boom'] } : FLY.test(s) ? { say: [doSay(one('fly')), PRICE], cards: ['atabeyit'] } : undefined;
 export const horses = () => ({ say: [[one('rancho'), one('kojo')].map(doSay).join(' '), PRICE, LONG], cards: ['chonkemin', 'sonkul'] });
 export const doLink = () => [tt`Рафтинг, параплан, лошади`, 'places.html#do'];
+// Ремёсла и клубника: листовки chuitourism.com без даты, последние записи обоих в Instagram 2025 года, музей: Кабар от 29.09.2026. Сверено 01.01.2027
+const CALL = tt`Цена из листовки, она могла измениться. Последние записи в их Instagram за 2025 год, поэтому сначала позвоните.`;
+const CLAY = tt`У башни Бурана расписывают керамику: около часа, кувшин забираете с собой. Взрослым ${800} сомов, детям ${500}. Телефон ${'+996707152020'}.`, FELT = tt`В Бишкеке мастер-классы по войлоку и ткани бывают в Музее искусств, в Центре традиционных ремёсел. Нужны билет в музей и запись: ${'+996550993677'}. Ближайшую дату спросите по телефону.`;
+const BERRY = tt`В селе Бурана есть клубничная ферма: собираете ягоды сами и пьёте чай с хозяевами. С мая по октябрь, с 10 июня по 10 июля перерыв. Взрослым ${800} сомов, детям 4–10 лет ${500}. Запись за три дня: ${'+996700652272'}.`;
+export const CRAFT = [FELT, CLAY, BERRY, CALL], CRAFT_WORD = /клубни[кч]|strawberr|кулпунай|керамик|ceramic|pottery|гончар|карапа|мастер ?класс|master ?class|workshop|ремесл|craft|кол онор|(валять|свалять|сделать|научиться|make|making) .*(войлок|шырдак|felt|shyrdak)/;
+export const craftSay = s => !CRAFT_WORD.test(s) ? undefined : /клубни[кч]|strawberr|кулпунай/.test(s) ? { say: [BERRY, CALL], cards: ['burana'] } : /керамик|ceramic|pottery|гончар|карапа/.test(s) ? { say: [CLAY, CALL], cards: ['burana'] } : { say: [FELT, CLAY, CALL], cards: ['finearts', 'burana'] };

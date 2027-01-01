@@ -3,7 +3,7 @@
 const SERVER = 'https://akyl.sapar-kg.workers.dev/';
 import { WARM, warmNear, warmSay } from './warm.js';
 import { KIDS, kidsSay, WHERE } from './kids.js';
-import { DO, DO_WORD, doSay } from './do.js';
+import { DO, DO_WORD, doSay, CRAFT, CRAFT_WORD } from './do.js';
 import { HILLS, hillNamed } from './eat.js';
 import { SKI, SKI_WORD, skiSay } from './ski.js';
 import { LANG, tt } from './i18n.js';
@@ -89,6 +89,7 @@ async function facts(q, ctx, box, log) {
   // Базы у Бишкека и бассейны Чуйской области тоже отдаём списком, иначе модель называет чужие цены
   if (SKI_WORD.test(s)) more.ski_bases_near_bishkek_all_we_know = { list: SKI.map(b => skiSay(b) + (b.more ? ` ${b.more}.` : '')), note: 'The list goes from the nearest to the farthest: Кашка-Суу, Кашкулак, Политех are the closest. Never call Чункурчак near: it is 49 km away and takes up to an hour and a half. Prices marked 2025 (Кашкулак, ЗиЛ, Орловка) may have gone up: always say so and advise to call. The other prices are for this season. Орловка had not opened by 23 December 2026. Тоо-Ашуу is 130 km away on a 3000 m pass, about two and a half hours, weekends only, and its own site still says the season is closed: advise to call first. There is also a large ski base in Karakol, but it needs an overnight trip. Season is December to March' };
   if (/ дет(и|ьми|ям|ей) |ребен|малыш| kids|child|балдар|бала менен|зоо|zoo|асман|asman|карусел|аттракцион/.test(s)) more.for_children_in_bishkek = { list: KIDS.map(kidsSay), where: WHERE, note: 'Both stand side by side in Bishkek. The price of entry to the Асман park is unknown: say so, never invent it. In Kyrgyz «асман» also means sky' };
+  if (CRAFT_WORD.test(s)) more.crafts_and_strawberries = { list: CRAFT, note: 'This is all we know. Always advise to call first. Do not invent dates or other workshops' };
   if (DO_WORD.test(s)) more.rafting_paragliding_horses_near_bishkek = { list: DO.map(doSay), note: 'These four are all we know. Nobody publishes fresh prices: say so and advise to call, never invent a price. Rafting stops in winter. Several days on horseback: in summer, mostly to Song-Kul, about 2500–4000 som a day with a horse and a guide' };
   if (/источник|бассейн|погре|термал|теплы\S* ключ|булак|hot |spring|pool|thermal/.test(s)) more.hot_pools_near_bishkek = WARM.filter(w => w.chuy).map(w => warmSay(w));
   // Без списка пляжей модель советует берега, о которых в гиде ничего нет

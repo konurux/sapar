@@ -1,6 +1,6 @@
 // Ответы Акыла про окрестности Бишкека. Оценки, часы и телефоны: 2ГИС, такси до Бураны: Megan Starr, Ак-Бешим: Wikipedia, 24.kg. Сверено 31.12.2026
 import { tt } from './i18n.js';
-import { doAnswer, horses, doLink } from './do.js';
+import { doAnswer, horses, doLink, craftSay } from './do.js';
 import { kidsNamed, kidsSay, WHERE, phone } from './kids.js';
 const AWAY = /иссык ?кул|issyk ?k|ысык ?к[оө]л|каракол|karakol|чолпон|cholpon|барскоон|barskoon|арсланбоб|arslanbob|нарын|naryn| ош |озер|lake/;
 const TRIP = / (дн(я|ей|и)|день|выходн\S*|недел\S*|days?|weekend|week|кун\S*) | план|маршрут|route|itinerary/;
@@ -14,6 +14,7 @@ export function chuySay(s, p) {
   if (named.length) return { say: [named.map(kidsSay).join(' '), WHERE + ' ' + (named.length > 1 ? '' : phone(named[0])), named[0].id === 'zoo' && !has(/бишкек|bishkek/) ? tt`В Караколе есть свой зоопарк, «Бугу эне».` : ''].map(x => x.trim()).filter(Boolean), cards: [], link: kidsLink() };
   // Рафтинг и параплан. Поездку на несколько дней по-прежнему собирает планировщик
   { const d = !has(TRIP) && doAnswer(s); if (d) return { ...d, link: doLink() }; }
+  { const c = !has(TRIP) && craftSay(s); if (c) return c; }
   // Такси: цену знаем только до Бураны, вход на место тут ни при чём
   if (has(/такси|taxi/) && has(/сколько|цен[аыу]|почем|стоит|стоимост|how much|price|cost|fare|канча/) && !has(/аэропорт|airport|манас |учак/) && id) return { say: id === 'burana' ? [tt`Такси из центра Бишкека до Бураны: путешественница называла 2500–3000 сомов в одну сторону.`, tt`Свежую цену покажет Яндекс Go. Договоритесь, чтобы водитель подождал часа полтора: у башни поймать машину трудно.`] : [tt`Точной цены такси не знаю, а придумывать не хочу. Свежую покажет Яндекс Go. Об обратной дороге договоритесь сразу.`], cards: [id] };
   if (has(/бурана|burana/) && has(/ала ?арч|ala ?archa/) && has(/ или |лучше|выбрать| or |better|which|же |жакшы/)) return { say: [tt`Хочется гор и прогулки у реки, берите Ала-Арчу: она ближе, и до ворот ходит автобус. Интереснее история, поезжайте к Буране, осмотр займёт часа полтора.`, tt`На машине можно успеть и то и другое, но день будет плотный.`], cards: ['alaarcha', 'burana'] };
