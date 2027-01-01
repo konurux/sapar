@@ -30,7 +30,7 @@ export function parse(s0, places) {
   if (has(/без (машин|авто(?!бус)|тачк)|(машин\S*|авто(?!бус)\S*)( у меня| у нас)? нет |нет( у меня| у нас)?( своей| своего)? (машин|авто(?!бус))|на (автобус|маршрутк|общественн)|не вожу|without (a |my )?car| no car|don t (have a car|drive)|by (bus|public)|унаасыз|машинасыз|унаа(м|быз)? жок|машина(м|быз)? жок|автобус менен/)) d.car = false;
   else if (has(/на (своей |нашей |арендованн\S* |прокатн\S* |личн\S* )?(машин|авто(?!бус)|тачк)|(машин\S*|авто(?!бус)\S*)( у меня| у нас)? (есть|будет)|сво[яю] (машин|авто(?!бус))|есть (своя )?(машин|авто(?!бус))|за рул|(аренд|прокат|возьм)\S* (машин|авто(?!бус))|by car|(have|rent\S*|got) (a |our )?car|унаа(м|быз)? (бар|менен)|машина(м|быз)? (бар|менен)/)) d.car = true;
   cut(/(без|without (a |my )?|no) (машин\S*|авто(?!бус)\S*|car)/g);
-  const no = []; s = s.replace(/(?:не (?:хочу|хотим|люблю|надо|нужно|интересн\S*)|без|кроме|убер\S*|исключ\S*|выкин\S*|no|not|without|remove|skip|drop|except)(?: (?:в|на|к|из|the|any|to|маршрута))* (\S+(?: \S+)?)(?= |$)/g, (x, w) => { if (/^(больш|мен|бол|дн|день|один|more|than)/.test(w)) return x; no.push(' ' + w + ' '); return ' '; });
+  const no = []; s = s.replace(/ (?:не (?:хочу|хотим|люблю|надо|нужно|интересн\S*)|без|кроме|убер\S*|исключ\S*|выкин\S*|no|not|without|remove|skip|drop|except)(?: (?:в|на|к|из|the|any|to|маршрута))* (\S+(?: (?:и |или |and |or )?(?!(?:не|без|кроме|no|not|without|remove|skip|drop|except) |убер|исключ|выкин)\S+)?)(?= |$)/g, (x, w) => { if (/^(больш|мен|бол|дн|день|один|more|than)/.test(w)) return x; no.push(' ' + w + ' '); return ' '; });
   s = s.replace(/ (\S+(?: \S+)?) (?:алып сал\S*|кереги жок)/g, (x, w) => { no.push(' ' + w + ' '); return ' '; });
   if (/ дн?ень? /.test(no.join(' '))) no.length = 0;
   d.drop = no.flatMap(x => places(x)); d.not = Object.keys(WANT).filter(k => no.some(x => WANT[k].test(k === 'history' ? x.replace(/музе\S*|museums?/g, '') : x))); if (no.some(x => /музе|museum/.test(x))) d.not.push('museum');
@@ -109,6 +109,9 @@ const BLOCKS = () => [
   { k: 'kash', t: tt`Кашка-Суу: подъёмник и вид на город`, ids: ['kashkasuu'], w: ['mountain', 'view', 'odd'], car: true },
   { k: 'keg', t: tt`Водопад Кегеты и Бурана`, ids: ['burana', 'kegety'], w: ['mountain', 'view', 'odd', 'history'], car: true },
   { k: 'orl', t: tt`Орловка: горы и спуск на санках`, ids: ['orlovka'], w: ['mountain', 'odd'], car: true },
+  { k: 'suy', t: tt`Бурана, Ак-Бешим и Рот-Фронт`, ids: ['rotfront', 'burana', 'suyab'], w: ['history', 'odd'], car: true },
+  { k: 'sham', t: tt`Ущелье Шамшы и Бурана`, ids: ['burana', 'shamshy'], w: ['mountain', 'view', 'odd'], car: true },
+  { k: 'tuy', t: tt`Поход в ущелье Туюк`, ids: ['tuyuk'], w: ['mountain', 'odd'], car: true },
   { k: 'les', t: tt`Затопленный лес: лодки среди деревьев`, ids: ['les'], w: ['view', 'odd'], car: true },
   { k: 'boom', t: tt`Каньон Конорчек`, ids: ['konorchek'], w: ['canyon', 'view', 'odd'], car: true }].filter(b => !b.ids.some(x => dry(x)));
 const round = ids => { let km = 0, min = 0, a = HOME; for (const x of [...ids, HOME]) { const r = road(a, x); km += r.km; min += r.min; a = x; } return { km, min }; };

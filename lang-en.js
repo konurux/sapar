@@ -1,5 +1,9 @@
 // Английский. ui: русская строка из кода → перевод. Перед запуском перевод должен прочитать носитель языка.
 const ui = {
+ "Летом можно пойти в поход по ущелью Туюк или посидеть у реки в ущелье Шамшы.": "In summer you can hike Tuyuk Gorge or relax by the river in Shamshy Gorge.",
+ "Бурана, Ак-Бешим и Рот-Фронт": "Burana, Ak-Beshim and Rot-Front",
+ "Ущелье Шамшы и Бурана": "Shamshy Gorge and Burana",
+ "Поход в ущелье Туюк": "Hike in Tuyuk Gorge",
  "Цены для места «{0}» я не нашёл, уточните её у них. Возьмите наличные сомы: карты принимают не везде.": "I couldn't find a price for “{0}”, so check it with them. Take cash in som: cards are not accepted everywhere.",
  "Цена": "Price",
  "Свежей цены мы не нашли, уточните у них. Возьмите наличные": "We could not find a current price, so check with them. Bring cash",
