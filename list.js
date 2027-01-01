@@ -8,13 +8,14 @@ import { warmFold, cold } from './warm.js';
 import { skiFold, SKI_WORD } from './ski.js';
 import { eatFold, hillsFold, HILL_WORD } from './eat.js';
 import { kidsFold, KIDS_WORD } from './kids.js';
+import { doFold, DO_WORD } from './do.js';
 import { shoreBox, fillShores } from './shore.js';
 import { openStart } from './start.js';
 import { unknown, stale, locate, reason, ASK } from './locate.js';
 
 const EMPTY = { q: '', cat: '', max: 1e9, saved: false, all: false };
 const store = { get: k => { try { return sessionStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { sessionStorage.setItem(k, v); } catch { } } };
-let state = { ...EMPTY }, skiing = false, eating = false, kids = false; // пришли именно за лыжами: список баз сразу раскрыт
+let state = { ...EMPTY }, skiing = false, eating = false, kids = false, doing = false; // пришли именно за лыжами: список баз сразу раскрыт
 try { state = { ...EMPTY, ...JSON.parse(store.get('sapar.find')) }; } catch { }
 
 
@@ -37,14 +38,14 @@ const lakeTrips = () => { const near = PLACES.filter(p => areaOf(p) === 'lake').
 const swimFold = () => `<details class="fold" id="swims"${[5, 6, 7, 8].includes(new Date().getMonth()) ? ' open' : ''}><summary>${tt`Где купаться`}</summary><p class="mut">${WATER}</p>${Object.keys(SWIM).map(id => row(PLACES.find(p => p.id === id), SWIM[id][0])).join('')}</details>`;
 const strip = l => `<div class="strip">${l.map(t => `<a class="tile" href="route.html#${pack(t.ids, false)}"><img src="img/s/${t.img || t.ids[0]}.webp" alt="" loading="lazy"><b>${t.name}</b><span>${days(t.days)}, ${tt`${kms(t.km)} км`}</span></a>`).join('')}</div>`;
 // Чуйская область близко к столице: сверху поездки, которые укладываются в один день
-const chuyTop = () => { const l = tours(1).filter(t => t.ids.every(x => areaOf(PLACES.find(p => p.id === x)) === 'chuy')).sort((a, b) => a.km - b.km); return (l.length ? `<h3 class="go">${tt`Поездки на один день`}</h3>${strip(l)}` : '') + skiFold(skiing) + hillsFold(eating); };
+const chuyTop = () => { const l = tours(1).filter(t => t.ids.every(x => areaOf(PLACES.find(p => p.id === x)) === 'chuy')).sort((a, b) => a.km - b.km); return (l.length ? `<h3 class="go">${tt`Поездки на один день`}</h3>${strip(l)}` : '') + skiFold(skiing) + doFold(doing) + hillsFold(eating); };
 const lakeTop = () => `<p class="mut">${season()}</p>${shoreBox()}<h3 class="go">${tt`Готовые поездки`}</h3>${strip(lakeTrips())}
   ${(cold() ? [warmFold, swimFold] : [swimFold, warmFold]).map(f => f()).join('')}${eatFold()}`;
 
 function render() {
   const { q, cat, max, saved, all } = state, on = !!(q.trim() || cat || max < FAR || saved || all), list = find(state), region = !q.trim() && AREAS.find(a => a.id === ({ [CITY]: 'city', [LAKE]: 'lake' }[cat] || cat));
   $('#results').hidden = !on; $('#story').hidden = on;
-  if (on) { $('#count').textContent = all && list.length === PLACES.length ? tt`Все места` : region && list.length ? `${cat === LAKE ? region.name : region.full}, ${places(list.length)}` : list.length ? (`${tt`Нашлось`} `) + places(list.length) : tt`Ничего`; $('#count').classList.toggle('hidden', !list.length); $('#rows').innerHTML = cat === LAKE && !q.trim() ? (max >= FAR && !saved ? lakeTop() : '') + coasts(list) : (cat === 'chuy' && !q.trim() && max >= FAR && !saved ? chuyTop() : cat === CITY && !q.trim() && max >= FAR && !saved ? kidsFold(kids) : KIDS_WORD.test(q.toLowerCase()) ? kidsFold(true) : SKI_WORD.test(q.toLowerCase()) ? skiFold(true) : HILL_WORD.test(q.toLowerCase()) ? hillsFold(true) : '') + list.map(p => row(p)).join(''); const extra = !!$('#rows').querySelector('.fold'); $('#none').hidden = !!list.length || extra; if (extra && !list.length) $('#count').classList.add('hidden'); fillShores($('#shores')); }
+  if (on) { $('#count').textContent = all && list.length === PLACES.length ? tt`Все места` : region && list.length ? `${cat === LAKE ? region.name : region.full}, ${places(list.length)}` : list.length ? (`${tt`Нашлось`} `) + places(list.length) : tt`Ничего`; $('#count').classList.toggle('hidden', !list.length); $('#rows').innerHTML = cat === LAKE && !q.trim() ? (max >= FAR && !saved ? lakeTop() : '') + coasts(list) : (cat === 'chuy' && !q.trim() && max >= FAR && !saved ? chuyTop() : cat === CITY && !q.trim() && max >= FAR && !saved ? kidsFold(kids) : KIDS_WORD.test(q.toLowerCase()) ? kidsFold(true) : SKI_WORD.test(q.toLowerCase()) ? skiFold(true) : HILL_WORD.test(q.toLowerCase()) ? hillsFold(true) : DO_WORD.test(q.toLowerCase()) ? doFold(true) : '') + list.map(p => row(p)).join(''); const extra = !!$('#rows').querySelector('.fold'); $('#none').hidden = !!list.length || extra; if (extra && !list.length) $('#count').classList.add('hidden'); fillShores($('#shores')); }
   $$('#chips button').forEach(b => b.setAttribute('aria-pressed', b.value === cat)); $('#open').classList.toggle('on', max < FAR || saved);
   $('#max').value = max; $('#only').checked = saved; $('#maxl').textContent = max < FAR ? tt`Не дальше ${max} км ${lc(START.from)} по дороге` : tt`Любое расстояние`;
   $('#apply').textContent = list.length ? tt`Показать ${places(list.length)}` : tt`Ничего не нашлось`;
@@ -56,7 +57,7 @@ if (location.hash === '#from') { history.replaceState(null, '', location.pathnam
 // Подсказки прямо под полем: их видно и с открытой клавиатурой
 const box = $('#hints'), q = $('#q'); let at = -1;
 function hints(on = true) {
-  at = -1; const text = q.value.trim(), list = on && text ? find({ q: text }).slice(0, 5) : []; box.hidden = !on || !text; q.setAttribute('aria-expanded', !box.hidden); q.removeAttribute('aria-activedescendant'); if (!list.length && [KIDS_WORD, SKI_WORD, HILL_WORD].some(r => r.test(text.toLowerCase()))) { box.hidden = true; q.setAttribute('aria-expanded', false); } if (box.hidden) return;
+  at = -1; const text = q.value.trim(), list = on && text ? find({ q: text }).slice(0, 5) : []; box.hidden = !on || !text; q.setAttribute('aria-expanded', !box.hidden); q.removeAttribute('aria-activedescendant'); if (!list.length && [KIDS_WORD, SKI_WORD, HILL_WORD, DO_WORD].some(r => r.test(text.toLowerCase()))) { box.hidden = true; q.setAttribute('aria-expanded', false); } if (box.hidden) return;
   box.innerHTML = list.length ? list.map((p, i) => `<a role="option" id="h${i}" aria-selected="false" tabindex="-1" href="place.html#${p.id}"><img src="img/s/${p.id}.webp" alt=""><span><b>${p.name}</b><small>${p.cat}, ${p.dist}</small></span>${icon('fwd', 18)}</a>`).join('') : `<p class="mut">${tt`По запросу «${esc(text)}» ничего нет. Проверьте буквы или попробуйте другое слово.`}</p>`;
 }
 q.value = state.q; const cross = clearable(q); const lift = () => { if (innerWidth < 860 && $('#find').getBoundingClientRect().top > 24) $('#find').scrollIntoView({ block: 'start' }); }; // поле наверх, чтобы клавиатура не закрыла подсказки
@@ -96,7 +97,7 @@ $('#lands').innerHTML = `<h2>${tt`Другие области`}</h2><div class="
 $('#lands').onclick = e => { const b = e.target.closest('button'); if (b) openArea(b.value); };
 paintNear(); if (unknown() || stale()) findMe();
 function openArea(cat) { state = { ...EMPTY, cat }; q.value = ''; cross(); render(); $('#chips [aria-pressed=true]')?.scrollIntoView({ inline: 'center', block: 'nearest' }); scrollTo({ top: 0, behavior: CALM ? 'auto' : 'smooth' }); }
-if (['#ski', '#hills', '#chuy'].includes(location.hash)) { skiing = location.hash === '#ski'; eating = location.hash === '#hills'; history.replaceState(null, '', location.pathname); state = { ...EMPTY, cat: 'chuy' }; q.value = ''; cross(); }
+if (['#ski', '#hills', '#do', '#chuy'].includes(location.hash)) { skiing = location.hash === '#ski'; eating = location.hash === '#hills'; doing = location.hash === '#do'; history.replaceState(null, '', location.pathname); state = { ...EMPTY, cat: 'chuy' }; q.value = ''; cross(); }
 { const h = location.hash; if (['#city', '#kids', '#lake', '#search', '#all'].includes(h)) { kids = h === '#kids'; history.replaceState(null, '', location.pathname); if (h === '#search') { state = { ...EMPTY }; q.value = ''; cross(); setTimeout(() => q.focus(), 60); } else { state = { ...EMPTY, cat: { '#city': CITY, '#kids': CITY, '#lake': LAKE }[h] || '' }; q.value = ''; cross(); } } }
 addEventListener('pageshow', e => { if (e.persisted) { hints(false); repaint(); render(); } });
 render();
