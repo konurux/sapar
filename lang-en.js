@@ -1,5 +1,17 @@
 // Английский. ui: русская строка из кода → перевод. Перед запуском перевод должен прочитать носитель языка.
 const ui = {
+ "Бишкек с детьми": "Bishkek with children",
+ "В Караколе есть свой зоопарк, «Бугу эне».": "Karakol has its own zoo, Bugu Ene.",
+ "В городе есть парк «Асман» с каруселями и колесом обозрения, а рядом зоопарк Zoobishkek. Оба на проспекте Токомбаева, 166.": "The city has Asman Park with rides and a Ferris wheel, and the Zoobishkek zoo next door. Both are at 166 Tokombaev Avenue.",
+ "Парк «Асман»": "Asman Park",
+ "Карусели, горки, картинг и колесо обозрения высотой 92 метра": "Carousels, roller coasters, go-karts and a 92-metre Ferris wheel",
+ "Колесо: взрослым {0} сомов, детям {1}. Платный ли вход в парк, спросите по телефону": "Ferris wheel: adults {0} som, children {1}. Call to ask whether there is a fee to enter the park",
+ "Зоопарк Zoobishkek": "Zoobishkek zoo",
+ "Здесь лечат и выхаживают спасённых животных": "Rescued animals are treated and cared for here",
+ "Вход: взрослым {0} сомов, детям {1}": "Entry: adults {0} som, children {1}",
+ "Парк и зоопарк стоят рядом, на юге города: проспект Токомбаева, 166. Их легко обойти за один раз.": "The park and the zoo are side by side in the south of the city, at 166 Tokombaev Avenue. It is easy to see both in one trip.",
+ "Сверено 1 января 2027 года. В праздники и зимой сначала позвоните.": "Checked on 1 January 2027. On holidays and in winter, call first.",
+ "Адрес: проспект Токомбаева, 166, на юге Бишкека.": "Address: 166 Tokombaev Avenue, in the south of Bishkek.",
  "Свободный день": "Free day",
  "без переездов, отдых на месте": "no driving, rest where you are",
  "На день лучше что-то одно": "For one day, one thing works best",
