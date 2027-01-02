@@ -143,3 +143,4 @@ main.full{grid-template:minmax(0,1fr)/minmax(0,1fr)}main.full #panel{display:non
 
 /* На телефоне у карты одно солнце: Акыл. Выход на главную просто стрелкой */
 @media(max-width:799px){#logo i{display:none}#logo{width:46px;padding:0;justify-content:center}#logo>svg{width:24px;height:24px;color:var(--ink)}}
+#lang span{display:grid;place-items:center;width:44px;height:44px;padding:0;border-radius:50%}

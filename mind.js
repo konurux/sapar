@@ -6,6 +6,7 @@ import { KIDS, kidsSay, WHERE } from './kids.js';
 import { DO, DO_WORD, doSay, CRAFT, CRAFT_WORD } from './do.js';
 import { HILLS, hillNamed } from './eat.js';
 import { SKI, SKI_WORD, skiSay } from './ski.js';
+import { off } from './season.js';
 import { LANG, tt } from './i18n.js';
 import { answer, plain, findPlaces } from './brain.js';
 import { make, parse } from './planner.js';
@@ -29,16 +30,16 @@ const TIME = /\d{1,2}:\d\d|до \d|с \d+ до|until \d|чейин/i;
 const open = id => [GUIDE[id].facts.find(f => f[0] === tt`Часы работы`)?.[1], priceSay(id)].flat().filter(Boolean).filter((x, i) => !i || TIME.test(x)).join(' ') || 'not in the guide: say you do not know the hours, advise to check in 2ГИС or on the spot';
 function about(id) {
   const p = byId(id), g = GUIDE[id]; if (!p) return { id, error: 'unknown place id' }; const r = road(HOME, id);
-  return { id, name: p.name, kind: p.cat, from: `${START.name}: ${kms(r.km)} km, ${hours(r.min)} by car one way`, transport: bus(id) || 'unknown', story: g.story, facts: g.facts, season: g.season, summer_only: !!g.summer, ...(dry(id) && { warn_first: DRY }), wear: g.wear, visit_length_hours: g.stay, opening_hours: open(id), prices: priceSay(id) || (g.facts.some(f => /\d/.test(f[1]) && /сом|som/.test(f[1])) ? 'see facts' : 'unknown, say so'), near: near(id), ...(warmNear(id).length && { hot_springs_open_all_year: warmNear(id).map(warmSay) }) };
+  return { id, name: p.name, kind: p.cat, from: `${START.name}: ${kms(r.km)} km, ${hours(r.min)} by car one way`, transport: bus(id) || 'unknown', story: g.story, facts: g.facts, season: g.season, summer_only: !!g.summer, ...(off(id) && { out_of_season_today: 'Say this first if asked to go now' }), ...(dry(id) && { warn_first: DRY }), wear: g.wear, visit_length_hours: g.stay, opening_hours: open(id), prices: priceSay(id) || (g.facts.some(f => /\d/.test(f[1]) && /сом|som/.test(f[1])) ? 'see facts' : 'unknown, say so'), near: near(id), ...(warmNear(id).length && { hot_springs_open_all_year: warmNear(id).map(warmSay) }) };
 }
 // Что модель может попросить. box копит то, что увидит человек: план, карточки, кнопки
 const TOOLS = {
   make_plan(d, box) {
     // Что человек сказал прямо, важнее того, что модель забыла или додумала
-    const h = box.heard; d = { ...d, car: d.car ?? h.car, people: d.people ?? h.men, kids: d.kids ?? h.kids, budget_som: h.fx ? h.money : d.budget_som ?? h.money, budget_per_person: d.budget_per_person ?? h.per, count_lodging: h.bed ?? undefined, cheap: h.cheap ?? (h.money ? undefined : d.cheap), stay_in_bishkek: h.base };
+    const h = box.heard; d = { ...d, car: d.car ?? h.car, people: d.people ?? h.men, kids: d.kids ?? h.kids, budget_som: h.fx ? h.money : d.budget_som ?? h.money, budget_per_person: d.budget_per_person ?? h.per, count_lodging: h.bed ?? undefined, at: h.at, by: h.by, cheap: h.cheap ?? (h.money ? undefined : d.cheap), stay_in_bishkek: h.base };
     if (d.area === 'bishkek' && h.dest !== 'bishkek') delete d.area;
     const m = make(d, box.t); if (m.error) return m; box.plan = m.plan; box.t = m.t; box.chips = m.chips;
-    return { shown_to_person: 'The plan card with days, places, transport and sums is already on screen', days: m.plan.list, sums_som_per_person: m.plan.rows, total: m.plan.sum, notes: [...m.say, ...m.tail].filter(s => s.trim()) };
+    return { shown_to_person: 'The plan card with days, places, transport and sums is already on screen', days: m.plan.list, sums_som_per_person: m.plan.rows, total: m.plan.sum, ...(m.plan.list.length > 1 && { lodging: 'See notes. Unless the person said they have a place to stay, lodging is needed: never say it is not' }), notes: [...m.say, ...m.tail].filter(s => s.trim()) };
   },
   place_info(d, box) { const l = (Array.isArray(d.ids) ? d.ids : []).slice(0, 4); box.seen.push(...l.filter(byId)); return l.map(about); },
   async guide_search(d, box) {
@@ -74,10 +75,10 @@ async function step(messages, onText, signal) {
 
 // Прошлый разговор отдаём словами: условия последнего плана отдельно, чтобы менялось только то, о чём просят
 const past = log => { const out = []; for (const m of log.slice(-12)) { const role = m.me ? 'user' : 'assistant', text = m.me || [...m.say, ...(m.plan ? [`[plan card: ${m.plan.list.map((d, i) => `${i + 1}) ${d.ids.join(', ')}`).join('; ')}; total ${m.plan.sum} som]`] : []), ...(m.tail || [])].join('\n').trim(); if (text) out.push({ role, content: text.slice(0, 1500) }); } while (out[0]?.role === 'assistant') out.shift(); return out; };
-const known = t => t && Object.fromEntries(Object.entries({ days: t.days, budget_som: t.money, budget_per_person: t.per, people: t.men, car: t.car, kids: t.kids, cheap: t.cheap, count_lodging: t.bed, season: t.summer === undefined ? undefined : t.summer ? 'summer' : 'winter', area: t.dest, stay_in_bishkek: t.base, must_places: t.ids, skip_places: t.drop, avoid: t.not, interests: t.want }).filter(([, v]) => v !== undefined && v !== '' && !(Array.isArray(v) && !v.length)));
+const known = t => t && Object.fromEntries(Object.entries({ days: t.days, budget_som: t.money, budget_per_person: t.per, people: t.men, car: t.car, kids: t.kids, cheap: t.cheap, count_lodging: t.bed, season: t.summer === undefined ? undefined : t.summer ? 'summer' : 'winter', area: t.dest, stay_in_bishkek: t.base, must_places: t.ids, skip_places: t.drop, avoid: t.not, interests: t.want, travel_date: t.at }).filter(([, v]) => v !== undefined && v !== '' && !(Array.isArray(v) && !v.length)));
 
 // Все прямые условия из слов человека за разговор: последнее слово главнее
-const hear = (log, q) => { const o = {}; for (const m of [...log.filter(x => x.me).slice(-10).map(x => x.me), q]) { const d = parse(plain(m), findPlaces); for (const k of ['car', 'men', 'kids', 'money', 'per', 'bed', 'cheap', 'base', 'dest', 'days', 'fx']) if (d[k] !== undefined) o[k] = d[k]; } return o; };
+const hear = (log, q) => { const o = {}; for (const m of [...log.filter(x => x.me).slice(-10).map(x => x.me), q]) { const d = parse(plain(m), findPlaces); for (const k of ['car', 'men', 'kids', 'money', 'per', 'bed', 'cheap', 'base', 'dest', 'days', 'fx']) if (d[k] !== undefined) o[k] = d[k]; if (d.at) { o.at = d.at; o.by = d.by; } else if (d.summer !== undefined) { delete o.at; delete o.by; } } return o; };
 // Ответ базы прикладываем к каждому вопросу: тогда модели незачем вспоминать цены самой
 async function facts(q, ctx, box, log) {
   const late = new Promise(r => setTimeout(r, 3000)), a = await Promise.race([answer(q, { place: ctx.place }).catch(() => null), late]), ids = findPlaces(q).slice(0, 2);
@@ -122,7 +123,7 @@ function strange(text, messages) {
 }
 
 export async function live(q, log, ctx) {
-  const box = { seen: [], t: ctx.t, heard: hear(log, q) }, h = box.heard, state = { ...await facts(q, ctx, box, log), remember: ['Your name is Акыл (Akyl). «Акыл» means mind, wisdom in Kyrgyz. You are never called Нур', 'Ошский базар is a market in Bishkek, not in the city of Osh', 'Opening hours and times of services: only as opening_hours says. The season tells about months, not about hours. Never guess them', ...(/аэропорт|airport|прилет|прилёт|самол[её]т|153|flight|учак/i.test(q) ? ['Airport bus 153: 7:30 to 20:00 every 10–15 minutes, at night exactly three buses: 0:00, 3:00 and 5:00. Name all three. The night departure point must be checked in advance'] : []), ...(h.days ? [`The person already said: ${h.days} day(s). Asking how many days is a mistake`] : []), ...(h.days === 1 ? ['From Bishkek one day is enough for Ала-Арча or Бурана. Иссык-Куль is 4 hours one way: too far for one day'] : [])], said: { days: h.days, budget_som: h.money, budget_note: h.fx?.n ? `the person said ${h.fx.n} ${h.fx.c}, this is about ${h.money} som` : undefined, people: h.men, car: h.car, kids: h.kids }, start: START.name, viewing_place: ctx.place, trip: known(ctx.t) }, stopper = new AbortController(); const bad = new Set(); let timer, again = false; const alarm = () => { clearTimeout(timer); timer = setTimeout(() => stopper.abort(), 25000); };
+  const box = { seen: [], t: ctx.t, heard: hear(log, q) }, h = box.heard, state = { ...await facts(q, ctx, box, log), remember: ['Your name is Акыл (Akyl). «Акыл» means mind, wisdom in Kyrgyz. You are never called Нур', 'Ошский базар is a market in Bishkek, not in the city of Osh', 'Opening hours and times of services: only as opening_hours says. The season tells about months, not about hours. Never guess them', ...(/аэропорт|airport|прилет|прилёт|самол[её]т|153|flight|учак/i.test(q) ? ['Airport bus 153: 7:30 to 20:00 every 10–15 minutes, at night exactly three buses: 0:00, 3:00 and 5:00. Name all three. The night departure point must be checked in advance'] : []), ...(h.days ? [`The person already said: ${h.days} day(s). Asking how many days is a mistake`] : []), ...(h.days === 1 ? ['From Bishkek one day is enough for Ала-Арча or Бурана. Иссык-Куль is 4 hours one way: too far for one day'] : [])], said: { days: h.days, budget_som: h.money, budget_note: h.fx?.n ? `the person said ${h.fx.n} ${h.fx.c}, this is about ${h.money} som` : undefined, people: h.men, car: h.car, kids: h.kids, travel_date: h.at && (h.by === 'day' ? h.at : h.by !== 'month' ? `${h.by}, make_plan already knows it` : `month ${h.at.slice(0, 7)}, make_plan already knows it`) }, start: START.name, viewing_place: ctx.place, trip: known(ctx.t) }, stopper = new AbortController(); const bad = new Set(); let timer, again = false; const alarm = () => { clearTimeout(timer); timer = setTimeout(() => stopper.abort(), 25000); };
   const messages = [...past(log), { role: 'user', content: [...(`<app_state>${JSON.stringify(state)}</app_state>`.match(/[\s\S]{1,2900}/g)).slice(0, 8).map(text => ({ type: 'text', text })), { type: 'text', text: q }] }];
   try {
     for (let i = 0; i < 5; i++) {

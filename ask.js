@@ -69,6 +69,7 @@ const sent = location.hash === '#photo' && get('ask', null);
 if (sent) { set('ask', null); history.replaceState(null, '', 'ask.html'); shown(sent.img, sent); past(); }
 else if (from) { add({ say: [tt`${from.name}. Что рассказать?`], cards: [from.id] }); chips([tt`Как туда добраться?`, tt`Когда туда ехать?`, tt`Что туда взять?`, tt`Какая там погода?`, tt`Что рядом?`]); }
 else if (log.length) past();
+if (location.hash === '#ask') { const w = get('ask', null); set('ask', null); history.replaceState(null, '', 'ask.html'); if (w?.q) setTimeout(() => ask(w.q)); } // вопрос с главной
 if (alive()) $('#hello').insertAdjacentHTML('beforeend', `<p class="mut small">${tt`Отвечает языковая модель. Личные данные не пишите.`}</p>`);
 
 // Голос: распознаёт сам браузер

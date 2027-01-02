@@ -22,6 +22,7 @@ import { stamps, rank } from './stamps.js';
 import { lake, LAKE_ALL } from './lake.js';
 import { talk } from './planner.js';
 import { small } from './small.js';
+import { seasonAsk } from './season.js';
 import { TRAIN, bus, side, som, fromKarakol, CHECKED } from './transit.js';
 
 const SIGN = { '$': 'usd', '€': 'eur', '₽': 'rub', '₸': 'kzt' };
@@ -64,6 +65,8 @@ export async function answer(text, ctx = {}) {
   { const c = hillNamed(s); if (c) return out(hillOne(c), { cards: [], link: [tt`Все кафе в предгорьях`, 'places.html#hills'] }); }
   if (has(/поесть|покушать|кафе|ресторан|поужин|пообед|форел|trout| eat |lunch|dinner|restaurant|cafe|тамактан|тамак ич/) && !has(/ дн(я|ей|и) | на один день| маршрут | план|поездк|рыбалк|ловить|поймать|иссык|озер|issyk|karakol|ысык|lake|каракол|чолпон|бостери|ананьев/) && (['alaarcha', 'atabeyit', 'alamedingorge', 'kashkasuu'].includes(id) || ((!p || id === 'bishkek') && has(/форел|trout| гор(ах|ы) |предгор|кашка ?су|foothill|mountains/)))) return out(hillSay(id), { cards: [], link: [tt`Все кафе в предгорьях`, 'places.html#hills'] });
   if (ctx.t?.seen?.length && / (сохрани|запомни|save|сакта)\S* /.test(ask) && !/сохраненн|сохранил/.test(ask)) { set('saved', [...new Set([...get('saved', []), ...ctx.t.seen])]); return out(tt`Сохранил все места плана. Они лежат во вкладке «Моё».`, { mood: 'happy', link: [tt`Открыть сохранённое`, 'me.html#saved'] }); }
+  // Что сейчас по сезону, куда в мае, можно ли зимой на Сон-Куль
+  { const q = seasonAsk(ask, findPlaces(text)); if (q) return out(q.say, { ...q, place: q.near ? ctx.place : q.cards[0], chips: q.near ? [tt`Куда съездить на один день?`, tt`Собери поездку на 3 дня`] : [tt`Как туда добраться?`, tt`Какая там погода?`] }); }
   const plan = talk(ask, findPlaces, ctx.t); if (plan) return out([], { ...plan, extra: undefined, say: [plan.say[0], plan.extra, ...plan.say.slice(1)].filter(Boolean) });
   if (has(/по ?к[иы]р?гы[зс]|кыргызск\S+ (слов|фраз|язык)|разговорник|как (сказать|будет|спросить|поздороваться|поблагодарить)/)) {
     const skip = /^(как|сказать|будет|спросить|мне|можно|это|по|на|кыргызски|киргизски|что|слово|фраза|пожалуйста|how|do|does|you|say|in|kyrgyz|is|the|to|for|what|can|ask|phrase|word|please|it)$/, w = s.trim().replace(/поздороваться/, 'здравствуйте').replace(/поблагодарить/, 'спасибо').split(' ').filter(x => x.length > 1 && !skip.test(x)), all = PHRASES.flatMap(x => x[1]), l = all.map(x => [x, w.filter(y => words(x[0]).includes(' ' + y.slice(0, Math.max(3, y.length - 2)))).length]).filter(x => x[1]).sort((a, b) => b[1] - a[1] || a[0][0].length - b[0][0].length).filter((x, _, a) => x[1] === a[0][1]).slice(0, 2);
@@ -115,9 +118,9 @@ export async function answer(text, ctx = {}) {
   }
   if (!p && has(/сколько (ехать|км|километр)|добрат|доехать|как попасть/)) return out(tt`Дорогу туда я пока не знаю. Могу посчитать путь до мест гида, выберите ближайшее.`, { cards: near('museum', 9).concat('museum'), miss: true });
   if (has(/взять|надеть|одеть|одежд|собрать|обув|вещи/)) return p ? out([p.name + '. ' + GUIDE[id].wear, seasonNote([id])], { cards: [id], chips: [tt`Какая там погода?`, tt`Как туда добраться?`] }) : out(tt`В горы берите закрытую обувь, куртку, воду, крем от солнца и заряженный телефон: даже летом вечером холодно. Скажите, куда едете, и я отвечу точнее.`, { chips: [tt`Что взять на Сон-Куль?`, tt`Что надеть в Ала-Арчу?`] });
-  if (has(/когда|открыт|закрыт|сезон|перевал|зимой|летом|весной|осенью|какое время/) && !has(/на \S+ д(ень|ня|ней)|недел|выходн/)) {
+  if (has(/когда|открыт|закрыт|сезон|перевал|зимой|летом|весной|осенью|какое время/) && !has(/на \S+ д(ень|ня|ней)|недел|выходн/) && (p || !has(/дет(и|ьми|ям|ей) |ребен/))) {
     if (p) return out([p.name + '. ' + GUIDE[id].season, dry(id) ? '' : seasonNote([id])], { cards: [id], chips: [tt`Какая там погода?`, tt`Что туда взять?`] });
-    if (has(/зимой|сейчас/) || isWinter()) return out(tt`Зимой удобны места рядом с Бишкеком и берег Иссык-Куля. На Сон-Куль, Кёль-Суу, Сары-Челек, в Таш-Рабат и к пику Ленина лучше ехать летом: дорогу закрывает снег.`, { cards: ['alaarcha', 'burana', 'issykkul'] });
+    if (has(/зимой|сейчас/) || isWinter() && !has(/летом/)) return out(tt`Зимой удобны места рядом с Бишкеком и берег Иссык-Куля. На Сон-Куль, Кёль-Суу, Сары-Челек, в Таш-Рабат и к пику Ленина лучше ехать летом: дорогу закрывает снег.`, { cards: ['alaarcha', 'burana', 'issykkul'] });
     return out(tt`На Сон-Куль, Кёль-Суу, в Таш-Рабат и к пику Ленина едут летом, с середины июня до начала сентября. Большинство остальных мест доступны почти весь год.`, { cards: ['sonkul', 'issykkul', 'alaarcha'] });
   }
   if (id === 'issykkul' && has(/купа/) && has(/бесплатн/)) return out([tt`По нашим данным, бесплатно купаются в Балыкчы, на городском пляже Чолпон-Аты, в Пристани-Пржевальск и Каджи-Сае.`, WATER], { cards: ['balykchy', 'cholpon', 'pristan', 'kajisay'] });
