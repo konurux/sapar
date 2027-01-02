@@ -1,5 +1,10 @@
 // Английский. ui: русская строка из кода → перевод. Перед запуском перевод должен прочитать носитель языка.
 const ui = {
+ "Телефон": "Phone",
+ "Возьмите удобную обувь, воду и наличные.": "Bring comfortable shoes, water and cash.",
+ "С июня по сентябрь.": "From June to September.",
+ "Круглый год.": "All year round.",
+ "Место добавил автор гида.": "This place was added by the author of the guide.",
  "Закрыто по {0}": "Closed through {0}",
  "Сейчас закрыто": "Closed now",
  "Цена: {0}": "Price: {0}",

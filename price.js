@@ -1,7 +1,7 @@
 // Цены и часы на Иссык-Куле. Сверено 30.12.2026. Если источники расходятся или данные старые, так и сказано.
 import { tt } from './i18n.js';
 import { SWIM } from './swim.js';
-import { freshPrice, checked } from './fresh.js';
+import { freshPrice, checked, news } from './fresh.js';
 const CIS = tt`Гости из стран бывшего СССР`, ALL = tt`Гости из других стран`, KG = tt`Граждане Кыргызстана`, CAR = tt`Легковая машина`, KIDS = tt`Дети`, HRS = tt`Часы`, IN = tt`Вход`, som = n => tt`${n} сомов`, FREE12 = tt`До 12 лет бесплатно`;
 const GORGE = [[KG, som('20')], [CIS, som('100')], [ALL, som('220')], [CAR, som('80')], [KIDS, FREE12]], JUNE = tt`Тарифы лесхоза, июнь 2025 года. Платят картой или по QR-коду.`;
 const PARK = [IN, tt`Около 250 сомов с человека и 100 за палатку, наличными`], PARKNOTE = tt`Официального тарифа парк не публикует, это суммы из путеводителей.`;
@@ -23,6 +23,7 @@ export const PRICE = { // rows: что и сколько, note: наскольк
 const K = ['Kaktus.media: плата в ущельях', 'https://kaktus.media/doc/525335_za_vezd_v_piat_samyh_izvestnyh_ysheliy_kyrgyzstana_nyjno_platit._tam_ystanovili_shlagbaymy.html'], D = ['Destination Karakol: музеи и храмы', 'https://destinationkarakol.com/what-to-do/attractions-museums/'], T = ['This is Kyrgyzstan: Karakol', 'https://thisis-kyrgyzstan.com/guides/karakol-guide'];
 // Платные места, где свежей цены в источниках нет
 export const ASK_PRICE = ['museum', 'finearts', 'frunze', 'philharmonic', 'opera', 'circus', 'tashrabat', 'sulayman', 'uzgen', 'atabeyit', 'rotfront', 'suyab'];
+for (const n of news) if (!n.price) ASK_PRICE.push(n.id);
 freshPrice(PRICE, ASK_PRICE);
 export const PRICE_SRC = { kashkasuu: [[tt`Прайс курорта`, 'https://kashka-suu.kg/prices']], ruhordo: [['2ГИС: Рух Ордо, цены', 'https://2gis.kg/cholpon-ata/firm/70000001027835536/tab/menu']], petro: [['Wikivoyage: Чолпон-Ата', 'https://ru.wikivoyage.org/wiki/%D0%A7%D0%BE%D0%BB%D0%BF%D0%BE%D0%BD-%D0%90%D1%82%D0%B0']], pristan: [['2ГИС: музей Пржевальского, цены', 'https://2gis.kg/bishkek/firm/70000001027784542/tab/menu'], D], semenov: [K], jetioguz: [K], altynarashan: [K, T, ['Passport Nomads: Altyn Arashan', 'https://passportnomads.com/altyn-arashan-kyrgyzstan/']], karakol: [D], trinity: [D], karakolgorge: [['Горнолыжная база «Каракол»: прайс', 'https://karakol-ski.kg/price'], T], alakul: [T], cholpon: [['2ГИС: исторический музей', 'https://2gis.kg/cholpon-ata/firm/70000001027865248']],
   bokonbaevo: [['Visit Kyrgyzstan: Bokonbaevo', 'https://visitkyrgyzstan.org/things-to-do-bokonbaevo/']], skazka: [['Guidese: Skazka Canyon', 'https://guidese.com/destinations/skazka-canyon']], barskoon: [['Asia Mix Travel: Barskoon', 'https://asiamixtravel.com/blog/barskoon-gorge'], ['Rubrikator: отзывы о Барскооне', 'https://rubrikator.org/items/ushelie-barskoon-kirgiziya_193503']] };

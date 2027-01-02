@@ -14,9 +14,15 @@ if (URL_) {
     if (!d?.doc || typeof d.doc !== 'object') return; const same = JSON.stringify(d.doc) === JSON.stringify(old?.doc); mem('fresh', JSON.stringify({ t: Date.now(), doc: d.doc })); doc = safe(d.doc); if (started && !same) dispatchEvent(new Event('fresh'));
   }).catch(() => { });
   // Ждём недолго и только когда запас старый: первая страница не должна тормозить
-  if (!(Date.now() - old?.t < 6e5)) await Promise.race([net, new Promise(ok => setTimeout(ok, old ? 300 : 600))]); started = true;
+  if (!(Date.now() - old?.t < 6e5)) await Promise.race([net, new Promise(ok => setTimeout(ok, old ? 300 : 600))]);
+  // Ссылка ведёт на новое место, а мы о нём ещё не знаем: без ответа сервера открывать нечего
+  if (location.hash.match(/\bn[a-z]{9}\b/g)?.some(id => !doc['new:' + id])) await net; started = true;
 }
-const say = x => x?.[LANG] || x?.ru || '', of = id => doc['place:' + id] || {};
+// Места, которые хозяин добавил в админке. Берём только целые записи: без фото, точки или дорог страница не соберётся
+export const news = Object.entries(doc).filter(([k, n]) => /^new:n[a-z]{9}$/.test(k) && n?.name?.ru && n.text?.ru && n.story?.length && n.at?.every?.(Number.isFinite) && n.pic?.key && n.road).map(([k, n]) => ({ ...n, id: k.slice(4) }));
+const fresher = Object.fromEntries(news.map(n => [n.id, n]));
+export const isNew = id => id in fresher, all3 = x => [x.ru, x.ky, x.en].filter(Boolean).join(' ');
+export const say = x => x?.[LANG] || x?.ru || '', of = id => doc['place:' + id] || {};
 const iso = d => d ? `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` : new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Bishkek' });
 // «Пока не сниму» не значит «навсегда»: для поездок позже чем через полтора месяца место не убираем
 const valid = (x, d) => !!x && (x.till ? iso(d) <= x.till : !d || d - Date.now() < 45 * 864e5);
@@ -52,10 +58,10 @@ export function freshItems(kind, list) {
 // Фото. Ключ: main и w лежат на сайте, 2–9 в img/m, u… на сервере
 const AT = { '': 'b', 's/': 's', 'p/': 'p' };
 export const photos = id => of(id).photos;
-export const photoUrl = (id, key, dir = '') => key[0] === 'u' ? URL_ ? `${URL_}p/${key.slice(1)}-${AT[dir]}` : `img/${dir}${id}.webp` : key === 'main' ? `img/${dir}${id}.webp` : key === 'w' ? `img/${dir}${id}-w.webp` : `img/m/${id}-${key}.webp`;
+export const photoUrl = (id, key, dir = '') => key === 'main' && isNew(id) ? photoUrl(id, fresher[id].pic.key, dir) : key[0] === 'u' ? URL_ ? `${URL_}p/${key.slice(1)}-${AT[dir]}` : `img/${dir}${id}.webp` : key === 'main' ? `img/${dir}${id}.webp` : key === 'w' ? `img/${dir}${id}-w.webp` : `img/m/${id}-${key}.webp`;
 export const caption = (id, key) => say(photos(id)?.up[key]?.cap);
 export function credits(id) {
   const p = photos(id); if (!p) return []; const seen = new Set();
   return [p.main, p.winter, ...p.more].filter(k => k && p.up[k]?.by && !seen.has(k) && seen.add(k)).map(k => { const { by, licence, url } = p.up[k]; return { text: [by, licence].filter(Boolean).join(', '), url }; }).filter((c, i, l) => l.findIndex(x => x.text === c.text && x.url === c.url) === i);
 }
-export const allPhotos = () => Object.keys(doc).filter(k => k.startsWith('place:') && doc[k].photos).flatMap(k => { const id = k.slice(6), p = doc[k].photos; return [...new Set([p.main, p.winter, ...p.more])].filter(x => x?.[0] === 'u').flatMap(x => Object.keys(AT).map(d => photoUrl(id, x, d))); });
+export const allPhotos = () => news.flatMap(n => Object.keys(AT).map(d => photoUrl(n.id, n.pic.key, d))).concat(Object.keys(doc).filter(k => k.startsWith('place:') && doc[k].photos).flatMap(k => { const id = k.slice(6), p = doc[k].photos; return [...new Set([p.main, p.winter, ...p.more])].filter(x => x?.[0] === 'u').flatMap(x => Object.keys(AT).map(d => photoUrl(id, x, d))); }));

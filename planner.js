@@ -28,7 +28,7 @@ const WANT = {
   view: /красив|живописн|природ|пейзаж|фотограф|beautiful|scenic|nature|landscape|кооз|табият/, ski: /лыж|сноуборд| ski|snowboard/, odd: /необычн|нетурист|мало (людей|турист)|уедин| тих(о|ое|ие) |unusual|beaten|hidden|quiet|озгочо|адаттан тыш/ };
 const KINDS = { mountain: ['Горы'], lake: ['Озёра', 'Пляжи'], history: ['История', 'Музеи'], city: ['Парки', 'Сцена'], bazaar: ['Базары'], canyon: ['Каньоны'], museum: ['Музеи'], view: ['Горы', 'Озёра', 'Каньоны'], food: ['Базары'] };
 const ODD = ['kajisay', 'saltlake', 'tamgatash', 'bokonbaevo', 'chonkemin', 'boom', 'juuku', 'madygen', 'santash', 'kegety', 'alamedingorge', 'belogorka', 'tokmok', 'koltor', 'chunkurchak', 'kashkasuu', 'les', 'konorchek', 'orlovka', 'rotfront', 'suyab', 'shamshy', 'tuyuk'];
-const NEAR = ['alaarcha', 'burana', 'atabeyit', 'chonkemin', 'boom', 'issykata', 'alamedingorge', 'kegety', 'belogorka', 'tokmok', 'koltor', 'chunkurchak', 'kashkasuu', 'les', 'konorchek', 'orlovka', 'rotfront', 'suyab', 'shamshy', 'tuyuk'], close = id => byId(id).city || NEAR.includes(id);
+const NEAR = ['alaarcha', 'burana', 'atabeyit', 'chonkemin', 'boom', 'issykata', 'alamedingorge', 'kegety', 'belogorka', 'tokmok', 'koltor', 'chunkurchak', 'kashkasuu', 'les', 'konorchek', 'orlovka', 'rotfront', 'suyab', 'shamshy', 'tuyuk'], close = id => byId(id).city || NEAR.includes(id) || (byId(id).own && areaOf(byId(id)) === 'chuy');
 const inTown = () => HOME === 'bishkek' || road(HOME, 'museum').min < 45;
 
 // Что сказано в этой фразе. Поле есть, только если человек его назвал

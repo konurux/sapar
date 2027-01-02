@@ -11,7 +11,7 @@ import { PRICE, priceSay } from './price.js';
 import { eatSay, eatLake, FISH, hillSay, hillNamed, hillOne } from './eat.js';
 import { road } from './roads.js';
 import { byId, nameOf, full, tours, best, pack, days, hours, kms, isWinter, HOME, START, dry, dryWhy } from './trip.js';
-import { shut, shutSay } from './fresh.js';
+import { shut, shutSay, news } from './fresh.js';
 import { cost, num } from './cost.js';
 import { foreign } from './rates.js';
 import { weather, deg } from './weather.js';
@@ -32,7 +32,17 @@ const WHO = [['balastan', /бал+астан|дисней/], ['rotfront', /ро�
   ['philharmonic', /филармон/], ['frunze', /фрунзе/], ['manas', /манас(?!чи)|площад\S* ала ?тоо|^ ала ?тоо $|главн\S* площад|площад\S* ленин/], ['oak', /дубов|эмен парк/], ['victory', /площад\S* побед|монумент\S* побед|вечн\S* ог[оно]/], ['opera', / опер(а|е|у|ы|ой|н\S*) |балет|малдыбаев/], ['mosque', /мечет|сарахси/], ['panfilov', /панфилов|звездочк/], ['erkindik', /эркиндик|дзержинк/], ['cathedral', / собор| церк|православн| храм/], ['circus', / цирк/], ['alamedin', /ал[ао]м[еу]д/], ['dordoy', /дордо[йия]/], ['atabeyit', /ата ?беи[тй]|ата ?бейи?т|могил\S* айтматов|айтматов\S* (похорон|могил)|похорон\S* (\S+ )?айтматов|чон ?таш/],
   ['karakol', /каракол|дунганск|зоопарк|бугу ?эне/], ['sarychelek', /сары ?чел/], ['arslanbob', /арсл?ан ?бо|арстанбап|орехов/], ['kolsuu', /к[ео]л[ьа]? ?су/], ['altynarashan', /арашан/], ['tulparkul', /тулпар ?к|пик\S* ленин|ачи?ы?к ?таш/], ['toktogul', /токтогул/], ['uzgen', /узген|озгон/], ['suusamyr', /су+сам/], ['semenov', /семенов|семеновк|кырчын|григорьев/], ['barskoon', /барск[оа]|барскаун/], ['chonkemin', /кемин/], ['petro', /петроглиф|наскальн|рисунк\S* на камн/], ['finearts', /изобраз|искусств|айтиев|картин/],
   ['issykkul', /[иы]с+[ыи]к ?к[уо]л|(^| )на озер[оа] купа/], ['alaarcha', /ала ?арч|аларч/], ['burana', /буран|баласагун/], ['sonkul', /сон ?к[уое]л|сонг ?к[уое]л/], ['jetioguz', /дж?е[тд][иы] ?ог|жети ?ог|сем[ьи] бык/], ['skazka', /сказк/], ['tashrabat', /таш ?раб/], ['sulayman', /сул[аеэ][йи]ман|соломонов| ош[аеу]? /], ['museum', /музе[йяюе]/], ['bazaar', /базар|рынок|рынк|рынок/]];
-export const findPlaces = t => { const s0 = plain(t), s = s0.replace(/аэропорт\S* манас\S*/g, 'аэропорт').replace(/ манас\S*/g, x => / рейс| самолет| вылет| улета| лечу | flight| fly |airport|аэропорт| учак/.test(s0) ? ' аэропорт' : x).replace(/(петроглиф\S*|музе\S* искусств\S*|искусств\S*)( \S+){0,1} (чолпон|музе)\S*( ат\S*)?/g, '$1').replace(/музе\S* (?=изобраз|искусств)/g, '').replace(/^(?=.*(бурана|бураны|буране|бурану|ата ?бе[йи]|токм[оа]к))(?!.*историческ).*$/, x => x.replace(/ музе\S*/g, ' ')).replace(/ош(ск\S*|) (базар|рын)/g, 'базар'); const m = new Map();
+// Новые места узнаём по имени целиком, а по одному слову только тогда, когда этого слова больше нигде в гиде нет
+const COMMON = /^(кафе|ресторан|отель|гостиниц|хостел|юрт|лагер|баз|ферм|дом|двор|нов|стар|больш|мал|красн|бел|черн|золот|син|зелен|смотров|площадк|конн|клуб|кино|театр|магазин|рынок|центр|мост|источник|бассейн|каток|лыж|трасс|троп|поход|тур|cafe|hotel|hostel|camp|farm|house|new|old|big|small|red|white|black|gold|view|horse|club|center|centre|bridge|spring|pool|ski|trail|tour|жаны|эски|чон|кичи|кызыл|ак|кара|алтын)/;
+const KNOWN = new Set(news.length ? PLACES.filter(p => !p.own).flatMap(p => plain([p.name, p.words, p.text].join(' ')).split(' ')) : []), stem = w => w.length > 4 ? w.replace(/[аеиоуыэюяйь]$/, '') + '[а-яa-z]{0,3}' : w;
+const OWN = news.map(n => { const l = [n.name.ru, n.name.ky, n.name.en].filter(Boolean).map(x => plain(x).trim().split(' ')); return { id: n.id, full: l.map(a => new RegExp(` ${a.map(stem).join(' ')} `)), one: [...new Set(l.flat())].filter(w => w.length > 3 && !KNOWN.has(w) && !COMMON.test(w) && /\D/.test(w)).map(w => new RegExp(` ${stem(w)} `)) }; });
+export const findPlaces = t => {
+  if (!OWN.length) return builtIn(t); let s = plain(t); const got = [];
+  for (const o of OWN) for (const r of o.full) { const m = s.match(r); if (m) { got.push([o.id, m.index]); s = s.replace(m[0], ' ' + '_'.repeat(m[0].length - 2) + ' '); break; } }
+  for (const o of OWN) if (!got.some(g => g[0] === o.id)) { const m = o.one.map(r => s.match(r)).find(Boolean); if (m) got.push([o.id, m.index]); }
+  return [...got.sort((a, b) => a[1] - b[1]).map(g => g[0]), ...builtIn(s)];
+};
+const builtIn = t => { const s0 = plain(t), s = s0.replace(/аэропорт\S* манас\S*/g, 'аэропорт').replace(/ манас\S*/g, x => / рейс| самолет| вылет| улета| лечу | flight| fly |airport|аэропорт| учак/.test(s0) ? ' аэропорт' : x).replace(/(петроглиф\S*|музе\S* искусств\S*|искусств\S*)( \S+){0,1} (чолпон|музе)\S*( ат\S*)?/g, '$1').replace(/музе\S* (?=изобраз|искусств)/g, '').replace(/^(?=.*(бурана|бураны|буране|бурану|ата ?бе[йи]|токм[оа]к))(?!.*историческ).*$/, x => x.replace(/ музе\S*/g, ' ')).replace(/ош(ск\S*|) (базар|рын)/g, 'базар'); const m = new Map();
   for (const [id, r] of [...WHO, ...(langPack.who || [])]) { const i = s.search(r); if (i >= 0) m.set(id, Math.min(i, m.get(id) ?? i)); }
   if (m.has('beshtash') && !/ордо|мавзоле|гумбез/.test(s)) m.delete('manasordo'); if (m.has('manasordo') || m.has('beshtash')) m.delete('manas');
   if (m.has('trinity')) m.delete('cathedral'); if (['trinity', 'karakolgorge'].some(x => m.has(x))) m.delete('karakol'); if (['ruhordo', 'pristan'].some(x => m.has(x))) m.delete('museum'); if (['ruhordo', 'cholpon', 'saltlake'].some(x => m.has(x))) m.delete('issykkul'); if (['ruhordo', 'petro'].some(x => m.has(x))) m.delete('cholpon');

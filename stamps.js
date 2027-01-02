@@ -2,6 +2,7 @@
 import { tt, tr, LANG } from './i18n.js';
 import { get, set } from './store.js';
 import { byId } from './trip.js';
+import { news } from './fresh.js';
 import { lakeStamp, lakeSvg } from './lake.js';
 // рисунок 60×60, форма, краска, радиус в км, где засчитываем
 export const STAMP = {
@@ -82,13 +83,16 @@ export const STAMP = {
   shamshy: ['M14 50V40M6 40l8-12 8 12zM8 30l6-10 6 10M46 50V40M38 40l8-12 8 12zM40 30l6-10 6 10M30 14q-5 9 0 18t0 20', 'circle', 'g', 5],
   tuyuk: ['M6 34l12-16 7 8 9-16 20 24M10 42q5-4 10 0t10 0 10 0 10 0M16 50q4-3 8 0t8 0 8 0', 'circle', 'b', 4],
   balastan: ['M6 50h48M10 50V38a14 14 0 0 1 28 0v12M10 38h28M24 24v-8l8 3-8 3M48 30a8 8 0 1 0 .1 0M48 22v16M40 30h16M44 50l4-12 4 12', 'circle', 'r', 1] };
+// Новому месту из админки рисунок даёт похожее место того же вида
+const LIKE = { Горы: ['shamshy', 2], Озёра: ['koltor', 2], История: ['suyab', 1], Музеи: ['museum', .5], Парки: ['oak', .6], Базары: ['bazaar', .6], Сцена: ['opera', .4], Каньоны: ['dangi', 2], Пляжи: ['bosteri', 1.5], Города: ['karakol', 3] };
+for (const n of news) { const [id, r] = LIKE[n.cat] || LIKE['Горы']; STAMP[n.id] = [...STAMP[id].slice(0, 3), r]; }
 export const INK = { light: { b: '#1A4CB5', r: '#C2304C', g: '#1F6B4A' }, dark: { b: '#8FB4FF', r: '#FF9DB0', g: '#7FD0A8' } };
 const SHORT = { beshtash: tt`Беш-Таш`, semenov: tt`Семёновка`, petro: tt`Петроглифы`, uzgen: tt`Узген`, manas: tt`Манас`, opera: tt`Опера и балет`, mosque: tt`Мечеть`, erkindik: tt`Эркиндик`, frunze: tt`Дом Фрунзе`, cathedral: tt`Собор`, alamedin: tt`Аламедин`, boom: tt`Боом`, pristan: tt`Пристань`, trinity: tt`Собор`, karakolgorge: tt`Каракольское`, belogorka: tt`Белогорка`, koltor: tt`Кёль-Тор`, les: tt`Лес в воде`, konorchek: tt`Конорчек` };
 const FORM = { circle: k => `<circle cx="80" cy="80" r="${74 - k}"/>`, oval: k => `<ellipse cx="80" cy="80" rx="${78 - k}" ry="${62 - k}"/>`, rect: k => `<rect x="${4 + k}" y="${16 + k}" width="${152 - 2 * k}" height="${128 - 2 * k}" rx="${10 - k}"/>`, arch: k => `<path d="M${14 + k} ${152 - k}V74Q${14 + k} ${8 + k} 80 ${8 + k}T${146 - k} 74V${152 - k}z"/>`, tri: k => `<path d="M80 ${4 + k * 1.5}L${156 - k} 62L${132 - k} ${152 - k}H${28 + k}L${4 + k} 62z"/>` };
 export const dateOf = t => new Date(t).toLocaleDateString(LANG === 'en' ? 'en-GB' : 'ru', { day: '2-digit', month: '2-digit', year: 'numeric' });
 export function stampSvg(id, s, c, extra = '') {
   if (id === 'issykkul') return lakeSvg(extra);
-  const [d, form] = STAMP[id], n = (tr(SHORT[id]) || byId(id).name).toUpperCase(), size = n.length > 14 ? 9.5 : n.length > 10 ? 11.5 : 14, y = form === 'oval' ? 107 : 112;
+  const [d, form] = STAMP[id], n = (tr(SHORT[id]) || byId(id).name).toUpperCase(), size = n.length > 20 ? 7 : n.length > 14 ? 9.5 : n.length > 10 ? 11.5 : 14, y = form === 'oval' ? 107 : 112;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" ${extra} fill="none" stroke="${c}" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><g stroke-width="3.500" ${s ? '' : 'stroke-dasharray="1 8"'}>${FORM[form](0)}</g>${s ? `<g stroke-width="1.300">${FORM[form](6)}</g>` : ''}<g transform="translate(${form === 'tri' ? 48 : 46} ${form === 'oval' ? 27 : 30}) scale(1.120)" stroke-width="${s ? 2.2 : 1.6}"><path d="${d}"/></g><g fill="${c}" stroke="none" text-anchor="middle" font-family="Golos Text,Arial,sans-serif" font-weight="700"><text x="80" y="${y}" font-size="${size}">${n}</text>${s ? `<text x="80" y="${y + 15}" font-size="11">${dateOf(s.t)}</text>` : ''}</g></svg>`;
 }
 // Штамп ставится только на месте. Старые, отмеченные вручную, не считаются.

@@ -1,6 +1,6 @@
 // Тексты о местах. Каждый факт взят из источников в src; где источники расходятся, об этом сказано в тексте.
-import { tr, pack } from './i18n.js';
-import { freshFacts } from './fresh.js';
+import { tt, tr, pack } from './i18n.js';
+import { freshFacts, news, say } from './fresh.js';
 const W = (l, t, n) => [n, `https://${l}.wikipedia.org/wiki/${encodeURIComponent(t.replace(/ /g, '_'))}`];
 export const GUIDE = {
   issykkul: { stay: 3, alt: 1607, where: '50% 50%', by: 'Ninara, CC BY 2.0',
@@ -455,6 +455,10 @@ export const GUIDE = {
 const LABELS = Object.fromEntries(Object.keys(GUIDE).map(id => [id, GUIDE[id].facts.map(f => f[0])]));
 for (const id in pack.guide) Object.assign(GUIDE[id], pack.guide[id]);
 freshFacts(GUIDE, LABELS);
+// Новые места из админки
+for (const n of news) GUIDE[n.id] = { stay: n.stay, where: '50% 50%', by: [n.pic.by || tt`Сапар`, n.pic.licence].filter(Boolean).join(', '), own: !n.pic.url, site: n.pic.url, drawn: !!n.pic.drawn, summer: !!n.summer, story: n.story.map(say),
+  facts: [n.open && [tt`Часы работы`, say(n.open)], n.price && [tt`Цена`, say(n.price)], n.tel && [tt`Телефон`, '+' + n.tel]].filter(Boolean),
+  wear: n.wear ? say(n.wear) : tt`Возьмите удобную обувь, воду и наличные.`, season: n.summer ? tt`С июня по сентябрь.` : tt`Круглый год.`, src: n.src ? [[n.src.name, n.src.url]] : [] };
 // Готовые поездки: места по порядку объезда
 export const TRIPS = [
   { name: tr('Вокруг Иссык-Куля'), img: 'jetioguz', ids: ['burana', 'issykkul', 'jetioguz', 'skazka'] },

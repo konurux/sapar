@@ -2,6 +2,7 @@
 import { tt, tr, dec, pack } from './i18n.js';
 import { road, HOME } from './roads.js';
 import { src } from './winter.js';
+import { news, say, all3 } from './fresh.js';
 // km и dist: по дороге от точки старта (Бишкек, другой город или место человека)
 const dist = id => { const km = road(HOME, id).km; return { km, dist: km < 1 ? (HOME === 'bishkek' ? tt`в центре` : tt`рядом`) : tt`${km < 10 ? dec(km) : Math.round(km)} км` }; };
 const P = (id, name, cat, at, zoom, look, text, words) => { const l = pack.places?.[id] || [name, text]; return { id, lake: SHORE.includes(id), city: Math.hypot((at[0] - 74.6038) * 82, (at[1] - 42.8766) * 111) < 15, name: l[0], kind: cat, cat: tr(cat), at, ...dist(id), zoom, look, text: l[1], words: [name, cat, words, l[2]].join(' ') }; };
@@ -85,6 +86,7 @@ export const PLACES = [
   P('tuyuk', 'Ущелье Туюк', 'Горы', [75.0226, 42.5912], 12, 180, 'Поход через еловый лес к водопаду, а для выносливых к горному озеру Кок-Мойнок.', 'туюк тюк ущелье кок-мойнок кокмойнок озеро водопад поход треккинг иссык-ата лес чуй'),
   P('balastan', 'Центр Баластан', 'Парки', [72.2508, 42.5108], 13.4, 180, 'Большой развлекательный центр, который называют «кыргызским Диснейлендом»: купольное кино, аттракционы и роботы.', 'баластан балластан талас диснейленд дисней disneyland парк развлечений аттракционы дети детям кино купол роботы')
 ];
+for (const n of news) PLACES.push({ id: n.id, own: true, lake: n.area === 'lake', city: n.area === 'city', name: say(n.name), kind: n.cat, cat: tr(n.cat), at: n.at, ...dist(n.id), zoom: 12, look: 180, text: say(n.text), words: [all3(n.name), n.cat, all3(n.text)].join(' ') });
 export const CATS = ['Горы', 'Озёра', 'История', 'Музеи', 'Парки', 'Базары', 'Сцена', 'Каньоны', 'Пляжи', 'Города'];
 const edge = () => Math.ceil(Math.max(...PLACES.map(p => p.km)) / 10) * 10; export let FAR = edge();
 // Старт сменился: пересчитываем расстояния на месте, страницу открывать заново не нужно
@@ -127,6 +129,7 @@ export function makePin(gl, map, p, onClick, later) {
 // Области: издалека у каждой одна метка с числом мест, вблизи она раскрывается. at — где метка стоит на карте страны
 // Первый уровень деления страны: 7 областей и 2 города, Бишкек и Ош в области не входят
 const AREA = { atabeyit: 'chuy', boom: 'chuy', alaarcha: 'chuy', burana: 'chuy', suusamyr: 'chuy', chonkemin: 'chuy', issykata: 'chuy', alamedingorge: 'chuy', kegety: 'chuy', belogorka: 'chuy', tokmok: 'chuy', koltor: 'chuy', chunkurchak: 'chuy', kashkasuu: 'chuy', les: 'chuy', konorchek: 'chuy', orlovka: 'chuy', rotfront: 'chuy', suyab: 'chuy', shamshy: 'chuy', tuyuk: 'chuy', sonkul: 'naryn', tashrabat: 'naryn', kolsuu: 'naryn', sarychelek: 'jalal', arslanbob: 'jalal', toktogul: 'jalal', sulayman: 'oshcity', uzgen: 'osh', tulparkul: 'osh', karashoro: 'osh', dangi: 'osh', alay: 'osh', manasordo: 'talas', balastan: 'talas', beshtash: 'talas', madygen: 'batken' };
+for (const n of news) AREA[n.id] = n.area;
 export const areaOf = p => AREA[p.id] || (p.city ? 'city' : 'lake'); // Боом входит в игру про озеро, но лежит в Чуйской области
 export const AREAS = [['city', tr(CITY), 'manas', [74.6038, 42.8766], CITY_BOX], ['lake', tr(LAKE), 'issykkul', [77.35, 42.3], LAKE_BOX, tt`Иссык-Кульская область`], ['chuy', tt`Чуй`, 'burana', [75.22, 42.52], 0, tt`Чуйская область`], ['naryn', tt`Нарын`, 'tashrabat', [75.65, 41.3], 0, tt`Нарынская область`], ['jalal', tt`Джалал-Абад`, 'sarychelek', [72.75, 41.7], 0, tt`Джалал-Абадская область`], ['oshcity', tt`Ош`, 'sulayman', [72.79, 40.53]], ['osh', tt`Ошская обл.`, 'tulparkul', [73.68, 40.1], 0, tt`Ошская область`], ['talas', tt`Талас`, 'manasordo', [71.95, 42.46], 0, tt`Таласская область`], ['batken', tt`Баткен`, 'madygen', [70.75, 39.82], 0, tt`Баткенская область`]]
   .map(([id, name, img, at, box, full = name]) => { const list = PLACES.filter(p => areaOf(p) === id); return { id, name, full, img, at, list, box: box || boundsOf(list) }; });

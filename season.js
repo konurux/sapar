@@ -3,7 +3,7 @@ import { tt, dayMonth, monthOf } from './i18n.js';
 import { byId, dry, HOME } from './trip.js';
 import { road } from './roads.js';
 import { GUIDE } from './guide.js';
-import { hotEdit, shut, shutSay } from './fresh.js';
+import { hotEdit, shut, shutSay, news } from './fresh.js';
 import { src } from './winter.js';
 // День в Кыргызстане, где бы ни был человек
 export const today = (now = new Date()) => { const [y, m, d] = now.toLocaleDateString('en-CA', { timeZone: 'Asia/Bishkek' }).split('-').map(Number); return new Date(y, m - 1, d, 12); };
@@ -11,6 +11,7 @@ const num = d => (d.getMonth() + 1) * 100 + d.getDate(), inside = (t, a, b) => a
 
 // Когда место открыто. Вне этих дат дорогу закрывает снег или там почти ничего не работает
 const OPEN = { sonkul: [615, 915], tashrabat: [601, 930], sarychelek: [501, 1031], kolsuu: [615, 915], altynarashan: [601, 930], tulparkul: [625, 905], alakul: [701, 905], santash: [501, 1031], beshtash: [601, 915], belogorka: [515, 831], koltor: [601, 930], karashoro: [501, 1031], alay: [615, 915], shamshy: [501, 1031], tuyuk: [601, 930], bosteri: [620, 905] };
+for (const n of news) if (n.summer) OPEN[n.id] = [601, 930];
 export const off = (id, d = today()) => dry(id, d) || !!OPEN[id] && !inside(num(d), ...OPEN[id]);
 
 // с, по, место, вес (3 бывает только в эти недели, 2 лучшее время, 1 просто хорошо), род занятия, почему сейчас
