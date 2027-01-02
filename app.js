@@ -11,6 +11,7 @@ import { where, between } from './stamps.js';
 import { hereDot } from './start.js';
 import { KINDS, nearby } from './near.js';
 import { PLACES, reDist, fromMe, boundsOf, makePin, declutter, foldCredits, areaPin, AREAS, isOpen } from './places.js';
+import { pic } from './winter.js';
 
 // Компас: стрелка смотрит на север, нажатие выравнивает карту. Пока север и так сверху, кнопки нет
 { const b = document.createElement('button'); b.type = 'button'; b.id = 'north'; b.className = 'grow'; b.hidden = true; b.title = tt`Повернуть на север`; b.setAttribute('aria-label', tt`Повернуть на север`); b.innerHTML = '<svg viewBox="0 0 24 24" width="36" height="36" aria-hidden="true"><path class="n" d="M12 1.500l5 10.500H7z"/><path class="s" d="M12 22.500l5-10.500H7z"/></svg>'; document.querySelector('#stage').append(b); }
@@ -83,7 +84,7 @@ let edge = () => { }; // обводка открытой области, поя�
 function setArea(a) { const was = area; area = a; edge(a?.id); $('#list h1').textContent = a ? a.full : tt`Куда поедем?`; $('#areas').hidden = !a; cards(); $('#cards').scrollLeft = 0; if (a || was) { keep = !!a; if (mode === 'list') sheet(!a, true); } }
 function toArea(a, d = 1400) { run++; map.stop(); setArea(a); map.fitBounds(a.box, { padding: innerWidth < 800 ? { top: 136, bottom: 40, left: 45, right: 80 } : { top: 190, bottom: 60, left: 80, right: 130 }, maxZoom: 13, pitch: 0, bearing: 0, duration: ms(d) }); }
 let near, here, meAt = START.t ? START.at : null, moved = false;
-function cards() { const all = area?.list || PLACES; $('#cards').innerHTML = ''; for (const p of START.t || area ? [...all].sort((a, b) => a.km - b.km) : all) { const c = document.createElement('button'); c.type = 'button'; c.className = 'card'; c.innerHTML = `<img src="img/s/${p.id}.webp" alt="">${p.name}<span>${START.t ? fromMe(p) : p.dist}</span>`; c.onclick = () => map && openPlace(p, c.firstChild); $('#cards').append(c); } }
+function cards() { const all = area?.list || PLACES; $('#cards').innerHTML = ''; for (const p of START.t || area ? [...all].sort((a, b) => a.km - b.km) : all) { const c = document.createElement('button'); c.type = 'button'; c.className = 'card'; c.innerHTML = `<img src="img/s/${pic(p.id)}.webp" alt="">${p.name}<span>${START.t ? fromMe(p) : p.dist}</span>`; c.onclick = () => map && openPlace(p, c.firstChild); $('#cards').append(c); } }
 function toMe(d = 1600) { const l = [...PLACES].map(p => p.at).sort((a, b) => between(meAt, a) - between(meAt, b)).slice(0, 3), x = [0, 1].map(k => Math.max(.004, ...l.map(a => Math.abs(a[k] - meAt[k])))), c = map.cameraForBounds([[meAt[0] - x[0], meAt[1] - x[1]], [meAt[0] + x[0], meAt[1] + x[1]]], { padding: { top: 120, bottom: 40, left: 40, right: 40 }, maxZoom: 14 }); map.easeTo({ center: meAt, zoom: c.zoom, bearing: 0, pitch: 0, duration: ms(d) }); }
 const dotMe = () => { here ? here.setLngLat(meAt) : here = hereDot(maplibregl, map, meAt); };
 let seeking; const seek = tap => seeking ||= (async () => {
@@ -131,7 +132,7 @@ function openPlace(p, from) {
   full?.close();
   run++; from = from || pins[p.id].querySelector('img'); const box = from.cloneNode(), r = from.getBoundingClientRect(); box.getBoundingClientRect = () => r;
   clearTrip(); show('place');
-  $('#place').innerHTML = `<a class="ph" href="place.html#${p.id}" tabindex="-1" aria-hidden="true"><img src="img/${p.id}.webp" alt=""></a><h1><a href="place.html#${p.id}">${p.name}</a></h1><span class="km">${p.km < 1 ? (HOME === 'bishkek' ? tt`В центре Бишкека` : tt`Совсем рядом с вами`) : START.from + ' ' + p.dist + (` ${tt`по дороге`}`)}</span><p>${p.text} <a class="more" href="place.html#${p.id}">${tt`Подробнее`}</a></p><button type="button" class="shut" aria-label="${tt`Все места`}">${icon('x', 22)}</button><div class="acts"><a class="main" href="live.html#${p.id},go">${tt`Поехали`}</a><button type="button" class="soft">${tt`Построить путь`}</button></div>`;
+  $('#place').innerHTML = `<a class="ph" href="place.html#${p.id}" tabindex="-1" aria-hidden="true"><img src="img/${pic(p.id)}.webp" alt=""></a><h1><a href="place.html#${p.id}">${p.name}</a></h1><span class="km">${p.km < 1 ? (HOME === 'bishkek' ? tt`В центре Бишкека` : tt`Совсем рядом с вами`) : START.from + ' ' + p.dist + (` ${tt`по дороге`}`)}</span><p>${p.text} <a class="more" href="place.html#${p.id}">${tt`Подробнее`}</a></p><button type="button" class="shut" aria-label="${tt`Все места`}">${icon('x', 22)}</button><div class="acts"><a class="main" href="live.html#${p.id},go">${tt`Поехали`}</a><button type="button" class="soft">${tt`Построить путь`}</button></div>`;
   const [back, way] = $('#place').querySelectorAll('button'); back.onclick = home; way.onclick = () => build([p.id], 'trip=' + p.id, way);
   sheet(false, true); flyPhoto(box, $('#place img')); mark(p.id);
   const to = { center: p.at, zoom: p.zoom, pitch: 64, bearing: p.look }; lift(true); CALM ? map.jumpTo(to) : map.flyTo({ ...to, duration: 3200, curve: 1.3 });

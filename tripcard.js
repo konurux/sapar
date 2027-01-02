@@ -7,6 +7,7 @@ import { schedule, cost } from './cost.js';
 import { GUIDE, TRIPS } from './guide.js';
 import { LAKE } from './lake-map.js';
 import { icon, say, suns } from './ui.js';
+import { pic, winterPic } from './winter.js';
 
 const W = 1080, M = 56, HEAD = '800 PXpx Onest,Arial', TEXT = '500 PXpx "Golos Text",Arial', BOLD = '700 PXpx "Golos Text",Arial', INK = '#0D2049', BLUE = '#2447B2', MUT = '#51618A', ROAD = '#C2304C', APR = '#F6C5A4';
 const img = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
@@ -25,7 +26,7 @@ export async function picture(ids) {
   const s = schedule(ids), c = cost(ids), T = TRIPS.find(t => t.name === title(ids)), hero = T?.img || ids.find(i => !byId(i).city) || ids[0];
   const f = (x, F, px) => { x.font = F.replace('PX', px); };
   await Promise.all(['800 60px Onest', '500 30px "Golos Text"', '700 30px "Golos Text"'].map(q => document.fonts.load(q, 'AЯӨ').catch(() => { })));
-  const [photo, sun, ...pins] = await Promise.all([img(`img/${hero}.webp`), fetch('icon.svg').then(r => r.text()).then(t => img('data:image/svg+xml,' + encodeURIComponent(t.replace('<svg ', '<svg width="300" height="300" ')))), ...ids.map(i => img(`img/s/${i}.webp`).catch(() => null))]);
+  const [photo, sun, ...pins] = await Promise.all([img(`img/${pic(hero)}.webp`), fetch('icon.svg').then(r => r.text()).then(t => img('data:image/svg+xml,' + encodeURIComponent(t.replace('<svg ', '<svg width="300" height="300" ')))), ...ids.map(i => img(`img/s/${pic(i)}.webp`).catch(() => null))]);
   const cv = document.createElement('canvas'), x = cv.getContext('2d');
   // Карта: своё место человека на картинку не попадает
   const mine = !city, path = [HOME, ...ids, HOME], legs = path.slice(1).map((id, i) => mine && (id === HOME || path[i] === HOME) ? [] : road(path[i], id).line()), at = ids.map(i => byId(i).at), pts = [...legs.flat(), ...at, ...(mine ? [] : [START.at])];
@@ -54,7 +55,7 @@ export async function picture(ids) {
     if (d.night) { x.fillStyle = MUT; f(x, TEXT, 28); x.fillText(tt`Ночёвка: ${d.night[0]}`, M + 210, y + 32 + l.length * 42 - 2); }
     if (i < rows.length - 1) { x.fillStyle = '#DCE5F5'; x.fillRect(M, y + h - 20, mw, 2); } y += h;
   });
-  x.fillStyle = BLUE; x.fillRect(0, H - 118, W, 118); x.fillStyle = '#fff'; f(x, BOLD, 34); x.fillText(SITE.replace(/^https?:\/\/|\/$/g, ''), M, H - 66); x.fillStyle = '#C9D7F8'; f(x, TEXT, 20); x.fillText(GUIDE[hero].drawn ? tt`Рисунок: Сапар. Дороги: © OpenStreetMap` : GUIDE[hero].site ? tt`Фото: ${GUIDE[hero].by}. Дороги: © OpenStreetMap` : tt`Фото: ${GUIDE[hero].by}, Wikimedia Commons. Дороги: © OpenStreetMap`, M, H - 28, W - 2 * M);
+  x.fillStyle = BLUE; x.fillRect(0, H - 118, W, 118); x.fillStyle = '#fff'; f(x, BOLD, 34); x.fillText(SITE.replace(/^https?:\/\/|\/$/g, ''), M, H - 66); x.fillStyle = '#C9D7F8'; f(x, TEXT, 20); x.fillText(winterPic(hero) ? tt`Фото: ${winterPic(hero).by}, Flickr. Дороги: © OpenStreetMap` : GUIDE[hero].drawn ? tt`Рисунок: Сапар. Дороги: © OpenStreetMap` : GUIDE[hero].site ? tt`Фото: ${GUIDE[hero].by}. Дороги: © OpenStreetMap` : tt`Фото: ${GUIDE[hero].by}, Wikimedia Commons. Дороги: © OpenStreetMap`, M, H - 28, W - 2 * M);
   return new Promise((ok, no) => cv.toBlob(b => b ? ok(b) : no(new Error('нет картинки')), 'image/jpeg', .9));
 }
 

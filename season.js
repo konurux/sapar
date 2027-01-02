@@ -3,6 +3,7 @@ import { tt, dayMonth, monthOf } from './i18n.js';
 import { byId, dry, HOME } from './trip.js';
 import { road } from './roads.js';
 import { GUIDE } from './guide.js';
+import { pic } from './winter.js';
 // День в Кыргызстане, где бы ни был человек
 export const today = (now = new Date()) => { const [y, m, d] = now.toLocaleDateString('en-CA', { timeZone: 'Asia/Bishkek' }).split('-').map(Number); return new Date(y, m - 1, d, 12); };
 const num = d => (d.getMonth() + 1) * 100 + d.getDate(), inside = (t, a, b) => a <= b ? t >= a && t <= b : t >= a || t <= b;
@@ -82,7 +83,7 @@ export function hot(d = today(), n = 8) {
 }
 const era = t => t >= 1201 || t <= 331 ? tt`Время лыж и горячих источников.` : t < 615 ? tt`Горы зеленеют, в каньонах ещё не жарко.` : t < 901 ? tt`Время пляжей, высоких озёр и юрт.` : t < 1101 ? tt`Жара спала, людей стало меньше.` : tt`В горах снег, самое время греться в источниках.`;
 export const mood = (d = today()) => `${tt`Сегодня ${dayMonth(d)}.`} ${era(num(d))}`;
-export const hotBox = (far, d = today()) => `<h2>${tt`Горячее сейчас`}</h2><p class="mut">${mood(d)}</p><div class="strip">${hot(d).map(x => `<a class="tile" href="place.html#${x.id}"><span class="hp"><img src="img/s/${x.id}.webp" alt="">${x.last ? `<em>${tt`Скоро закончится`}</em>` : ''}</span><b>${x.p.name}</b><span>${x.why}</span><small>${far(x.p)}</small></a>`).join('')}</div>`;
+export const hotBox = (far, d = today()) => `<h2>${tt`Горячее сейчас`}</h2><p class="mut">${mood(d)}</p><div class="strip">${hot(d).map(x => `<a class="tile" href="place.html#${x.id}"><span class="hp"><img src="img/s/${pic(x.id)}.webp" alt="">${x.last ? `<em>${tt`Скоро закончится`}</em>` : ''}</span><b>${x.p.name}</b><span>${x.why}</span><small>${far(x.p)}</small></a>`).join('')}</div>`;
 
 // Вопросы Акылу о сезоне. Слова приходят без ё, ө, ү, ң, на любом из трёх языков
 const MONTHS = [/ (январ|january)/, / (феврал|february)/, / (март|in march |march )/, / (апрел|april)/, / (ма[йяе] |майда|in may )/, / (июн|june)/, / (июл|july)/, / (август|august)/, / (сентябр|september)/, / (октябр|october)/, / (ноябр|november)/, / (декабр|december)/];

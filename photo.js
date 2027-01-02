@@ -5,6 +5,7 @@ import { byId } from './trip.js';
 import { GUIDE } from './guide.js';
 import { $, $$, icon, row, suns, say, CALM } from './ui.js';
 import { get, set } from './store.js';
+import { pic } from './winter.js';
 
 const box = $('#photo'), file = $('#pickfile'), HINT = tt`Наведите на здание, скалу или озеро`;
 let spot, last, stream, turn = 0, note = '', watch, hintT, digital = 1, glide;
@@ -17,7 +18,7 @@ function start() {
   box.innerHTML = `<div class="empty"><i class="sun-l" data-sun="${note ? 'sorry' : 'idle'}"></i><h1>${note ? tt`Камера не включилась` : tt`Что это за место?`}</h1><p class="mut" style="max-width:360px" ${note ? 'role="alert"' : ''}>${note || tt`Снимите башню, гору или озеро, а я попробую узнать. Фото остаётся на вашем устройстве.`}</p>
     <div class="go">${can ? `<button type="button" class="btn pri" id="on">${icon('cam', 22)}${note ? tt`Попробовать ещё раз` : tt`Включить камеру`}</button>` : ''}<button type="button" class="btn" data-file>${icon('img', 22)}${tt`Выбрать фото`}</button></div>
     ${get('model', false) ? '' : `<p class="mut small" style="max-width:340px">${tt`В первый раз загрузится модель, около 30 МБ. Лучше сделать это по Wi‑Fi, дальше она работает без интернета.`}</p>`}</div>
-    <section><a class="picker" href="pick.html"><span class="stack">${['sonkul', 'skazka', 'burana'].map(x => `<img src="img/s/${x}.webp" alt="">`).join('')}</span><span><b>${tt`Листайте фото, соберу поездку`}</b><span>${tt`Под ваши дни и сезон`}</span></span></a></section>
+    <section><a class="picker" href="pick.html"><span class="stack">${['sonkul', 'skazka', 'burana'].map(x => `<img src="img/s/${pic(x)}.webp" alt="">`).join('')}</span><span><b>${tt`Листайте фото, соберу поездку`}</b><span>${tt`Под ваши дни и сезон`}</span></span></a></section>
     ${shots.length ? `<section><h2>${tt`Прошлые фото`}</h2><ul class="film" style="margin-top:12px">${shots.map(s => `<li><a href="place.html#${s.id}"><img src="${s.img}" alt=""><b>${byId(s.id).name}</b><small>${day(s.t)}</small></a></li>`).join('')}</ul></section>` : ''}`;
   note = ''; suns(box); if ($('#on')) $('#on').onclick = camera;
 }
