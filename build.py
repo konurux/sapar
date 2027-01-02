@@ -9,6 +9,9 @@ def deps(f, seen):
     for d in re.findall(r"^(?:import|export)\s*(?:[^'\"\n]*?from\s*)?'\./([\w-]+\.js)'", rd(f), re.M):
         if d not in seen: seen.append(d); deps(d, seen)
     return seen
+# Данные для админки: base.json на трёх языках
+import subprocess
+if os.path.exists('../Сервер админки/собрать.mjs'): subprocess.run(['node', '--no-warnings', '../Сервер админки/собрать.mjs'], check=True)
 for h in glob.glob('*.html'):
     s = rd(h); seen = []
     for m in re.findall(r'<script type="module" src="([^"]+)"', s): deps(m, seen)

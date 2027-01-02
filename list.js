@@ -13,7 +13,7 @@ import { shoreBox, fillShores } from './shore.js';
 import { hotBox, off, today } from './season.js';
 import { openStart } from './start.js';
 import { unknown, stale, locate, reason, ASK } from './locate.js';
-import { pic } from './winter.js';
+import { src } from './winter.js';
 
 const EMPTY = { q: '', cat: '', max: 1e9, saved: false, all: false };
 const store = { get: k => { try { return sessionStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { sessionStorage.setItem(k, v); } catch { } } };
@@ -40,7 +40,7 @@ function season(d = new Date()) {
 // Готовые поездки, где почти все остановки у озера: сначала короткие, зимой первыми лыжи
 const lakeTrips = () => { const near = PLACES.filter(p => areaOf(p) === 'lake').map(p => p.id); return tours(99).filter(t => { const n = t.ids.filter(x => near.includes(x)).length; return n && n >= t.ids.length - 1; }).sort((a, b) => !!b.ski - !!a.ski || a.days - b.days); };
 const swimFold = () => `<details class="fold" id="swims"${[5, 6, 7, 8].includes(new Date().getMonth()) ? ' open' : ''}><summary>${tt`Где купаться`}</summary><p class="mut">${WATER}</p>${Object.keys(SWIM).map(id => row(PLACES.find(p => p.id === id), SWIM[id][0])).join('')}</details>`;
-const strip = l => `<div class="strip">${l.map(t => `<a class="tile" href="route.html#${pack(t.ids, false)}"><img src="img/s/${pic(t.img || t.ids[0])}.webp" alt="" loading="lazy"><b>${t.name}</b><span>${days(t.days)}, ${tt`${kms(t.km)} км`}</span></a>`).join('')}</div>`;
+const strip = l => `<div class="strip">${l.map(t => `<a class="tile" href="route.html#${pack(t.ids, false)}"><img src="${src(t.img || t.ids[0], 's/')}" alt="" loading="lazy"><b>${t.name}</b><span>${days(t.days)}, ${tt`${kms(t.km)} км`}</span></a>`).join('')}</div>`;
 // Чуйская область близко к столице: сверху поездки, которые укладываются в один день
 const chuyTop = () => { const l = tours(1).filter(t => t.ids.every(x => areaOf(PLACES.find(p => p.id === x)) === 'chuy')).sort((a, b) => a.km - b.km); return (l.length ? `<h3 class="go">${tt`Поездки на один день`}</h3>${strip(l)}` : '') + skiFold(skiing) + doFold(doing) + hillsFold(eating); };
 const lakeTop = () => `<p class="mut">${season()}</p>${shoreBox()}<h3 class="go">${tt`Готовые поездки`}</h3>${strip(lakeTrips())}
@@ -62,7 +62,7 @@ if (location.hash === '#from') { history.replaceState(null, '', location.pathnam
 const box = $('#hints'), q = $('#q'); let at = -1;
 function hints(on = true) {
   at = -1; const text = q.value.trim(), list = on && text ? find({ q: text }).slice(0, 5) : []; box.hidden = !on || !text; q.setAttribute('aria-expanded', !box.hidden); q.removeAttribute('aria-activedescendant'); if (!list.length && [KIDS_WORD, SKI_WORD, HILL_WORD, DO_WORD].some(r => r.test(text.toLowerCase()))) { box.hidden = true; q.setAttribute('aria-expanded', false); } if (box.hidden) return;
-  box.innerHTML = list.length ? list.map((p, i) => `<a role="option" id="h${i}" aria-selected="false" tabindex="-1" href="place.html#${p.id}"><img src="img/s/${pic(p.id)}.webp" alt=""><span><b>${p.name}</b><small>${p.cat}, ${p.dist}</small></span>${icon('fwd', 18)}</a>`).join('') : `<p class="mut">${tt`По запросу «${esc(text)}» ничего нет. Проверьте буквы или попробуйте другое слово.`}</p>`;
+  box.innerHTML = list.length ? list.map((p, i) => `<a role="option" id="h${i}" aria-selected="false" tabindex="-1" href="place.html#${p.id}"><img src="${src(p.id, 's/')}" alt=""><span><b>${p.name}</b><small>${p.cat}, ${p.dist}</small></span>${icon('fwd', 18)}</a>`).join('') : `<p class="mut">${tt`По запросу «${esc(text)}» ничего нет. Проверьте буквы или попробуйте другое слово.`}</p>`;
 }
 q.value = state.q; const cross = clearable(q); const lift = () => { if (innerWidth < 860 && $('#find').getBoundingClientRect().top > 24) $('#find').scrollIntoView({ block: 'start' }); }; // поле наверх, чтобы клавиатура не закрыла подсказки
 q.oninput = () => { state.q = q.value; hints(); render(); lift(); };
@@ -97,11 +97,11 @@ async function findMe(force) {
 $('#mine').onclick = e => { if (e.target.closest('[data-me]')) findMe(true); };
 // Два района: столица и озеро. У каждого крупное фото и лента мест
 const area = (box, cat, img, text, list, first) => {
-  $(box).innerHTML = `<button type="button" class="cap"><img src="img/${pic(img)}.webp" alt="" ${first ? 'fetchpriority="high"' : 'loading="lazy"'}><span><b>${tr(cat)}</b><span>${text}</span><em>${tt`Все ${places(list.length)}`}${icon('fwd', 18)}</em></span></button>
-  <div class="strip">${ripe(list).slice(0, 12).map(p => `<a class="tile" href="place.html#${p.id}"><img src="img/s/${pic(p.id)}.webp" alt="" loading="lazy"><b>${p.name}</b><span>${START.t ? fromMe(p) : p.cat}</span></a>`).join('')}</div>`; $(box + ' .cap').onclick = () => openArea(cat); };
+  $(box).innerHTML = `<button type="button" class="cap"><img src="${src(img)}" alt="" ${first ? 'fetchpriority="high"' : 'loading="lazy"'}><span><b>${tr(cat)}</b><span>${text}</span><em>${tt`Все ${places(list.length)}`}${icon('fwd', 18)}</em></span></button>
+  <div class="strip">${ripe(list).slice(0, 12).map(p => `<a class="tile" href="place.html#${p.id}"><img src="${src(p.id, 's/')}" alt="" loading="lazy"><b>${p.name}</b><span>${START.t ? fromMe(p) : p.cat}</span></a>`).join('')}</div>`; $(box + ' .cap').onclick = () => openArea(cat); };
 const pickOf = (on, ids) => { const l = PLACES.filter(on); return [...ids.map(id => l.find(p => p.id === id)), ...l.filter(p => !ids.includes(p.id))]; };
 // Остальные области страны, те же, что на карте
-$('#lands').innerHTML = `<h2>${tt`Другие области`}</h2><div class="lands">${AREAS.filter(a => !['city', 'lake'].includes(a.id)).map(a => `<button type="button" class="tile" value="${a.id}"><img src="img/${a.id === 'chuy' ? '' : 's/'}${pic(a.img)}.webp" alt="" loading="lazy"><b>${a.full}</b><span>${places(a.list.length)}</span></button>`).join('')}</div>`;
+$('#lands').innerHTML = `<h2>${tt`Другие области`}</h2><div class="lands">${AREAS.filter(a => !['city', 'lake'].includes(a.id)).map(a => `<button type="button" class="tile" value="${a.id}"><img src="${src(a.img, a.id === 'chuy' ? '' : 's/')}" alt="" loading="lazy"><b>${a.full}</b><span>${places(a.list.length)}</span></button>`).join('')}</div>`;
 $('#lands').onclick = e => { const b = e.target.closest('button'); if (b) openArea(b.value); };
 paintNear(); if (unknown() || stale()) findMe();
 function openArea(cat) { state = { ...EMPTY, cat }; q.value = ''; cross(); render(); $('#chips [aria-pressed=true]')?.scrollIntoView({ inline: 'center', block: 'nearest' }); scrollTo({ top: 0, behavior: CALM ? 'auto' : 'smooth' }); }

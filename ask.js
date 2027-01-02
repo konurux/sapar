@@ -7,7 +7,7 @@ import { GUIDE } from './guide.js';
 import { get, set } from './store.js';
 import { readyFor } from './rates.js';
 import { planHtml } from './plan-view.js';
-import { pic } from './winter.js';
+import { src } from './winter.js';
 
 // С чего начать: что умеет Акыл и готовый вопрос к каждому умению
 const ASKS = [['route', tt`Собрать поездку`, tt`Я в Бишкеке на 3 дня, до 5000 сомов`], ['heart', tt`Выбрать место`, tt`Хочу в горы, но машины нет`], ['car', tt`Узнать дорогу`, tt`Как доехать до Каракола?`], ['eat', tt`Поесть и переночевать`, tt`Где недорого поесть в Бишкеке?`]], FIRST = ASKS.map(a => a[2]);
@@ -15,7 +15,7 @@ $('#asks').innerHTML = ASKS.map(([i, t, q]) => `<button type="button" data-q="${
 let log = get('chat', []), ctx = {}, busy = false, loud = false; const from = byId(location.hash.slice(1));
 if (from) ctx.place = from.id; else ctx.place = log.at(-1)?.place; ctx.t = log.at(-1)?.t;
 
-const card = id => { const p = byId(id); return `<a href="place.html#${id}"><img src="img/s/${pic(id)}.webp" alt=""><b>${p.name}</b><span>${p.cat}, ${p.dist}</span></a>`; };
+const card = id => { const p = byId(id); return `<a href="place.html#${id}"><img src="${src(id, 's/')}" alt=""><b>${p.name}</b><span>${p.cat}, ${p.dist}</span></a>`; };
 const html = m => m.me ? `${m.pic ? `<img class="mine" src="${m.pic.src}" width="${m.pic.w}" height="${m.pic.h}" alt="${tt`Ваше фото`}">` : ''}<p class="me">${esc(m.me)}</p>` : `<div class="bot"><p class="by"><i data-sun="${m.mood || 'small'}"></i>${tt`Акыл`}</p><div class="bub">${m.say.map(s => `<p>${esc(s)}</p>`).join('')}${m.plan ? planHtml(m.plan) : ''}${(m.tail || []).map(s => `<p>${esc(s)}</p>`).join('')}${m.calls ? `<div class="btns">${m.calls.map(n => `<a class="btn pri" href="tel:${n}">${tt`Позвонить ${n}`}</a>`).join('')}</div>` : ''}${m.cards?.length ? `<div class="duo">${m.cards.map(card).join('')}</div>` : ''}${m.trip ? `<div class="btns"><a class="btn pri" href="route.html#${pack(m.trip, false)}">${icon('route', 20)}${tt`Открыть маршрут`}</a></div>` : ''}${m.link ? `<div class="btns"><a class="btn pri" href="${m.link[1]}">${m.link[0]}</a></div>` : ''}${m.credit ? `<p class="mut small">${m.credit}</p>` : ''}</div></div>`;
 // Приветствие и разговор это два разных вида страницы
 const view = on => { $('#hello').hidden = on; $('#bar').hidden = !on; document.body.classList.toggle('talking', on); };

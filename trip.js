@@ -5,6 +5,7 @@ import { road, HOME, START, CITIES } from './roads.js';
 export { HOME, START, CITIES };
 import { GUIDE, TRIPS } from './guide.js';
 import { get, set } from './store.js';
+import { shut, shutSay } from './fresh.js';
 export const byId = id => PLACES.find(p => p.id === id);
 export const nameOf = id => id === HOME ? START.name : byId(id).name;
 export const plural = (n, a, b, c) => LANG !== 'ru' ? (n === 1 ? a : c) : n % 10 === 1 && n % 100 !== 11 ? a : n % 10 > 1 && n % 10 < 5 && (n % 100 < 10 || n % 100 > 20) ? b : c;
@@ -49,6 +50,8 @@ export const draft = () => { const r = get('route', null); return { ids: (r?.ids
 export const isPeak = (d = new Date()) => { const t = (d.getMonth() + 1) * 100 + d.getDate(); return t >= 1226 || t <= 112; }; // новогодние цены лыжной базы: 26 декабря – 12 января
 export const isSki = (d = new Date()) => [11, 0, 1, 2].includes(d.getMonth()); // подъёмники у Каракола: обычно с декабря по март
 // Затопленный лес стоит в воде только в апреле и мае: в другое время сами его не предлагаем
-export const dry = (id, d = new Date()) => !!GUIDE[id]?.spring && ![3, 4].includes(d.getMonth());
+const noSpring = (id, d = new Date()) => !!GUIDE[id]?.spring && ![3, 4].includes(d.getMonth());
+export const dry = (id, d) => noSpring(id, d) || shut(id, d); // сейчас ехать незачем: лес на суше или место закрыл хозяин
 export const DRY = tt`Лес стоит в воде только в апреле и мае. В другое время деревья там на суше.`;
+export const dryWhy = ids => [...ids.filter(id => shut(id)).map(id => `${nameOf(id)}: ${shutSay(id)}`), ...(ids.some(id => noSpring(id)) ? [DRY] : [])].join(' ');
 export const isWinter = (d = new Date()) => { const t = (d.getMonth() + 1) * 100 + d.getDate(); return t < 615 || t > 915; };

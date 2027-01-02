@@ -1,5 +1,11 @@
 // Английский. ui: русская строка из кода → перевод. Перед запуском перевод должен прочитать носитель языка.
 const ui = {
+ "Закрыто по {0}": "Closed through {0}",
+ "Сейчас закрыто": "Closed now",
+ "Цена: {0}": "Price: {0}",
+ "Ещё фото: {0}": "More photos: {0}",
+ "Проверили {0}.": "Checked on {0}.",
+ "Закрыто": "Closed",
  "Зимнее фото: {0}, Flickr": "Winter photo: {0}, Flickr",
  "Фото: {0}, Flickr. Дороги: © OpenStreetMap": "Photo: {0}, Flickr. Roads: © OpenStreetMap",
  "Сейчас": "Now",

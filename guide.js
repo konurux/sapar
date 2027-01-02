@@ -1,5 +1,6 @@
 // Тексты о местах. Каждый факт взят из источников в src; где источники расходятся, об этом сказано в тексте.
 import { tr, pack } from './i18n.js';
+import { freshFacts } from './fresh.js';
 const W = (l, t, n) => [n, `https://${l}.wikipedia.org/wiki/${encodeURIComponent(t.replace(/ /g, '_'))}`];
 export const GUIDE = {
   issykkul: { stay: 3, alt: 1607, where: '50% 50%', by: 'Ninara, CC BY 2.0',
@@ -451,7 +452,9 @@ export const GUIDE = {
     wear: 'Возьмите наличные. Одного дня туда и обратно из Бишкека мало, планируйте ночёвку в Таласе.', season: 'Круглый год. Зимой сначала узнайте, открыты ли перевалы на дороге из Бишкека.',
     src: [['Turmush: цены и часы, 7 октября 2026', 'https://www.turmush.kg/ru/news:2546575'], ['Кабар: открытие, 11 сентября 2026', 'https://kabar.kg/news/sadyr-zhaparov-talasta-balastan-borborun-achty/'], ['Serep: что внутри', 'https://serep.kg/kabarlar/koom/17-gektar-aiantta-balastan-baldar-oiun-zook-borboru-acyldy'], ['InfoGO: новый центральный парк', 'https://infogo.kg/talasta-165-million-somgo-kurulgan-jany-borborduk-park-achyldy/'], ['2ГИС', 'https://2gis.kg/talas/geo/70030077214890181']] },
 };
+const LABELS = Object.fromEntries(Object.keys(GUIDE).map(id => [id, GUIDE[id].facts.map(f => f[0])]));
 for (const id in pack.guide) Object.assign(GUIDE[id], pack.guide[id]);
+freshFacts(GUIDE, LABELS);
 // Готовые поездки: места по порядку объезда
 export const TRIPS = [
   { name: tr('Вокруг Иссык-Куля'), img: 'jetioguz', ids: ['burana', 'issykkul', 'jetioguz', 'skazka'] },

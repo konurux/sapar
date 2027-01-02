@@ -2,6 +2,7 @@
 // Чего источники не подтверждают (цену), о том так и сказано. Летние купальни (Алтын-Арашан, Чон-Кызыл-Суу) сюда не входят.
 import { tt } from './i18n.js';
 import { icon } from './icons.js';
+import { freshItems } from './fresh.js';
 const ASK = tt`цену спросите по телефону`;
 export const WARM = [ // название, посёлок, часы, цена, важное, телефон, карточка 2ГИС, рядом с какими местами
   { id: 'kench', name: tt`Ак-Суу кенч`, at: tt`Теплоключенка, у Каракола`, open: '8:00–22:00', price: tt`400 сом за час`, more: tt`Четыре бассейна с разной водой и ледяная река рядом. Маршрутка 350 из Каракола`, tel: '996552726556', gis: 'bishkek/firm/70000001114212009', near: ['karakol', 'karakolgorge', 'altynarashan', 'pristan'] },
@@ -13,6 +14,7 @@ export const WARM = [ // название, посёлок, часы, цена, �
   { id: 'juuku', name: tt`Жууку-Жылуу суу`, at: tt`Горы за селом Саруу, южный берег`, open: '8:00–22:00', price: ASK, more: tt`Есть кафе. Зимой спросите, чиста ли дорога`, tel: '996555778830', gis: 'bishkek/firm/70000001117001207', near: ['juuku'] },
   { id: 'teplye', chuy: true, name: tt`Тёплые ключи`, at: tt`Ущелье Аламедин, 35 км от Бишкека`, open: '10:00–22:00', price: ASK, more: tt`Бассейны с минеральной водой, рядом кафе`, tel: '996550111546', gis: 'bishkek/firm/70000001089867642', near: ['alamedingorge'] },
   { id: 'iata', chuy: true, name: tt`Санаторий Иссык-Ата`, at: tt`Ущелье Иссык-Ата`, open: tt`бассейн 9:00–21:00, вторник с 12:00, понедельник закрыт`, price: tt`в 2023 году от 100 сом`, more: tt`Курорт работает с 1891 года, рядом камень с Буддой`, tel: '996990250000', gis: 'bishkek/firm/70000001025193767', near: ['issykata'] }];
+freshItems('warm', WARM);
 const T = 'https://www.trvlogue.com/en/ak-suu-hot-springs-karakol', K = 'https://eurasia.travel/kyrgyzstan/cholpon-ata/';
 const SRC = { kench: [['Trvlogue: Ak-Suu, 2026', T]], bermet: [['Eurasia.travel: Ak-Bermet', K]], keremet: [['Eurasia.travel: Keremet-Suu', K]], iata: [['too.kg: Иссык-Ата', 'https://too.kg/issyk-ata/']], teplye: [['Sxodim: Тёплые ключи', 'https://sxodim.com/bishkek/place/baza-otdyha-teplye-klyuchi']] };
 const line = full => w => `<li><a href="https://2gis.kg/${w.gis}" target="_blank" rel="noopener"><b>${w.name}</b><span>${w.at}</span><span>${w.open}${!full && w.price === ASK ? '' : ', ' + w.price}</span>${full ? `<span>${w.more}</span>` : ''}</a><a class="ib" href="tel:+${w.tel}" aria-label="${tt`Позвонить: ${w.name}`}">${icon('phone', 22)}</a></li>`;

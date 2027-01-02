@@ -4,7 +4,8 @@ import { tt, dayMonth, monthOf, lc, LANG } from './i18n.js';
 import { PLACES, areaOf } from './places.js';
 import { GUIDE } from './guide.js';
 import { road } from './roads.js';
-import { byId, nameOf, full, tours, best, days, hours, kms, isWinter, isSki, dry, DRY, HOME } from './trip.js';
+import { byId, nameOf, full, tours, best, days, hours, kms, isWinter, isSki, dry, dryWhy, HOME } from './trip.js';
+import { shut as closed, shutSay } from './fresh.js';
 import { num, schedule, budget, val, NIGHT, FOOD } from './cost.js';
 import { bus, som } from './transit.js';
 import { foreign } from './rates.js';
@@ -243,8 +244,9 @@ export function show(t, head) {
   if (o.list.some(d => d.ids.some(x => byId(x).city && byId(x).kind === 'Музеи'))) tail.push(tt`Билеты в музеи Бишкека в сумму не вошли: точных цен не знаю.`);
   if (t.fx?.n) { tail.push(tt`${num(t.fx.n)} ${t.fx.c} посчитал как ${num(t.money)} сомов по курсу банка.`); t.fx = false; } else if (t.fx) tail.push(tt`Я считаю в сомах. Перевести ваши деньги можно в разделе «Деньги».`);
   const cold = !day && !o.summer && o.ids?.filter(x => GUIDE[x].summer) || []; if (cold.length) tail.push(tt`Сейчас туда дорога может быть закрыта снегом, такая поездка для лета.`);
-  if (!day && o.ids?.some(x => dry(x))) tail.push(DRY);
-  if (day && !['day', 'now', 'winter'].includes(t.by)) { const [m, e] = { summer: [5, 7], spring: [2, 4], autumn: [8, 10] }[t.by] || [day.getMonth(), day.getMonth()], y = day.getFullYear(); for (const x of (o.ids || []).filter(x => off(x, new Date(y, m, 1, 12)) || off(x, new Date(y, e + 1, 0, 12))).slice(0, 2)) tail.push(`${nameOf(x)}: ${GUIDE[x].season}`); }
+  if (!day && o.ids?.some(x => dry(x))) tail.push(dryWhy(o.ids));
+  if (day) for (const x of (o.ids || []).filter(x => closed(x, day))) tail.push(`${nameOf(x)}: ${shutSay(x, day)}`);
+  if (day && !['day', 'now', 'winter'].includes(t.by)) { const [m, e] = { summer: [5, 7], spring: [2, 4], autumn: [8, 10] }[t.by] || [day.getMonth(), day.getMonth()], y = day.getFullYear(); for (const x of (o.ids || []).filter(x => !closed(x, day) && (off(x, new Date(y, m, 1, 12)) || off(x, new Date(y, e + 1, 0, 12)))).slice(0, 2)) tail.push(`${nameOf(x)}: ${GUIDE[x].season}`); }
   if (t.kids && o.mode === 'car') tail.push(tt`С детьми делайте остановку каждые полтора-два часа.`);
   if (t.want.includes('ski')) tail.push(tt`Ски-пасс 1800–2300 сомов в день и прокат 900–1500 в сумму не входят.`);
   const got = o.list.flatMap(d => d.ids), miss = t.want.filter(w => KINDS[w] && !['view', 'food'].includes(w) && !got.some(id => KINDS[w].includes(byId(id).kind)));
@@ -302,7 +304,7 @@ export function talk(s, places, old) {
 // Дней ещё не знаем: сначала пара мыслей, потом один вопрос
 function ideas(t) {
   const summer = warm(t), ask = tt`Сколько у вас дней?`, chips = [tt`Один день`, tt`Два дня`, tt`Три дня`, tt`Неделя`], o = (say, cards) => ({ say: [...say, ask], cards, chips, t });
-  if (t.ids.length === 1) return o([`${nameOf(t.ids[0])}. ${GUIDE[t.ids[0]].story[0]}`, t.at ? off(t.ids[0], dateOf(t)) ? `${tt`Это не сезон для поездки туда.`} ${GUIDE[t.ids[0]].season}` : '' : !summer && GUIDE[t.ids[0]].summer ? tt`Сейчас туда дорога может быть закрыта снегом, такая поездка для лета.` : ''].filter(Boolean), t.ids);
+  if (t.ids.length === 1) return o([`${nameOf(t.ids[0])}. ${GUIDE[t.ids[0]].story[0]}`, closed(t.ids[0], t.at ? dateOf(t) : undefined) ? shutSay(t.ids[0], t.at ? dateOf(t) : undefined) : t.at ? off(t.ids[0], dateOf(t)) ? `${tt`Это не сезон для поездки туда.`} ${GUIDE[t.ids[0]].season}` : '' : !summer && GUIDE[t.ids[0]].summer ? tt`Сейчас туда дорога может быть закрыта снегом, такая поездка для лета.` : ''].filter(Boolean), t.ids);
   if (t.dest === 'lake' || t.want.includes('lake')) return o([t.car === false ? tt`Без машины до озера ходит маршрутка: до Чолпон-Аты 350–600 сомов, до Каракола 500–650.` : tt`Северный берег озера пляжный и живой, южный тише: там каньоны и красные скалы.`, summer ? '' : tt`Зимой у озера тихо, а у Каракола катаются на лыжах.`].filter(Boolean), ['cholpon', 'karakol', 'jetioguz']);
   if (t.car === false) return o(t.want.includes('mountain') || t.want.includes('view') ? [tt`Машина не нужна: до ворот Ала-Арчи ходит автобус № 1 из центра Бишкека, 50 сомов.`, tt`Если есть дня три, на маршрутке можно доехать до Каракола. Оттуда рядом Джети-Огуз и Каракольское ущелье.`] : [tt`Без машины легко доехать до Ала-Арчи и Бураны, а с ночёвкой до Иссык-Куля.`], t.want.includes('mountain') ? ['alaarcha', 'jetioguz', 'karakolgorge'] : ['alaarcha', 'burana', 'cholpon']);
   if (!t.want.length) return o([tt`Ближе всего к Бишкеку Ала-Арча и Бурана, с ночёвкой хорош Иссык-Куль.`, t.money ? tt`Деньги учту: ${num(t.money)} сомов.` : ''].filter(Boolean), ['alaarcha', 'burana', 'cholpon']);

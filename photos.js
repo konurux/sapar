@@ -1,5 +1,6 @@
 // Дополнительные фото главных мест: img/m/<место>-2.webp и дальше. Первое фото остаётся прежним
 import { tt } from './i18n.js';
+import { photos, photoUrl, caption } from './fresh.js';
 export const PHOTOS = { // [подпись, автор и лицензия]
   koltor: [[tt`Цветы у берега`, 'Guliaim Aiylchy, CC BY-SA 4.0'], [tt`Юрты в ущелье по дороге к озеру`, 'Vilya Shoni, CC BY 4.0'], [tt`Река Кёль-Тор`, 'Vilya Shoni, CC BY 4.0']],
   dangi: [[tt`Вид на каньон с холма`, 'Aziret09, CC BY-SA 4.0'], [tt`Лошади над ущельем`, 'Marat Nadjibaev, CC BY-SA 4.0'], [tt`Папанское водохранилище`, 'Marat Nadjibaev, CC BY-SA 4.0']],
@@ -23,7 +24,9 @@ export const PHOTOS = { // [подпись, автор и лицензия]
   issykkul: [[tt`Яхты у Чолпон-Аты`, 'Thomas Depenbusch, CC BY 2.0'], [tt`Пляж на южном берегу`, 'Ninara, CC BY 2.0'], [tt`Чайки у причала`, 'Jaya govinda, CC BY-SA 4.0']],
   trinity: [[tt`Вход в собор`, 'Bruno Rijsman, CC BY 2.0'], [tt`Купола собора`, 'Bruno Rijsman, CC BY 2.0']] };
 export const authors = (id, by) => [...new Set([by, ...(PHOTOS[id] || []).map(x => x[1])])].join('; ');
-export const shots = (id, first) => { const L = PHOTOS[id]; return L ? `<div class="shots" tabindex="0" role="group" aria-label="${tt`Фото, листайте вбок`}">${first}${L.map(([t], i) => `<img data-src="img/m/${id}-${i + 2}.webp" alt="${t}">`).join('')}</div><button type="button" class="ib on-photo turn prev" aria-label="${tt`Предыдущее фото`}" hidden>‹</button><button type="button" class="ib on-photo turn next" aria-label="${tt`Следующее фото`}">›</button><p class="shot-n" aria-live="polite"></p>` : first; };
+// Без правок хозяина идут свои фото по порядку, с правками порядок из админки
+const more = id => { const own = k => PHOTOS[id]?.[k - 2]?.[0] || '', p = photos(id); return p ? p.more.map(k => [k[0] === 'u' ? caption(id, k) : own(k), photoUrl(id, k)]) : (PHOTOS[id] || []).map(([t], i) => [t, `img/m/${id}-${i + 2}.webp`]); };
+export const shots = (id, first) => { const L = more(id); return L.length ? `<div class="shots" tabindex="0" role="group" aria-label="${tt`Фото, листайте вбок`}">${first}${L.map(([t, u]) => `<img data-src="${u}" alt="${t}">`).join('')}</div><button type="button" class="ib on-photo turn prev" aria-label="${tt`Предыдущее фото`}" hidden>‹</button><button type="button" class="ib on-photo turn next" aria-label="${tt`Следующее фото`}">›</button><p class="shot-n" aria-live="polite"></p>` : first; };
 // Следующее фото грузим, только когда человек начал листать: на телефоне это экономит трафик
 export function leaf(hero) {
   const box = hero.querySelector('.shots'); if (!box) return;

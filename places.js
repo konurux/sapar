@@ -1,7 +1,7 @@
 // Места, поиск, сохранённое и метки: общее для «Мест», карты и поиска. Порядок = важность метки, когда им тесно.
 import { tt, tr, dec, pack } from './i18n.js';
 import { road, HOME } from './roads.js';
-import { pic } from './winter.js';
+import { src } from './winter.js';
 // km и dist: по дороге от точки старта (Бишкек, другой город или место человека)
 const dist = id => { const km = road(HOME, id).km; return { km, dist: km < 1 ? (HOME === 'bishkek' ? tt`в центре` : tt`рядом`) : tt`${km < 10 ? dec(km) : Math.round(km)} км` }; };
 const P = (id, name, cat, at, zoom, look, text, words) => { const l = pack.places?.[id] || [name, text]; return { id, lake: SHORE.includes(id), city: Math.hypot((at[0] - 74.6038) * 82, (at[1] - 42.8766) * 111) < 15, name: l[0], kind: cat, cat: tr(cat), at, ...dist(id), zoom, look, text: l[1], words: [name, cat, words, l[2]].join(' ') }; };
@@ -121,7 +121,7 @@ export function toggleSaved(id) { const s = read(), on = !s.includes(id); try { 
 // later: фото метки грузим, только когда она показалась
 export function makePin(gl, map, p, onClick, later) {
   const box = document.createElement('div'), el = document.createElement('button');
-  el.type = 'button'; el.className = 'pin wait'; el.setAttribute('aria-label', p.name); el.innerHTML = `<span><img ${later ? 'data-src' : 'src'}="img/p/${pic(p.id)}.webp" alt=""></span><b>${p.name}</b>`; el.onclick = onClick; box.append(el);
+  el.type = 'button'; el.className = 'pin wait'; el.setAttribute('aria-label', p.name); el.innerHTML = `<span><img ${later ? 'data-src' : 'src'}="${src(p.id, 'p/')}" alt=""></span><b>${p.name}</b>`; el.onclick = onClick; box.append(el);
   new gl.Marker({ element: box, anchor: 'bottom', opacityWhenCovered: '1' }).setLngLat(p.at).addTo(map); return el;
 }
 // Области: издалека у каждой одна метка с числом мест, вблизи она раскрывается. at — где метка стоит на карте страны

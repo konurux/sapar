@@ -2,7 +2,8 @@
 import { tt, LANG, LANGS, setLang } from './i18n.js';
 import { icon } from './icons.js';
 import { PLACES, isSaved, toggleSaved } from './places.js';
-import { pic } from './winter.js';
+import { src } from './winter.js';
+import { shut } from './fresh.js';
 export { icon };
 export const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)], wait = ms => new Promise(r => setTimeout(r, ms));
 export const CALM = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -10,7 +11,7 @@ export const suns = (r = document) => $$('[data-sun]', r).forEach(e => { if (e.d
 let sayT; export function say(t, n = 2600, act) { clearTimeout(sayT); $('#say').textContent = t; if (act) { const a = document.createElement('a'); [a.href, a.textContent] = act; $('#say').append(a); } $('#say').classList.add('on'); sayT = setTimeout(() => $('#say').classList.remove('on'), n); }
 export const saveBtn = p => `<button type="button" class="save" data-id="${p.id}" aria-pressed="${isSaved(p.id)}" aria-label="${tt`Сохранить: ${p.name}`}">${icon('save')}</button>`;
 export const sum = n => `<p class="sum">${tt`${n} км`.replace(/^([\d\s.,]+)(.*)$/, '$1<small>$2</small>')}</p>`;
-export const row = (p, sub, act) => `<div class="row"><a href="place.html#${p.id}"><img src="img/s/${pic(p.id)}.webp" alt="" loading="lazy"><span><b>${p.name}</b><span>${sub || p.cat + ', ' + p.dist}</span></span></a>${act ?? saveBtn(p)}</div>`;
+export const row = (p, sub, act) => `<div class="row"><a href="place.html#${p.id}"><img src="${src(p.id, 's/')}" alt="" loading="lazy"><span><b>${p.name}</b><span>${shut(p.id) ? `<b class="no">${tt`Закрыто`}</b> ` : ''}${sub || p.cat + ', ' + p.dist}</span></span></a>${act ?? saveBtn(p)}</div>`;
 export const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 export function clearable(input) { // крестик в поле: стирает запрос и оставляет клавиатуру
   const b = document.createElement('button'); b.type = 'button'; b.className = 'wipe'; b.setAttribute('aria-label', tt`Стереть запрос`); b.innerHTML = icon('x', 20); input.after(b);

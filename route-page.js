@@ -7,13 +7,13 @@ import './lines.js';
 import { startDot } from './start.js';
 import { fullMap } from './full.js';
 import { unknown, stale, locate, reason, skip, ASK } from './locate.js';
-import { HOME, START, isSki, byId, nameOf, full, best, title, draft, pack, unpack, days, places, hours, kms, isWinter, dry, DRY } from './trip.js';
+import { HOME, START, isSki, byId, nameOf, full, best, title, draft, pack, unpack, days, places, hours, kms, isWinter, dry, dryWhy } from './trip.js';
 import { $, $$, icon, say, share, CALM, sum, suns } from './ui.js';
 import { get, set } from './store.js';
 import { schedule, cost, num } from './cost.js';
 import { stayIn } from './stay.js';
 import { warmNear, cold } from './warm.js';
-import { pic } from './winter.js';
+import { src } from './winter.js';
 
 let { ids, back } = location.hash.length > 1 ? unpack(location.hash.slice(1)) : draft(), map, pins = {};
 ids = ids.filter(byId); let seeking = false;
@@ -21,12 +21,12 @@ ids = ids.filter(byId); let seeking = false;
 { const by = location.hash.match(/,by-(\w+)/)?.[1]; if (by && CITIES[by] && unknown()) { skip(); if (by !== 'bishkek' && setStart(by)) location.reload(); } }
 function seek() { seeking = true; locate().then(r => { if (r === 'new') { location.reload(); return; } if (seeking) { seeking = false; draw(); } }); }
 
-const small = id => id === HOME ? '' : `<img src="img/s/${pic(id)}.webp" alt="" style="width:52px;height:44px;object-fit:cover;border-radius:6px;flex:none;margin-right:8px">`;
+const small = id => id === HOME ? '' : `<img src="${src(id, 's/')}" alt="" style="width:52px;height:44px;object-fit:cover;border-radius:6px;flex:none;margin-right:8px">`;
 // Один день: что смотрим, сколько едем, где ночуем
 const inn = d => d.night[1] && !d.night[2] && d.at !== 'alakul' ? stayIn(byId(d.at)) : { town: '', price: '' };
 const startRow = li => li(HOME, -1, START.approx ? tt`Старт, дорога посчитана примерно` : reason() ? tt`Считаю от Бишкека.` : tt`Старт`, `<button type="button" class="link" data-start>${START.t ? tt`Изменить` : tt`Ехать от меня`}</button>`);
 const hop = s => `<p class="hop">${icon('car', 20)}${s.km < 1 ? tt`Рядом` : tt`${kms(s.km)} км, ${hours(s.min)}`}</p>`;
-const stop = s => s.id === HOME ? `<p class="hop home">${icon('home', 20)}${tt`Дорога домой`}: ${tt`${kms(s.km)} км, ${hours(s.min)}`}</p>` : `${hop(s)}<a class="stop" href="place.html#${s.id}"><img src="img/${pic(s.id)}.webp" alt="" loading="lazy" style="object-position:${GUIDE[s.id].where}"><span><b>${nameOf(s.id)}</b><small>${s.id === 'karakolgorge' && isSki() ? tt`Подъёмники с 9 до 16` : GUIDE[s.id].stay > 8 ? tt`Весь день на месте` : tt`На месте около ${hours(GUIDE[s.id].stay * 60)}`}</small></span></a>`;
+const stop = s => s.id === HOME ? `<p class="hop home">${icon('home', 20)}${tt`Дорога домой`}: ${tt`${kms(s.km)} км, ${hours(s.min)}`}</p>` : `${hop(s)}<a class="stop" href="place.html#${s.id}"><img src="${src(s.id)}" alt="" loading="lazy" style="object-position:${GUIDE[s.id].where}"><span><b>${nameOf(s.id)}</b><small>${s.id === 'karakolgorge' && isSki() ? tt`Подъёмники с 9 до 16` : GUIDE[s.id].stay > 8 ? tt`Весь день на месте` : tt`На месте около ${hours(GUIDE[s.id].stay * 60)}`}</small></span></a>`;
 // В холода после дня в горах или у озера: источник рядом с ночёвкой, каждый один раз, в последний вечер рядом с ним
 const soak = d => d.night && cold() && d.at ? warmNear(d.at)[0] : null;
 const bath = w => w ? `<p class="night">${icon('steam', 22)}<span>${tt`Вечером погреться: ${w.name}`}<small>${w.open}, ${w.price}</small></span><a href="tel:+${w.tel}">${tt`Позвонить`}</a></p>` : '';
@@ -46,11 +46,11 @@ function draw(fit = true) {
   $('#share').hidden = !ids.length; if (ids.length && !seeking && unknown()) seek();
   if (ids.length && seeking) { b.innerHTML = `<div class="lead"><h1>${title(ids)}</h1><i class="sun-m" data-sun="think" style="margin-top:10px"></i><button type="button" class="pill" data-do="skip" style="margin:4px 0 10px">${tt`Ехать из Бишкека`}</button><p class="mut" role="status">${ASK}</p></div>`; suns(); return; }
   if (!ids.length) b.innerHTML = `<section class="start"><h1>${tt`Соберите поездку`}</h1><p class="mut" style="margin-top:6px">${tt`Выберите места, а порядок и дни посчитаются сами.`}</p><div class="btns" style="margin-top:16px"><button type="button" class="btn pri" data-do="add">${icon('plus', 22)}${tt`Выбрать места`}</button></div></section>
-    <div class="leaf"><section><h2>${tt`Готовые поездки`}</h2>${TRIPS.map(t => ({ ...t, ids: HOME === 'bishkek' ? t.ids : best(t.ids, true) })).map(t => { const q = full(t.ids); return `<div class="trip"><a href="#${pack(t.ids, false)}"><span class="fan">${t.ids.slice(0, 2).map(x => `<img src="img/s/${pic(x)}.webp" alt="">`).join('')}</span><span><b>${t.name}</b><small>${tt`${days(q.days)}, ${kms(q.km)} км${t.summer ? tt`, летом` : ''}`}</small></span></a></div>`; }).join('')}</section></div>`;
+    <div class="leaf"><section><h2>${tt`Готовые поездки`}</h2>${TRIPS.map(t => ({ ...t, ids: HOME === 'bishkek' ? t.ids : best(t.ids, true) })).map(t => { const q = full(t.ids); return `<div class="trip"><a href="#${pack(t.ids, false)}"><span class="fan">${t.ids.slice(0, 2).map(x => `<img src="${src(x, 's/')}" alt="">`).join('')}</span><span><b>${t.name}</b><small>${tt`${days(q.days)}, ${kms(q.km)} км${t.summer ? tt`, летом` : ''}`}</small></span></a></div>`; }).join('')}</section></div>`;
   else {
     const li = (id, i, sub, act = '') => `<li>${small(id)}<span><b>${nameOf(id)}</b><small>${sub}</small></span>${act}</li>`, winter = isWinter() && ids.filter(x => GUIDE[x].summer), shorter = full(best(ids, true)).min < p.min - 20, c = cost(ids);
     b.innerHTML = `<div class="lead"><h1>${title(ids)}</h1><ul class="three"><li><b>${days(p.days)}</b><small>${tt`с дорогой домой`}</small></li><li><b>${tt`${kms(p.km)} км`}</b><small>${tt`${hours(p.min)} за рулём`}</small></li><li><b>${tt`${c.about} сом`}</b><small>${tt`с человека, примерно`}</small></li></ul></div>
-      <div class="leaf"><section>${ids.some(x => dry(x)) ? `<p class="warn">${DRY}</p>` : ''}${winter?.length ? `<p class="warn">${tt`${winter.map(nameOf).join((` ${tt`и`} `))}: туда ездят летом. Сейчас дорогу может закрыть снег.`}</p>` : ''}
+      <div class="leaf"><section>${ids.some(x => dry(x)) ? `<p class="warn">${dryWhy(ids)}</p>` : ''}${winter?.length ? `<p class="warn">${tt`${winter.map(nameOf).join((` ${tt`и`} `))}: туда ездят летом. Сейчас дорогу может закрыть снег.`}</p>` : ''}
       ${!winter?.length && ids.some(x => GUIDE[x].alt > 2750) ? `<p class="warn">${tt`Маршрут поднимается выше 3000 м.`} <a href="tools.html#help" style="text-decoration:underline">${tt`Как вести себя на высоте`}</a></p>` : ''}
       <div class="h"><h2>${edit ? tt`Изменить поездку` : tt`План по дням`}</h2><button type="button" class="pill" data-do="edit" aria-expanded="${edit}">${edit ? tt`Готово` : tt`Изменить`}</button></div>
       ${edit ? editHtml(li, shorter) : `<ol class="way begin">${startRow(li)}</ol>${p.list.map(dayHtml).join('')}`}</section>
@@ -82,7 +82,7 @@ document.addEventListener('click', e => {
   if (act === 'skip') { skip(); seeking = false; draw(); }
   if (act === 'best') { ids = best(ids, true); draw(); say(tt`Порядок стал короче`); }
   if (act === 'save') { const t = get('trips', []).filter(x => pack(x.ids, x.back) !== pack(ids, back)); t.unshift({ ids: [...ids], back, one: true, t: Date.now() }); set('trips', t); say(tt`Поездка сохранена в «Моё»`); }
-  if (act === 'add') { $('#add .list').innerHTML = PLACES.map(p => `<label class="pick"><img src="img/s/${pic(p.id)}.webp" alt=""><span><b>${p.name}</b><span class="mut small">${p.cat}, ${p.dist}</span></span><input type="checkbox" value="${p.id}" ${ids.includes(p.id) ? 'checked' : ''}></label>`).join(''); count(); $('#add').showModal(); }
+  if (act === 'add') { $('#add .list').innerHTML = PLACES.map(p => `<label class="pick"><img src="${src(p.id, 's/')}" alt=""><span><b>${p.name}</b><span class="mut small">${p.cat}, ${p.dist}</span></span><input type="checkbox" value="${p.id}" ${ids.includes(p.id) ? 'checked' : ''}></label>`).join(''); count(); $('#add').showModal(); }
 });
 const chosen = () => $$('#add input:checked').map(x => x.value), count = () => { const n = chosen().length; $('#add .main').textContent = n ? (`${tt`Построить,`} `) + places(n) : tt`Без мест`; };
 $('#add .list').onchange = count; $('#add').onclick = e => { if (e.target === $('#add')) $('#add').close('no'); };

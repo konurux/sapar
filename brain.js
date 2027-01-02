@@ -10,7 +10,8 @@ import { SWIM, WATER } from './swim.js';
 import { PRICE, priceSay } from './price.js';
 import { eatSay, eatLake, FISH, hillSay, hillNamed, hillOne } from './eat.js';
 import { road } from './roads.js';
-import { byId, nameOf, full, tours, best, pack, days, hours, kms, isWinter, HOME, START, dry, DRY } from './trip.js';
+import { byId, nameOf, full, tours, best, pack, days, hours, kms, isWinter, HOME, START, dry, dryWhy } from './trip.js';
+import { shut, shutSay } from './fresh.js';
 import { cost, num } from './cost.js';
 import { foreign } from './rates.js';
 import { weather, deg } from './weather.js';
@@ -47,7 +48,7 @@ const by = (id, from = HOME) => { const r = road(from, id); return tt`${kms(r.km
 const near = (id, n = 3) => PLACES.filter(p => p.id !== id && !dry(p.id)).sort((a, b) => road(id, a.id).min - road(id, b.id).min).slice(0, n).map(p => p.id);
 const drive = (a, b) => { const r = road(a, b); return r.km < 1 ? tt`Это совсем рядом, пройти можно пешком.` : tt`${a === HOME ? START.out : tt`От «${nameOf(a)}»`} до «${nameOf(b)}» ${kms(r.km)} км по дороге, на машине около ${hours(r.min)} без остановок.`; };
 const costs = id => { const l = GUIDE[id].facts.filter(f => /\d.*(сом|som)|бесплатн|^free|акысыз/i.test(f[1])).map(f => `${f[0]}. ${f[1]}.`); return l.length && l; }; // цена из фактов места, если отдельной нет
-const seasonNote = ids => ids.some(id => dry(id)) ? DRY : isWinter() && ids.some(id => GUIDE[id].summer) ? tt`Сейчас туда дорога может быть закрыта снегом, такая поездка для лета.` : '';
+const seasonNote = ids => ids.some(id => dry(id)) ? dryWhy(ids) : isWinter() && ids.some(id => GUIDE[id].summer) ? tt`Сейчас туда дорога может быть закрыта снегом, такая поездка для лета.` : '';
 
 // То же, что показывает главная: первая из готовых поездок на столько дней
 export const tripFor = (n, winter = isWinter()) => tours(n, !winter)[0] || tours(99, !winter).at(-1);
@@ -57,7 +58,7 @@ export const NAME = / (кто ты|ты кто|кто вы( такой)?|вы к
 export const SOS = / (112|103|101|102|скор\S+|полици\S+|милици\S+|пожар\S*|экстренн\S*|спасател\S*|авари\S*|помогите) /;
 export async function answer(text, ctx = {}) {
   const own = LANG === 'ru' ? text : hints.get(plain(text)) || text; text = toRu(text); const s = plain(text), has = r => r.test(s), ids = findPlaces(text), far = / (до|в|во|на|из|от) (?!бишкек|сам|машин|автобус|такси|маршрутк|одн|дв[аеу]|три|день|выходн|недел|конец|горы|как|эт|юрт|гост|поездк|дорог|случа|час)[а-я]{4,} /.test(s) || / нарын| токмок| балыкч/.test(s), id = ids[0] || (ctx.place && !far && /( там| туда|а что|а как|а когда|а погод| это| ее| его| место|этой|этом|добрат|доехать|сколько|взять|надеть|одеть|погод|открыт|рядом)/.test(s) ? ctx.place : null), p = id && byId(id);
-  const out = (say, o = {}) => ({ say: [say].flat().filter(Boolean), place: id || ctx.place, ...o });
+  const out = (say, o = {}) => { const l = [say].flat().filter(Boolean), c = id && shut(id) && shutSay(id); if (c && !l.some(x => x.includes(c))) l.unshift(`${nameOf(id)}: ${c}`); return { say: l, place: id || ctx.place, ...o }; };
 
   if (has(SOS)) return out([tt`Если нужна помощь прямо сейчас, звоните 112. Это бесплатно с любого телефона.`, tt`Отдельно: 101 пожарные, 102 милиция, 103 скорая.`], { calls: ['112', '103'] });
   const ask = plain(own), chat = small(ask, p); if (chat) { const { start, ...m } = chat; return out(m.say, { ...m, t: start ? { days: 0, want: start, ids: [], drop: [], not: [] } : undefined }); }
@@ -119,7 +120,7 @@ export async function answer(text, ctx = {}) {
   if (!p && has(/сколько (ехать|км|километр)|добрат|доехать|как попасть/)) return out(tt`Дорогу туда я пока не знаю. Могу посчитать путь до мест гида, выберите ближайшее.`, { cards: near('museum', 9).concat('museum'), miss: true });
   if (has(/взять|надеть|одеть|одежд|собрать|обув|вещи/)) return p ? out([p.name + '. ' + GUIDE[id].wear, seasonNote([id])], { cards: [id], chips: [tt`Какая там погода?`, tt`Как туда добраться?`] }) : out(tt`В горы берите закрытую обувь, куртку, воду, крем от солнца и заряженный телефон: даже летом вечером холодно. Скажите, куда едете, и я отвечу точнее.`, { chips: [tt`Что взять на Сон-Куль?`, tt`Что надеть в Ала-Арчу?`] });
   if (has(/когда|открыт|закрыт|сезон|перевал|зимой|летом|весной|осенью|какое время/) && !has(/на \S+ д(ень|ня|ней)|недел|выходн/) && (p || !has(/дет(и|ьми|ям|ей) |ребен/))) {
-    if (p) return out([p.name + '. ' + GUIDE[id].season, dry(id) ? '' : seasonNote([id])], { cards: [id], chips: [tt`Какая там погода?`, tt`Что туда взять?`] });
+    if (p) return out([p.name + '. ' + GUIDE[id].season, dry(id) && !shut(id) ? '' : seasonNote([id])], { cards: [id], chips: [tt`Какая там погода?`, tt`Что туда взять?`] });
     if (has(/зимой|сейчас/) || isWinter() && !has(/летом/)) return out(tt`Зимой удобны места рядом с Бишкеком и берег Иссык-Куля. На Сон-Куль, Кёль-Суу, Сары-Челек, в Таш-Рабат и к пику Ленина лучше ехать летом: дорогу закрывает снег.`, { cards: ['alaarcha', 'burana', 'issykkul'] });
     return out(tt`На Сон-Куль, Кёль-Суу, в Таш-Рабат и к пику Ленина едут летом, с середины июня до начала сентября. Большинство остальных мест доступны почти весь год.`, { cards: ['sonkul', 'issykkul', 'alaarcha'] });
   }

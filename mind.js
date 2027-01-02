@@ -13,7 +13,7 @@ import { make, parse } from './planner.js';
 import { GUIDE } from './guide.js';
 import { priceSay } from './price.js';
 import { road } from './roads.js';
-import { byId, nameOf, hours, kms, HOME, START, dry, DRY } from './trip.js';
+import { byId, nameOf, hours, kms, HOME, START, dry, dryWhy } from './trip.js';
 import { bus } from './transit.js';
 import { get, set } from './store.js';
 import { stayIn, beds } from './stay.js';
@@ -30,7 +30,7 @@ const TIME = /\d{1,2}:\d\d|до \d|с \d+ до|until \d|чейин/i;
 const open = id => [GUIDE[id].facts.find(f => f[0] === tt`Часы работы`)?.[1], priceSay(id)].flat().filter(Boolean).filter((x, i) => !i || TIME.test(x)).join(' ') || 'not in the guide: say you do not know the hours, advise to check in 2ГИС or on the spot';
 function about(id) {
   const p = byId(id), g = GUIDE[id]; if (!p) return { id, error: 'unknown place id' }; const r = road(HOME, id);
-  return { id, name: p.name, kind: p.cat, from: `${START.name}: ${kms(r.km)} km, ${hours(r.min)} by car one way`, transport: bus(id) || 'unknown', story: g.story, facts: g.facts, season: g.season, summer_only: !!g.summer, ...(off(id) && { out_of_season_today: 'Say this first if asked to go now' }), ...(dry(id) && { warn_first: DRY }), wear: g.wear, visit_length_hours: g.stay, opening_hours: open(id), prices: priceSay(id) || (g.facts.some(f => /\d/.test(f[1]) && /сом|som/.test(f[1])) ? 'see facts' : 'unknown, say so'), near: near(id), ...(warmNear(id).length && { hot_springs_open_all_year: warmNear(id).map(warmSay) }) };
+  return { id, name: p.name, kind: p.cat, from: `${START.name}: ${kms(r.km)} km, ${hours(r.min)} by car one way`, transport: bus(id) || 'unknown', story: g.story, facts: g.facts, season: g.season, summer_only: !!g.summer, ...(off(id) && { out_of_season_today: 'Say this first if asked to go now' }), ...(dry(id) && { warn_first: dryWhy([id]) }), wear: g.wear, visit_length_hours: g.stay, opening_hours: open(id), prices: priceSay(id) || (g.facts.some(f => /\d/.test(f[1]) && /сом|som/.test(f[1])) ? 'see facts' : 'unknown, say so'), near: near(id), ...(warmNear(id).length && { hot_springs_open_all_year: warmNear(id).map(warmSay) }) };
 }
 // Что модель может попросить. box копит то, что увидит человек: план, карточки, кнопки
 const TOOLS = {

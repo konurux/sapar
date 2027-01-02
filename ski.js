@@ -3,6 +3,7 @@
 // ЗиЛ открылся 28.12.2026 (отзыв в 2ГИС). Тоо-Ашуу: 24.kg пишет, что работает, а сайт базы ещё показывает «сезон закрыт» и цену 1500.
 import { tt } from './i18n.js';
 import { icon } from './icons.js';
+import { freshItems } from './fresh.js';
 import { isSki } from './trip.js';
 const was = (a, b) => b ? tt`в 2025 году ${a} сомов, в выходные ${b}` : tt`в 2025 году ${a} сомов`;
 export const SKI = [ // название, км, трасс, часы, цена взрослого на день, важное, телефон, карточка 2ГИС
@@ -14,6 +15,7 @@ export const SKI = [ // название, км, трасс, часы, цена �
   { id: 'chunkurchak', name: tt`Чункурчак`, km: 49, runs: 4, open: '10:00–16:00', price: tt`${1700} сомов, в выходные и праздники ${2000}`, more: tt`Детям до 12 лет ${1200} и ${1500}. Лыжи напрокат от 600, карта для подъёмника 300`, tel: '996558586898', gis: 'bishkek/firm/70000001025181520' },
   { id: 'orlovka', name: tt`Орловка`, km: 108, runs: 4, open: '10:00–16:00', price: was(1000, 1500), more: tt`23 декабря ещё не открылась. Ехать около двух часов, сначала позвоните`, tel: '996701787828', gis: 'orlovka/firm/70000001019356173' },
   { id: 'tooashuu', name: tt`Тоо-Ашуу`, km: 130, runs: 3, open: tt`только сб и вс`, price: tt`${1700} сомов, детям 6–12 лет ${1000}`, more: tt`Высота 3000 метров, ехать около двух с половиной часов. На сайте базы ещё написано «сезон закрыт», поэтому сначала позвоните`, tel: '996701797480', gis: 'bishkek/firm/70000001071793595' }];
+freshItems('ski', SKI);
 const line = b => `<li><a href="https://2gis.kg/${b.gis}" target="_blank" rel="noopener"><b>${b.name}</b><span>${tt`${b.km} км от Бишкека, трасс: ${b.runs}, ${b.open}`}</span><span>${tt`День: ${b.price}`}</span>${b.more ? `<span>${b.more}</span>` : ''}</a><a class="ib" href="tel:+${b.tel}" aria-label="${tt`Позвонить: ${b.name}`}">${icon('phone', 22)}</a></li>`;
 const SRC = [['2ГИС', 'https://2gis.kg/bishkek/search/%D0%B3%D0%BE%D1%80%D0%BD%D0%BE%D0%BB%D1%8B%D0%B6%D0%BD%D0%B0%D1%8F%20%D0%B1%D0%B0%D0%B7%D0%B0'], ['chunkurchak.kg', 'https://www.chunkurchak.kg/'], ['kashka-suu.kg', 'https://kashka-suu.kg/prices'], ['24.kg', 'https://24.kg/article/bazy-ekipirovki-i-ski-passy-skolko-stoit-gornolyzhnyj-otdyh-v-kyrgyzstane']];
 // В области список свёрнут и виден только зимой, а по поиску «лыжи» раскрыт всегда

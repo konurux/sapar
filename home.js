@@ -7,7 +7,8 @@ import { planHtml } from './plan-view.js';
 import { waiting } from './party.js';
 import { WHEN } from './season.js';
 import './start.js';
-import { pic } from './winter.js';
+import { src } from './winter.js';
+import { notice } from './fresh.js';
 
 const store = { get: k => { try { return sessionStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { sessionStorage.setItem(k, v); } catch { } } };
 if (store.get('sapar.seen')) $('#splash').remove(); else { $('#splash i').innerHTML = SAPAR.intro; const off = () => $('#splash').classList.add('off'); $('#splash').onclick = off; setTimeout(off, CALM ? 0 : 1300); store.set('sapar.seen', 1); }
@@ -26,7 +27,7 @@ const order = P => ({ days: a.n, want: wants(), ids: [], drop: [], not: [], ...W
 const top = (h, p = '') => `<div class="qt">${step ? `<button type="button" class="ib" data-back aria-label="${tt`Назад`}">${icon('back')}</button>` : ''}<h1 tabindex="-1">${h}</h1></div>${p ? `<p class="mut">${p}</p>` : ''}`;
 const QUIZ = [
   () => `${top(tt`Сколько у вас дней?`, tt`Вместе с дорогой домой`)}<div class="nums6" role="group">${[1, 2, 3, 4, 5, 7].map(x => `<button type="button" data-n="${x}" aria-pressed="${x === a.n}"><b>${x}</b><span>${days(x).replace(/^\d+ /, '')}</span></button>`).join('')}</div>`,
-  () => `${top(tt`Чего хочется?`, a.n < 2 ? tt`На день лучше что-то одно` : tt`Выберите одно или два`)}<div class="moods" role="group">${MOOD.map(([k, id, t]) => { const no = k === 'lake' && a.n < 2; return `<button type="button" data-mood="${k}" aria-pressed="${!no && a.want.includes(k)}"><img src="img/s/${pic(id)}.webp" alt=""><span><b>${t}</b>${no ? `<small>${tt`Нужно два дня`}</small>` : ''}</span><i>${icon('ok', 18)}</i></button>`; }).join('')}</div><button type="button" class="btn pri broad" data-next>${a.want.length ? tt`Дальше` : tt`Всего понемногу`}</button>`,
+  () => `${top(tt`Чего хочется?`, a.n < 2 ? tt`На день лучше что-то одно` : tt`Выберите одно или два`)}<div class="moods" role="group">${MOOD.map(([k, id, t]) => { const no = k === 'lake' && a.n < 2; return `<button type="button" data-mood="${k}" aria-pressed="${!no && a.want.includes(k)}"><img src="${src(id, 's/')}" alt=""><span><b>${t}</b>${no ? `<small>${tt`Нужно два дня`}</small>` : ''}</span><i>${icon('ok', 18)}</i></button>`; }).join('')}</div><button type="button" class="btn pri broad" data-next>${a.want.length ? tt`Дальше` : tt`Всего понемногу`}</button>`,
   () => `${top(tt`С кем едете?`)}<div class="picks" role="group">${PEOPLE.map(([k, t, s]) => `<button type="button" data-who="${k}" aria-pressed="${k === a.who}"><span><b>${t}</b><small>${s}</small></span>${icon('fwd', 20)}</button>`).join('')}</div>`,
   () => `${top(tt`На чём поедете?`)}<div class="picks" role="group">${RIDE.map(([v, i, t, s]) => `<button type="button" data-car="${v}" aria-pressed="${a.car !== null && !!v === a.car}">${icon(i, 30)}<span><b>${t}</b><small>${s}</small></span>${icon('fwd', 20)}</button>`).join('')}</div>`];
 const KIND = { mountain: 'Горы', lake: 'Озёра', canyon: 'Каньоны', history: 'История' }, FACE = ['jetioguz', 'alaarcha', 'skazka', 'sonkul', 'arslanbob', 'burana', 'konorchek', 'ruhordo', 'issykata', 'chonkemin', 'manas'];
@@ -36,7 +37,7 @@ function result(r) {
   const go = one ? [`route.html#${pack(one, false)}`, tt`Построить маршрут`] : l[0].map ? [`route.html#${pack(l[0].ids, false)}`, tt`Первый день на карте`] : [`place.html#${all[0]}`, tt`Как доехать`];
   const chip = (i, t) => `<button type="button" data-edit="${i}">${t}</button>`, mood = MOOD.filter(m => a.want.includes(m[0])).map(m => m[2]).join(', ') || tt`Всего понемногу`;
   return `${top(tt`Готово, едем`)}<div class="mine-q"><div class="answers" role="group" aria-label="${tt`Изменить ответы`}">${chip(0, days(a.n))}${chip(1, mood)}${chip(2, PEOPLE.find(p => p[0] === a.who)[1])}${chip(3, RIDE.find(x => !!x[0] === a.car)[2])}<select data-season aria-label="${tt`Когда едете`}">${WHEN.map(([k, t]) => `<option value="${k}"${k === a.when ? ' selected' : ''}>${t}</option>`).join('')}</select></div>
-  <a class="slide" href="${go[0]}"><img src="img/${pic(face)}.webp" alt=""><span class="txt"><b>${name}</b><span class="nums"><em>${days(n)}</em>${r.trip ? `<em>${tt`${kms(full(r.trip).km)} км`}</em>` : ''}<em>${tt`около ${r.plan.sum} сом с человека`}</em></span><i class="cta">${go[1]}${icon('fwd', 20)}</i></span></a>
+  <a class="slide" href="${go[0]}"><img src="${src(face)}" alt=""><span class="txt"><b>${name}</b><span class="nums"><em>${days(n)}</em>${r.trip ? `<em>${tt`${kms(full(r.trip).km)} км`}</em>` : ''}<em>${tt`около ${r.plan.sum} сом с человека`}</em></span><i class="cta">${go[1]}${icon('fwd', 20)}</i></span></a>
   <button type="button" class="btn broad" data-more>${icon('dice', 22)}${tt`Другой вариант`}</button></div>
   <div class="days-q">${r.say.slice(1).map(s => `<p>${s}</p>`).join('')}${planHtml(r.plan, false)}${r.tail.map(s => `<p class="mut">${s}</p>`).join('')}</div>`;
 }
@@ -71,8 +72,10 @@ $('.akyl form').onsubmit = e => { e.preventDefault(); const f = $('.akyl input')
 // Поездка, которую человек уже собирает
 function go() {
   const t = draft(); $('#go').hidden = !t.ids.length; if (!t.ids.length) return; const p = full(t.ids);
-  $('#go').innerHTML = `<a class="trip on" href="route.html#${pack(t.ids, t.back)}"><span class="fan">${[t.ids[0], t.ids[1] || t.ids[0]].map(x => `<img src="img/s/${pic(x)}.webp" alt="">`).join('')}</span><span><small>${tt`Ваша поездка`}</small><b>${title(t.ids)}</b><small>${tt`${days(p.days)}, ${kms(p.km)} км`}</small></span>${icon('fwd', 18)}</a>`;
+  $('#go').innerHTML = `<a class="trip on" href="route.html#${pack(t.ids, t.back)}"><span class="fan">${[t.ids[0], t.ids[1] || t.ids[0]].map(x => `<img src="${src(x, 's/')}" alt="">`).join('')}</span><span><small>${tt`Ваша поездка`}</small><b>${title(t.ids)}</b><small>${tt`${days(p.days)}, ${kms(p.km)} км`}</small></span>${icon('fwd', 18)}</a>`;
 }
 if (history.state?.q) { step = history.state.q; edit = !!history.state.edit; if (step === LAST && !ready()) step = 0; }
 paint(); suns(); go(); addEventListener('pageshow', e => { if (e.persisted) go(); });
 waiting();
+// Короткое объявление хозяина из админки
+const note = () => { $('#note').textContent = notice(); $('#note').hidden = !notice(); }; note(); addEventListener('fresh', note);

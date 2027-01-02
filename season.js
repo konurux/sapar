@@ -3,7 +3,8 @@ import { tt, dayMonth, monthOf } from './i18n.js';
 import { byId, dry, HOME } from './trip.js';
 import { road } from './roads.js';
 import { GUIDE } from './guide.js';
-import { pic } from './winter.js';
+import { hotEdit, shut, shutSay } from './fresh.js';
+import { src } from './winter.js';
 // День в Кыргызстане, где бы ни был человек
 export const today = (now = new Date()) => { const [y, m, d] = now.toLocaleDateString('en-CA', { timeZone: 'Asia/Bishkek' }).split('-').map(Number); return new Date(y, m - 1, d, 12); };
 const num = d => (d.getMonth() + 1) * 100 + d.getDate(), inside = (t, a, b) => a <= b ? t >= a && t <= b : t >= a || t <= b;
@@ -79,11 +80,12 @@ export function hot(d = today(), n = 8) {
   if (w > 4) list.push({ id: 'malbazaar', v: 2, kind: 'day', why: w === 5 ? tt`В это воскресенье торги, приезжайте к утру` : tt`Завтра воскресенье, торги с самого утра`, score: 130 });
   list.sort((a, b) => b.score - a.score); const seen = new Set(), one = [], more = [];
   for (const x of list) (seen.has(x.kind) ? more : one).push(x), seen.add(x.kind);
-  return [...one, ...more].slice(0, n).map(x => ({ ...x, p: byId(x.id) }));
+  const { top, hide } = hotEdit(), all = [...one, ...more].filter(x => !hide.includes(x.id)), up = top.map(id => all.find(x => x.id === id)).filter(Boolean);
+  return [...up, ...all.filter(x => !up.includes(x))].slice(0, n).map(x => ({ ...x, p: byId(x.id) }));
 }
 const era = t => t >= 1201 || t <= 331 ? tt`Время лыж и горячих источников.` : t < 615 ? tt`Горы зеленеют, в каньонах ещё не жарко.` : t < 901 ? tt`Время пляжей, высоких озёр и юрт.` : t < 1101 ? tt`Жара спала, людей стало меньше.` : tt`В горах снег, самое время греться в источниках.`;
 export const mood = (d = today()) => `${tt`Сегодня ${dayMonth(d)}.`} ${era(num(d))}`;
-export const hotBox = (far, d = today()) => `<h2>${tt`Горячее сейчас`}</h2><p class="mut">${mood(d)}</p><div class="strip">${hot(d).map(x => `<a class="tile" href="place.html#${x.id}"><span class="hp"><img src="img/s/${pic(x.id)}.webp" alt="">${x.last ? `<em>${tt`Скоро закончится`}</em>` : ''}</span><b>${x.p.name}</b><span>${x.why}</span><small>${far(x.p)}</small></a>`).join('')}</div>`;
+export const hotBox = (far, d = today()) => `<h2>${tt`Горячее сейчас`}</h2><p class="mut">${mood(d)}</p><div class="strip">${hot(d).map(x => `<a class="tile" href="place.html#${x.id}"><span class="hp"><img src="${src(x.id, 's/')}" alt="">${x.last ? `<em>${tt`Скоро закончится`}</em>` : ''}</span><b>${x.p.name}</b><span>${x.why}</span><small>${far(x.p)}</small></a>`).join('')}</div>`;
 
 // Вопросы Акылу о сезоне. Слова приходят без ё, ө, ү, ң, на любом из трёх языков
 const MONTHS = [/ (январ|january)/, / (феврал|february)/, / (март|in march |march )/, / (апрел|april)/, / (ма[йяе] |майда|in may )/, / (июн|june)/, / (июл|july)/, / (август|august)/, / (сентябр|september)/, / (октябр|october)/, / (ноябр|november)/, / (декабр|december)/];
@@ -118,7 +120,7 @@ export function seasonAsk(s, ids, now = today()) {
   if (ids.length === 1) { // одно место: сезон там или нет
     const id = ids[0], p = byId(id), only = s.trim().split(' ').length < 5 && !/погод|weather|аба|цен|price|ехать|дорог/.test(s), w = hot(at.d, 99).find(x => x.id === id), no = off(id, at.d);
     if (!CAN.test(s) && !only || / (музе|museum|час|во сколько|утр|вечер)/.test(s) || /погод|weather|аба ырай|сколько|цен[аыу]|price|канча|взять|надеть/.test(s) || !no && !w && !OPEN[id]) return null;
-    return { say: [`${p.name}. ${at.head} ${no ? tt`Это не сезон для поездки туда.` : tt`Время подходящее.`}`, !no && w ? w.why + '.' : '', GUIDE[id].season, no && at.now ? tt`Сейчас по сезону: ${hot(now, 3).map(x => x.p.name).join(', ')}.` : ''].filter(Boolean), cards: [id, ...(no && at.now ? hot(now, 3).map(x => x.id) : [])], season: true };
+    return { say: [`${p.name}. ${at.head} ${shut(id, at.d) ? shutSay(id, at.d) : no ? tt`Это не сезон для поездки туда.` : tt`Время подходящее.`}`, !no && w ? w.why + '.' : '', GUIDE[id].season, no && at.now ? tt`Сейчас по сезону: ${hot(now, 3).map(x => x.p.name).join(', ')}.` : ''].filter(Boolean), cards: [id, ...(no && at.now ? hot(now, 3).map(x => x.id) : [])], season: true };
   }
   if (ids.length || OTHER.test(s) || !HOT_ASK.test(s) && !GO.test(s)) return null;
   const kind = KINDS.find(k => k[0].test(s))?.[1], l = hot(at.d, 99).filter(x => !kind || x.p.kind === kind).slice(0, 4); if (!l.length) return null;
