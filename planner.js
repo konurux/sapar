@@ -88,7 +88,7 @@ function merge(o, d, text) {
 }
 
 // Входы: верхняя известная цена с человека
-const FEE = { alaarcha: 250, burana: 220, ruhordo: 500, petro: 80, skazka: 100, karakolgorge: 250, alakul: 250, semenov: 220, altynarashan: 520, pristan: 200 };
+const FEE = { alaarcha: 250, burana: 220, ruhordo: 500, petro: 80, skazka: 100, karakolgorge: 250, alakul: 250, semenov: 220, altynarashan: 520, pristan: 200, balastan: 700 };
 const FARE = 40; // две поездки по городу
 // Кафе Бишкека из 2ГИС: средний чек на 31.12.2026
 const CAFE = { navat: [tt`Чайхана Navat, Тоголок Молдо, 114/1`, 700], ashlan: [tt`«Ашлянфу №1», Абдрахманова, 225`, 350], faiza: [tt`«Фаиза», Жибек-Жолу, 1143`, 1000] };

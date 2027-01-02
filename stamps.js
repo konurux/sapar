@@ -80,7 +80,8 @@ export const STAMP = {
   rotfront: ['M10 52V30l14-12 14 12v22zM20 52V40h8v12M44 52V26q0-10 4-14 4 4 4 14v26M6 52h48M18 30h12', 'rect', 'r', 3],
   suyab: ['M4 50h52M8 50V36h12v6h8v-8h10v8h6v-6h8v14M14 24h32M18 24v-8M42 24v-8M12 16h36', 'rect', 'r', 2],
   shamshy: ['M14 50V40M6 40l8-12 8 12zM8 30l6-10 6 10M46 50V40M38 40l8-12 8 12zM40 30l6-10 6 10M30 14q-5 9 0 18t0 20', 'circle', 'g', 5],
-  tuyuk: ['M6 34l12-16 7 8 9-16 20 24M10 42q5-4 10 0t10 0 10 0 10 0M16 50q4-3 8 0t8 0 8 0', 'circle', 'b', 4] };
+  tuyuk: ['M6 34l12-16 7 8 9-16 20 24M10 42q5-4 10 0t10 0 10 0 10 0M16 50q4-3 8 0t8 0 8 0', 'circle', 'b', 4],
+  balastan: ['M6 50h48M10 50V38a14 14 0 0 1 28 0v12M10 38h28M24 24v-8l8 3-8 3M48 30a8 8 0 1 0 .1 0M48 22v16M40 30h16M44 50l4-12 4 12', 'circle', 'r', 1] };
 export const INK = { light: { b: '#1A4CB5', r: '#C2304C', g: '#1F6B4A' }, dark: { b: '#8FB4FF', r: '#FF9DB0', g: '#7FD0A8' } };
 const SHORT = { beshtash: tt`Беш-Таш`, semenov: tt`Семёновка`, petro: tt`Петроглифы`, uzgen: tt`Узген`, manas: tt`Манас`, opera: tt`Опера и балет`, mosque: tt`Мечеть`, erkindik: tt`Эркиндик`, frunze: tt`Дом Фрунзе`, cathedral: tt`Собор`, alamedin: tt`Аламедин`, boom: tt`Боом`, pristan: tt`Пристань`, trinity: tt`Собор`, karakolgorge: tt`Каракольское`, belogorka: tt`Белогорка`, koltor: tt`Кёль-Тор`, les: tt`Лес в воде`, konorchek: tt`Конорчек` };
 const FORM = { circle: k => `<circle cx="80" cy="80" r="${74 - k}"/>`, oval: k => `<ellipse cx="80" cy="80" rx="${78 - k}" ry="${62 - k}"/>`, rect: k => `<rect x="${4 + k}" y="${16 + k}" width="${152 - 2 * k}" height="${128 - 2 * k}" rx="${10 - k}"/>`, arch: k => `<path d="M${14 + k} ${152 - k}V74Q${14 + k} ${8 + k} 80 ${8 + k}T${146 - k} 74V${152 - k}z"/>`, tri: k => `<path d="M80 ${4 + k * 1.5}L${156 - k} 62L${132 - k} ${152 - k}H${28 + k}L${4 + k} 62z"/>` };
